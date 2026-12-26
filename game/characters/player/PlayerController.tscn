@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="SpriteFrames" path="res://characters/player/placeholder_sprite_frames.tres" id=3]
+
+[node name="PlayerController" type="CharacterBody3D"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = null
+
+[node name="CharacterRenderer" type="Node3D" parent="."]
+script = null
+
+[node name="AnimatedSprite3D" type="AnimatedSprite3D" parent="CharacterRenderer"]
+sprite_frames = ExtResource("3")
+animation = &"idle"
+animating = true
+visible = true
+
+[node name="Shadow" type="MeshInstance3D" parent="CharacterRenderer"]
+mesh = null

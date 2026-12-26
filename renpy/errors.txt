@@ -1,0 +1,34 @@
+﻿I'm sorry, but errors were detected in your script. Please correct the
+errors listed below, and try again.
+
+
+File "game/script.rpy", line 5: expected statement.
+    include python
+                  ^
+
+File "game/script.rpy", line 14: expected statement.
+    renpy {
+                                         ^
+
+File "game/script.rpy", line 76: play requires a file
+    play bg_living_room
+                       ^
+
+File "game/script.rpy", line 90: play requires a file
+    play bg_living_room
+                       ^
+
+File "game/script.rpy", line 124: play requires a file
+    play bg_college_main_hall
+                             ^
+
+File "game/script.rpy", line 160: expected statement.
+    explore_campus
+                  ^
+
+File "game/script.rpy", line 194: expected statement.
+    renpy.show_load_screen()
+                            ^
+
+Ren'Py Version: Ren'Py 8.6.2.26112614
+Tue Dec 22 00:49:57 2026

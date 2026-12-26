@@ -1,0 +1,142 @@
+[
+  {
+    "nodeId": "a1_00_bedroom_wake",
+    "speaker": "protagonist",
+    "voiceName": "Puck",
+    "direction": "Jovem de 17 anos recém-acordado num quarto estranho, voz baixa e introspectiva, bem próxima ao microfone, respiração lenta e pesada de quem quase não dormiu. Ritmo contido, sem energia matinal, pausas naturais de pensamento, tom íntimo e coloquial de conversa consigo mesmo, absolutamente sem tom de locutor ou IA.",
+    "text": "Abro os olhos antes do despertador... olhando para o teto mais baixo e para as duas malas encostadas perto do rodapé. O aquecedor estala devagar debaixo da janela embaciada pela chuva. Em cima da escrivaninha, o celular vibra duas vezes seguidas... mensagens do Leo lá da cidade antiga, no horário exato em que todo mundo já está indo para o ponto de ônibus sem mim."
+  },
+  {
+    "nodeId": "a1_02_living_room_explore",
+    "speaker": "protagonist",
+    "voiceName": "Puck",
+    "direction": "Jovem de 17 anos descendo a escada ainda meio grogue, voz baixa e próxima, leve suspiro no início, ritmo calmo e observador, tom natural e discreto de monólogo interno realista, sem entonação teatral e sem tom de locutor ou IA.",
+    "text": "Desço para a sala ainda meio perdido com a luz cinzenta que entra de outro jeito por essas janelas. Meu pai saiu rápido para comprar pão e adaptadores de tomada... da cozinha vem o som baixo de louça sendo empilhada."
+  },
+  {
+    "nodeId": "a1_03_mother_entrance",
+    "speaker": "mother",
+    "voiceName": "Kore",
+    "direction": "Mãe por volta dos 40 anos, cansada da mudança mas genuinamente carinhosa, voz quente e macia a média distância na sala, leve sorriso cansado no cumprimento, respiração curta de quem já está no ritmo da manhã antes de todo mundo. Fala cotidiana brasileira, fluida e natural, sem tom de locutor ou IA.",
+    "text": "Bom dia, meu bem... Dormiu alguma coisa com esse vento? Seu pai passou na ferragem da esquina antes de ir pro escritório... e eu ainda preciso responder dois e-mails do hospital antes das nove."
+  },
+  {
+    "nodeId": "a1_04_mother_choice",
+    "speaker": "mother",
+    "voiceName": "Kore",
+    "direction": "Mesma mãe calorosa e cansada, distância média de conversa de cozinha, olhar prático para as caixas, tom gentil sem cobrar demais, deixando a escolha aberta com leve pausa antes da pergunta. Naturalidade total de conversa em família, sem tom de locutor ou IA.",
+    "text": "Você não precisa chegar no college antes das nove e meia hoje, é só a recepção dos novatos... Quer me ajudar a tirar pelo menos duas dessas caixas do corredor antes de sair, ou prefere ir com calma?"
+  },
+  {
+    "nodeId": "a1_05a_mother_help",
+    "speaker": "mother",
+    "voiceName": "Kore",
+    "direction": "Mãe aliviada, soltando o ar devagar enquanto apoia a caixa, voz afetuosa e prática a média distância, leve queda de tensão nos ombros, tom maternal cotidiano e espontâneo, absolutamente sem tom de locutor ou IA.",
+    "text": "Tem razão. Se deixar pro fim da semana, a gente começa a desviar disso como se fosse parede... Pronto, já dá pra passar até a estante. Vai comer alguma coisa antes da chuva apertar."
+  },
+  {
+    "nodeId": "a1_05b_mother_space",
+    "speaker": "mother",
+    "voiceName": "Kore",
+    "direction": "Mãe compreensiva, escondendo uma pontinha de cansaço atrás de um tom sereno e acolhedor, distância média de sala, voz suave e prática no final ao lembrar do guarda-chuva. Natural e humana, sem tom de locutor ou IA.",
+    "text": "Tudo bem, eu me viro por aqui. Não quero transformar seu primeiro dia numa faxina... Só pega o guarda-chuva perto da porta, porque essa garoa não vai parar."
+  },
+  {
+    "nodeId": "a1_05c_mother_care",
+    "speaker": "mother",
+    "voiceName": "Kore",
+    "direction": "Mãe tocada pela pergunta, breve risada cansada pelo nariz na primeira frase, voz mais baixa e próxima por um instante, vulnerabilidade discreta de quem tenta segurar as pontas no emprego novo. Fala íntima e sincera, sem tom de locutor ou IA.",
+    "text": "Fiz três listas ontem e rasguei duas... Só tô tentando não parecer perdida na equipe nova do hospital. Obrigada por perguntar... você sempre repara nisso antes de todo mundo."
+  },
+  {
+    "nodeId": "a1_05_aura_remark",
+    "speaker": "aura",
+    "voiceName": "Fenrir",
+    "direction": "Voz interior fria, seca e sarcástica, colada no ouvido direito bem próxima ao microfone, quase um sussurro denso e cortante sem gritar. Zero calor humano, dicção afiada e ácida, ritmo implacável com pequenas pausas venenosas, absolutamente sem tom de locutor ou IA.",
+    "text": "Olha que filho bonzinho da porra... Jogando frase ensaiada pra pagar de sensível enquanto ela se fode sozinha com a casa... você não ajuda em nada, só quer limpar a própria consciência."
+  },
+  {
+    "nodeId": "a1_05e_father_arrival",
+    "speaker": "father",
+    "voiceName": "Charon",
+    "direction": "Pai por volta dos 45 anos entrando da rua com a jaqueta úmida, voz grave, firme, acolhedora e levemente ofegante do passo rápido. Distância média na sala, humor seco e afetuoso na última frase sobre a tomada inglesa, fala natural de pai brasileiro, sem tom de locutor ou IA.",
+    "text": "Voltei correndo antes de ir pro escritório, senão ninguém carregava o celular hoje... Trouxe um saco de pão da esquina e dois adaptadores ingleses de três pinos. Quem inventou uma tomada desse tamanho para um fio tão fino... devia pelo menos pagar o café da casa."
+  },
+  {
+    "nodeId": "a1_06_sister_entrance",
+    "speaker": "sister",
+    "voiceName": "Aoede",
+    "direction": "Garota de 13 anos mal-humorada de manhã, falando rápido e meio impaciente do pé da escada a média distância, energia travada de quem está com pressa e irritada com a mudança. Tom adolescente brasileiro autêntico e seco, sem exagero caricato e sem tom de locutor ou IA.",
+    "text": "Alguém viu a caixa preta? Tinha meu carregador lá dentro... Ninguém pediu pra vir pra cá e ainda somem com as minhas coisas."
+  },
+  {
+    "nodeId": "a1_07_sister_choice",
+    "speaker": "sister",
+    "voiceName": "Aoede",
+    "direction": "Garota de 13 anos defendendo a própria insegurança com ironia rápida e nariz torcido, respiração curta, mistura de inveja e medo disfarçada de irritação. Distância média, ritmo ágil e cortante, fala adolescente real, sem tom de locutor ou IA.",
+    "text": "Fácil pra você, né... Vai entrar numa turma cheia de gente nova. Eu tô indo pro meio do semestre com todo mundo já olhando torto."
+  },
+  {
+    "nodeId": "a1_08a_sister_share",
+    "speaker": "sister",
+    "voiceName": "Aoede",
+    "direction": "Garota de 13 anos cedendo sem querer dar o braço a torcer, suspiro rápido e meio resmungado no começo, mas já andando pra cozinha com menos defesa. Ritmo rápido e natural de irmã mais nova, sem tom de locutor ou IA.",
+    "text": "Tá, vai... Mas se você queimar a torrada igual da última vez, eu não como. Vamos logo pra cozinha antes que acabe o pão."
+  },
+  {
+    "nodeId": "a1_08b_sister_space",
+    "speaker": "sister",
+    "voiceName": "Aoede",
+    "direction": "Garota de 13 anos seca e fechada, virando as costas a média distância, voz rápida e defensiva para encerrar logo a conversa. Tom seco de quem quer ficar no próprio canto, absolutamente sem tom de locutor ou IA.",
+    "text": "É a preta com fita azul na tampa... Eu mesma procuro daqui a pouco, não precisa ficar em cima."
+  },
+  {
+    "nodeId": "a1_12_olivia_meet",
+    "speaker": "olivia",
+    "voiceName": "Leda",
+    "direction": "Garota de 17 anos calma, observadora e prática, falando ao ar livre num pátio frio debaixo de garoa, distância média. Voz firme e leve ao mesmo tempo, sem simpatia forçada, humor seco e sutil na frase sobre a placa caída. Fala coloquial natural, sem tom de locutor ou IA.",
+    "text": "Se estiver procurando a secretaria do Year 12, é no corredor da esquerda... A placa caiu semana passada e ninguém teve muita pressa de pendurar de novo."
+  },
+  {
+    "nodeId": "a1_13a_olivia_honest",
+    "speaker": "olivia",
+    "voiceName": "Leda",
+    "direction": "Garota de 17 anos com meio sorriso discreto e olhar atento, distância média no pátio, voz tranquila e acolhedora sem efusão, oferecendo uma dica útil de quem conhece o lugar. Naturalidade total de conversa entre colegas, sem tom de locutor ou IA.",
+    "text": "Dava pra notar pela pasta dobrada em três... Sou a Olivia. Se a fila da secretaria tiver grande, o aquecedor do canto na cantina é o único lugar que presta em dia de chuva."
+  },
+  {
+    "nodeId": "a1_13b_olivia_brief",
+    "speaker": "olivia",
+    "voiceName": "Leda",
+    "direction": "Garota de 17 anos neutra e educada, respondendo no mesmo ritmo breve do interlocutor, já virando o ombro para seguir caminho no pátio antes do sinal. Distância média, voz limpa e direta, sem tom de locutor ou IA.",
+    "text": "Segunda porta depois da escada... Sou a Olivia, se precisar depois. O sinal já tá batendo."
+  },
+  {
+    "nodeId": "a1_13c_olivia_weather",
+    "speaker": "olivia",
+    "voiceName": "Leda",
+    "direction": "Garota de 17 anos entrando no comentário seco com leve humor cansado de quem já mora ali, distância média no pátio frio, voz serena e irônica na medida certa. Conversa espontânea, sem tom de locutor ou IA.",
+    "text": "Provisório define bem outubro em Westbridge... Sou a Olivia. Secretaria ali pela esquerda, e não espere muito do chá da máquina."
+  },
+  {
+    "nodeId": "a1_13_aura_remark",
+    "speaker": "aura",
+    "voiceName": "Fenrir",
+    "direction": "Voz interior gélida, colada no ouvido e extremamente íntima, risada seca quase inaudível de escárnio contido, tom baixo, cruel e articulado sem levantar o volume. Subtexto de desprezo imediato, ritmo cirúrgico, absolutamente sem tom de locutor ou IA.",
+    "text": "Que comentário idiota, sério... Tentando bancar o irônico misterioso com piadinha sobre o tempo? Você soa forçado pra caralho... e ela só te deu uma resposta educada pra você sair da frente."
+  },
+  {
+    "nodeId": "a1_15_evening_window",
+    "speaker": "protagonist",
+    "voiceName": "Puck",
+    "direction": "Jovem de 17 anos no fim da noite dentro da sala silenciosa e escura, voz muito próxima ao microfone, baixa, exausta e reflexiva, respiração longa entre as frases observando o reflexo no vidro. Tom íntimo de fim de dia, sem dramatização artificial e sem tom de locutor ou IA.",
+    "text": "À noite, a chuva voltou a riscar a janela de guilhotina. Lá em cima, o baixo abafado da música da minha irmã vibra no teto; o casaco do meu pai pinga devagar no cabideiro da entrada... Passo pela sala para apagar a luz e paro diante da janela por dois segundos. Por um instante, o vidro escuro devolve meu rosto contra a luz amarela do abajur, igual ao de sempre, só deslocado no meio da sala nova... A chaleira clica na cozinha ao lado, e eu sigo sozinho para o corredor."
+  },
+  {
+    "nodeId": "a1_16_ep1_aura_finale",
+    "speaker": "aura",
+    "voiceName": "Fenrir",
+    "direction": "Voz interior bem perto do microfone, baixa, densa, fria e implacável, como um veredito sussurrado no quarto escuro antes de dormir. Nenhuma pressa, cada frase caindo com peso seco e cortante, absolutamente sem tom de locutor ou IA.",
+    "text": "Pode apagar o abajur e fingir que sobreviveu ao primeiro dia... Você realmente achou que bastava pegar um trem, empurrar papelão numa sala estranha e ensaiar educação no pátio pra virar outra pessoa? Westbridge tem o mesmo chão frio de sempre... e você trouxe a mesma cabeça podre na mala... só mudou a parede onde vai bater de cara."
+  }
+]

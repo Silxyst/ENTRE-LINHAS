@@ -1,0 +1,11 @@
+# Secrets & local env
+.env
+.env.local
+web/.env
+web/.env.local
+node_modules/
+web/node_modules/
+web/dist/
+__pycache__/
+web/scripts/__pycache__/
+*.pyc

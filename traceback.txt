@@ -1,0 +1,35 @@
+﻿I'm sorry, but an uncaught exception occurred.
+
+Before loading the script.
+NotADirectoryError: [WinError 267] O nome do diretório é inválido: 'C:\\Users\\fabya\\Desktop\\ENTRE-LINHAS\\renpy\\game\\script.rpy'
+
+-- Full Traceback ------------------------------------------------------------
+
+Traceback (most recent call last):
+  File "renpy/bootstrap.py", line 465, in bootstrap
+    renpy.main.main()
+    ~~~~~~~~~~~~~~~^^
+  File "renpy/main.py", line 362, in main
+    renpy.loader.index_files()
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "renpy/loader.py", line 248, in index_files
+    for _dir, fn in listdirfiles():
+                    ~~~~~~~~~~~~^^ 
+  File "renpy/loader.py", line 481, in listdirfiles
+    scandirfiles()
+    ~~~~~~~~~~~~^^
+  File "renpy/loader.py", line 370, in scandirfiles
+    i(add, seen)
+    ~^^^^^^^^^^^
+  File "renpy/loader.py", line 442, in scandirfiles_from_filesystem
+    for j in walkdir(i):
+             ~~~~~~~^^^ 
+  File "renpy/loader.py", line 291, in walkdir
+    for de in os.scandir(path):
+              ~~~~~~~~~~^^^^^^ 
+NotADirectoryError: [WinError 267] O nome do diretório é inválido: 'C:\\Users\\fabya\\Desktop\\ENTRE-LINHAS\\renpy\\game\\script.rpy'
+
+Windows-11-10.0.26100-SP0 AMD64
+Ren'Py 8.6.2.26112614
+ 
+Tue Dec 22 00:50:04 2026

@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource path="res://characters/player/PlayerController.tscn" type="PackedScene" id=1]
+
+[node name="LivingRoom" type="Node3D"]
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform.origin = Vector3(0, 0, 0)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform.origin = Vector3(0, 4, -6)
+current = true
+fov = 60
+projection = 0
+keep_aspect = 2
+
+[node name="Light3D" type="DirectionalLight3D" parent="."]
+energy = 2.0
+
+[node name="Player" type="PackedScene" parent="." instance=ExtResource("1")]
+transform.origin = Vector3(0, 1, 0)
