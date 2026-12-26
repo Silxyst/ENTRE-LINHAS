@@ -1970,7 +1970,6 @@ export class PhoneWidget {
 
   private renderAudioApp(): void {
     const s = this.options.audio.getSettings();
-    const voicesEnabled = this.options.audio.getVoicesEnabled();
     const currentPreset =
       (this.options.audio as { getMusicPreset?: () => MusicPreset }).getMusicPreset?.() ??
       this.activePreset;
@@ -1980,7 +1979,6 @@ export class PhoneWidget {
       { key: 'music', label: 'Música', value: s.music },
       { key: 'ambience', label: 'Ambiente', value: s.ambience },
       { key: 'sfx', label: 'Efeitos', value: s.sfx },
-      { key: 'voices', label: 'Vozes', value: s.voices },
     ];
 
     this.appBodyEl.innerHTML = `
@@ -2024,9 +2022,6 @@ export class PhoneWidget {
         <div class="phone-audio-actions">
           <button class="phone-audio-toggle-btn${s.muted ? ' is-muted' : ''}" data-phone-mute type="button">
             ${s.muted ? 'Som: Mudo' : 'Som: Ativo'}
-          </button>
-          <button class="phone-audio-toggle-btn${voicesEnabled ? ' is-on' : ''}" data-phone-voices type="button">
-            Dublagem: ${voicesEnabled ? 'Ligada' : 'Desligada'}
           </button>
         </div>
       </div>

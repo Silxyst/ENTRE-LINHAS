@@ -2517,8 +2517,8 @@ function renderCreditsModal(): string {
       value: 'Web Audio API · 100% Original e Livre para Lives (DMCA-Free)',
     },
     {
-      label: 'Dublagem (Demo)',
-      value: 'Prévia na Parte 1 · Dublagem com amigos em produção',
+      label: 'Dublagem',
+      value: 'Em produção com vozes reais da comunidade e amigos',
     },
     {
       label: 'Agradecimentos',
@@ -2871,14 +2871,12 @@ function renderModal(): string {
 
 function renderAudioControl(): string {
   const s = audio.getSettings();
-  const voicesEnabled = audio.getVoicesEnabled();
   const icon = s.muted ? HUD_ICONS.soundMuted : HUD_ICONS.soundOn;
   const sliders: Array<{ key: AudioBusName; label: string; value: number }> = [
     { key: 'master', label: 'Geral', value: s.master },
     { key: 'music', label: 'Música', value: s.music },
     { key: 'ambience', label: 'Ambiente', value: s.ambience },
     { key: 'sfx', label: 'Efeitos', value: s.sfx },
-    { key: 'voices', label: 'Vozes (Dublagem)', value: s.voices },
   ];
 
   const slidersHtml = sliders
@@ -2930,16 +2928,6 @@ function renderAudioControl(): string {
             </button>
           </div>
           <div class="audio-sliders-list">${slidersHtml}</div>
-          <div class="audio-mixer-foot">
-            <button
-              class="audio-voice-toggle ${voicesEnabled ? 'is-on' : 'is-off'}"
-              data-toggle-voices
-              type="button"
-              aria-pressed="${voicesEnabled ? 'true' : 'false'}"
-            >
-              Dublagem: ${voicesEnabled ? 'Ligada' : 'Desligada'}
-            </button>
-          </div>
         </div>`
           : ''
       }
@@ -3027,7 +3015,7 @@ function renderTitleScreen(): string {
             <button class="title-menu-item" data-open-modal="chapters" type="button"><span>Capítulos</span></button>
             <button class="title-menu-item" data-open-modal="gallery" type="button"><span>Galeria</span></button>
             <button class="title-menu-item" data-open-credits type="button"><span>Créditos</span></button>
-            <button class="title-menu-item ${audioMixerOpen ? 'is-active' : ''}" data-open-audio-panel type="button"><span>Som & Vozes</span></button>
+            <button class="title-menu-item ${audioMixerOpen ? 'is-active' : ''}" data-open-audio-panel type="button"><span>Som</span></button>
           </nav>
         </div>
       </div>

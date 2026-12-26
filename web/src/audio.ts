@@ -42,7 +42,7 @@ const DEFAULT_SETTINGS: AudioSettings = {
   ambience: 0.68,
   sfx: 0.82,
   voices: 0.92,
-  voicesEnabled: true,
+  voicesEnabled: false,
   muted: false,
 };
 
@@ -313,7 +313,11 @@ export class AudioEngine {
   }
 
   public async playVoiceLine(nodeId: string, speaker: CharacterId): Promise<boolean> {
-    if (this.disposed || !nodeId || !this.settings.voicesEnabled) return false;
+    // Demo build: dublagem em produção (mude para true quando as gravações reais ficarem prontas)
+    const demoVoiceActingEnabled = false;
+    if (!demoVoiceActingEnabled || this.disposed || !nodeId || !this.settings.voicesEnabled) {
+      return false;
+    }
 
     const ctx = this.getReadyContext();
     if (!ctx || !this.voicesBus) return false;
