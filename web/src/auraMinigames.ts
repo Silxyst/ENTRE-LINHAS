@@ -92,12 +92,30 @@ function ensureAuraStyles(): void {
       font-family: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
       box-sizing: border-box;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     .aura-mg-root *,
     .aura-mg-root *::before,
     .aura-mg-root *::after {
       box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .aura-mg-card,
+    .aura-mg-card * {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .aura-mg-card img,
+    .aura-mg-card button,
+    .aura-mg-card canvas {
+      -webkit-user-drag: none;
     }
 
     .aura-mg-card {
@@ -308,6 +326,7 @@ function ensureAuraStyles(): void {
       font-weight: 700;
       letter-spacing: 0.04em;
       cursor: pointer;
+      touch-action: none;
       box-shadow: 4px 4px 0 #040508;
       transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
     }
@@ -369,6 +388,7 @@ function ensureAuraStyles(): void {
       font-weight: 700;
       letter-spacing: 0.06em;
       cursor: pointer;
+      touch-action: none;
       transition: border-color 0.1s ease, color 0.1s ease, background-color 0.1s ease;
     }
 
@@ -407,6 +427,12 @@ function ensureAuraStyles(): void {
       .aura-mg-card button {
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
+      }
+
+      .aura-mg-card .aura-mg-hold-btn,
+      .aura-mg-card .aura-mg-keychip,
+      .aura-mg-card .aura-mg-canvas {
+        touch-action: none;
       }
     }
 
@@ -984,12 +1010,20 @@ export function mountBreathingMiniGame(
     finish(false);
   };
 
+  const preventHoldMenu = (e: Event): void => {
+    e.preventDefault();
+  };
+
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('pointerup', onPointerUp);
   window.addEventListener('blur', onBlur);
+  holdBtn.addEventListener('contextmenu', preventHoldMenu);
+  holdBtn.addEventListener('touchstart', preventHoldMenu, { passive: false });
   holdBtn.addEventListener('pointerdown', onPointerDown);
   holdBtn.addEventListener('pointercancel', onPointerUp);
+  canvas.addEventListener('contextmenu', preventHoldMenu);
+  canvas.addEventListener('touchstart', preventHoldMenu, { passive: false });
   canvas.addEventListener('pointerdown', onPointerDown);
   canvas.addEventListener('pointercancel', onPointerUp);
   yieldBtn.addEventListener('click', onYieldClick);
@@ -1007,8 +1041,12 @@ export function mountBreathingMiniGame(
     window.removeEventListener('keyup', onKeyUp);
     window.removeEventListener('pointerup', onPointerUp);
     window.removeEventListener('blur', onBlur);
+    holdBtn.removeEventListener('contextmenu', preventHoldMenu);
+    holdBtn.removeEventListener('touchstart', preventHoldMenu);
     holdBtn.removeEventListener('pointerdown', onPointerDown);
     holdBtn.removeEventListener('pointercancel', onPointerUp);
+    canvas.removeEventListener('contextmenu', preventHoldMenu);
+    canvas.removeEventListener('touchstart', preventHoldMenu);
     canvas.removeEventListener('pointerdown', onPointerDown);
     canvas.removeEventListener('pointercancel', onPointerUp);
     yieldBtn.removeEventListener('click', onYieldClick);
@@ -1717,17 +1755,38 @@ export function mountThroatWiresMiniGame(
     }
   };
 
+  const preventHoldMenu = (e: Event): void => {
+    e.preventDefault();
+  };
+
   const chipCleanups: Array<() => void> = [];
   for (const [k, chip] of keyChips.entries()) {
-    const handler = (): void => {
+    const onChipPointerDown = (e: PointerEvent): void => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
       chip.blur();
       attemptKey(k);
     };
-    chip.addEventListener('click', handler);
-    chipCleanups.push(() => chip.removeEventListener('click', handler));
+    const onChipClick = (e: MouseEvent): void => {
+      if (e.detail !== 0) return;
+      chip.blur();
+      attemptKey(k);
+    };
+    chip.addEventListener('contextmenu', preventHoldMenu);
+    chip.addEventListener('touchstart', preventHoldMenu, { passive: false });
+    chip.addEventListener('pointerdown', onChipPointerDown);
+    chip.addEventListener('click', onChipClick);
+    chipCleanups.push(() => {
+      chip.removeEventListener('contextmenu', preventHoldMenu);
+      chip.removeEventListener('touchstart', preventHoldMenu);
+      chip.removeEventListener('pointerdown', onChipPointerDown);
+      chip.removeEventListener('click', onChipClick);
+    });
   }
 
   window.addEventListener('keydown', onKeyDown);
+  canvas.addEventListener('contextmenu', preventHoldMenu);
+  canvas.addEventListener('touchstart', preventHoldMenu, { passive: false });
   canvas.addEventListener('pointerdown', onCanvasPointerDown);
   rafId = window.requestAnimationFrame(loop);
 
@@ -1739,6 +1798,8 @@ export function mountThroatWiresMiniGame(
       endTimer = null;
     }
     window.removeEventListener('keydown', onKeyDown);
+    canvas.removeEventListener('contextmenu', preventHoldMenu);
+    canvas.removeEventListener('touchstart', preventHoldMenu);
     canvas.removeEventListener('pointerdown', onCanvasPointerDown);
     for (const fn of chipCleanups) fn();
     container.innerHTML = '';

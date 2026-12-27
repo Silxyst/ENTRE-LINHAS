@@ -51,6 +51,32 @@ body,
   -webkit-tap-highlight-color: transparent;
 }
 
+html,
+body,
+#app,
+.viewport-shell,
+button,
+img,
+canvas,
+.minigame-overlay,
+.minigame-overlay * {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+img,
+button,
+canvas {
+  -webkit-user-drag: none;
+}
+
 button {
   font-family: inherit;
   cursor: pointer;
@@ -2155,6 +2181,9 @@ button {
   right: 20px;
   z-index: 20;
   pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .audio-control-wrap {
@@ -2163,12 +2192,17 @@ button {
   align-items: center;
 }
 
-.title-top-hud .audio-toggle-btn {
+.title-top-hud .audio-toggle-btn,
+.title-top-hud .fullscreen-toggle-btn {
   padding: 8px 14px;
   border-radius: 2px;
   background: rgba(20, 17, 15, 0.88);
   border: 1px solid rgba(240, 232, 216, 0.14);
   box-shadow: 0 6px 18px rgba(8, 7, 6, 0.42);
+}
+
+.fullscreen-toggle-btn.is-active {
+  color: var(--accent-bright);
 }
 
 .audio-toggle-btn.is-open {

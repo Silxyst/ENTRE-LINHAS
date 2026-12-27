@@ -193,6 +193,8 @@ const HUD_ICONS = {
   menu: `<svg class="tool-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg>`,
   soundOn: `<svg class="tool-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 6.2h2.6l3.4-2.8v9.2L5.1 9.8H2.5V6.2Z"/><path d="M11 5.4a3.6 3.6 0 0 1 0 5.2"/><path d="M12.9 3.6a6 6 0 0 1 0 8.8"/></svg>`,
   soundMuted: `<svg class="tool-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 6.2h2.6l3.4-2.8v9.2L5.1 9.8H2.5V6.2Z"/><path d="m11 5.8 3.2 4.4M14.2 5.8 11 10.2"/></svg>`,
+  fullscreenEnter: `<svg class="tool-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 5.8V2.5h3.3M10.2 2.5h3.3v3.3M13.5 10.2v3.3h-3.3M5.8 13.5H2.5v-3.3"/></svg>`,
+  fullscreenExit: `<svg class="tool-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5.8 2.5v3.3H2.5M13.5 5.8h-3.3V2.5M10.2 13.5v-3.3h3.3M2.5 10.2h3.3v3.3"/></svg>`,
 };
 
 const appEl = document.getElementById('app');
@@ -322,6 +324,64 @@ function isTouchDevice(): boolean {
       window.matchMedia('(pointer: coarse)').matches) ||
     'ontouchstart' in window
   );
+}
+
+function isFullscreenActive(): boolean {
+  return Boolean(
+    document.fullscreenElement ||
+      (document as unknown as { webkitFullscreenElement?: Element }).webkitFullscreenElement,
+  );
+}
+
+function canToggleFullscreen(): boolean {
+  const doc = document as Document & { webkitFullscreenEnabled?: boolean };
+  if (doc.fullscreenEnabled === false || doc.webkitFullscreenEnabled === false) {
+    return false;
+  }
+  const el = document.documentElement as HTMLElement & {
+    webkitRequestFullscreen?: () => Promise<void> | void;
+  };
+  return Boolean(el.requestFullscreen || el.webkitRequestFullscreen);
+}
+
+function toggleFullscreen(): void {
+  const doc = document as Document & {
+    webkitExitFullscreen?: () => Promise<void> | void;
+  };
+  const el = document.documentElement as HTMLElement & {
+    webkitRequestFullscreen?: () => Promise<void> | void;
+  };
+
+  if (isFullscreenActive()) {
+    try {
+      const res = doc.exitFullscreen?.() ?? doc.webkitExitFullscreen?.();
+      if (res && typeof (res as Promise<void>).catch === 'function') {
+        (res as Promise<void>).catch(() => {});
+      }
+    } catch {
+      // Ignore fullscreen exit errors
+    }
+    return;
+  }
+
+  try {
+    const res = el.requestFullscreen?.() ?? el.webkitRequestFullscreen?.();
+    if (res && typeof (res as Promise<void>).catch === 'function') {
+      (res as Promise<void>).catch(() => {});
+    }
+  } catch {
+    // Ignore fullscreen request errors
+  }
+
+  if (isTouchDevice()) {
+    try {
+      (window.screen.orientation as unknown as { lock?: (o: string) => Promise<void> })
+        ?.lock?.('landscape')
+        ?.catch(() => {});
+    } catch {
+      // Ignore orientation lock errors when not supported by browser
+    }
+  }
 }
 
 function syncPhoneWidget(): void {
@@ -2878,6 +2938,25 @@ function renderModal(): string {
   return '';
 }
 
+function renderFullscreenButton(): string {
+  if (!canToggleFullscreen()) return '';
+  const active = isFullscreenActive();
+  const icon = active ? HUD_ICONS.fullscreenExit : HUD_ICONS.fullscreenEnter;
+  const label = active ? 'Sair' : 'Tela Cheia';
+  return `
+    <button
+      class="tool-btn fullscreen-toggle-btn ${active ? 'is-active' : ''}"
+      data-toggle-fullscreen
+      type="button"
+      aria-pressed="${active ? 'true' : 'false'}"
+      aria-label="${active ? 'Sair da tela cheia' : 'Ativar tela cheia'}"
+    >
+      ${icon}
+      <span>${label}</span>
+    </button>
+  `;
+}
+
 function renderAudioControl(): string {
   const s = audio.getSettings();
   const icon = s.muted ? HUD_ICONS.soundMuted : HUD_ICONS.soundOn;
@@ -2965,6 +3044,7 @@ function renderTitleScreen(): string {
 
   return `
     <div class="title-top-hud">
+      ${renderFullscreenButton()}
       ${renderAudioControl()}
     </div>
     <main class="title-screen">
@@ -3025,6 +3105,11 @@ function renderTitleScreen(): string {
             <button class="title-menu-item" data-open-modal="gallery" type="button"><span>Galeria</span></button>
             <button class="title-menu-item" data-open-credits type="button"><span>Créditos</span></button>
             <button class="title-menu-item ${audioMixerOpen ? 'is-active' : ''}" data-open-audio-panel type="button"><span>Som</span></button>
+            ${
+              canToggleFullscreen()
+                ? `<button class="title-menu-item ${isFullscreenActive() ? 'is-active' : ''}" data-toggle-fullscreen type="button"><span>${isFullscreenActive() ? 'Sair da Tela Cheia' : 'Tela Cheia'}</span></button>`
+                : ''
+            }
           </nav>
         </div>
       </div>
@@ -3116,6 +3201,7 @@ function renderGameStage(): string {
           <button class="tool-btn" data-open-modal="history" type="button" aria-label="Histórico">${HUD_ICONS.history}<span>Histórico</span></button>
           <button class="tool-btn" data-open-modal="save" type="button" aria-label="Salvar">${HUD_ICONS.save}<span>Salvar</span></button>
           ${renderAudioControl()}
+          ${renderFullscreenButton()}
           <button class="tool-btn" data-return-title type="button" aria-label="Menu">${HUD_ICONS.menu}<span>Menu</span></button>
         </nav>
 
@@ -3242,6 +3328,16 @@ function renderStageOnlyPreserveText(): void {
 
 function bindEvents(): void {
   if (!uiLayerEl) return;
+
+  // Fullscreen toggle
+  uiLayerEl.querySelectorAll('[data-toggle-fullscreen]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audio.unlock();
+      audio.playUiClick();
+      toggleFullscreen();
+    });
+  });
 
   // Audio mixer popover toggle & mute/sliders
   uiLayerEl.querySelector('[data-toggle-audio-mixer]')?.addEventListener('click', (e) => {
@@ -4052,6 +4148,26 @@ window.addEventListener('keydown', (e) => {
     }
   }
 });
+
+// Block native browser long-press context menu and accidental text selection on touch
+window.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+});
+window.addEventListener('selectstart', (e) => {
+  const t = e.target as HTMLElement | null;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+  e.preventDefault();
+});
+
+const handleFullscreenChange = (): void => {
+  if (screen === 'game') {
+    renderStageOnlyPreserveText();
+  } else {
+    render();
+  }
+};
+document.addEventListener('fullscreenchange', handleFullscreenChange);
+document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
 
 // Cleanup on hot reload / unload
 window.addEventListener('beforeunload', () => {

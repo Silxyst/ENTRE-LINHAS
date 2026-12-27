@@ -78,12 +78,27 @@ function ensureStyles(): void {
       position: relative;
       box-sizing: border-box;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     .mg-root *,
     .mg-root *::before,
     .mg-root *::after {
       box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .mg-root img,
+    .mg-root button,
+    .mg-root canvas {
+      -webkit-user-drag: none;
+    }
+
+    .mg-viewport canvas {
+      touch-action: none;
     }
 
     .mg-topbar {
@@ -1267,6 +1282,7 @@ function ensureStyles(): void {
       inset: 0;
       z-index: 4;
       cursor: pointer;
+      touch-action: none;
     }
 
     .mg-river-hint-pill {
@@ -1343,6 +1359,14 @@ function ensureStyles(): void {
       .mg-root button {
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
+      }
+
+      .mg-root .mg-item-card,
+      .mg-root .mg-board-card,
+      .mg-root .mg-action-btn,
+      .mg-root .mg-river-hit,
+      .mg-root canvas {
+        touch-action: none;
       }
     }
 
@@ -1801,12 +1825,18 @@ function mountUnpackBoxes(
     }
   }
 
+  const preventHoldMenu = (e: Event): void => {
+    e.preventDefault();
+  };
+
   for (const item of UNPACK_ITEMS) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'mg-item-card';
     btn.innerHTML = `<span class="mg-item-icon">${item.svgIcon}</span><span>${item.label}</span>`;
 
+    btn.addEventListener('contextmenu', preventHoldMenu);
+    btn.addEventListener('touchstart', preventHoldMenu, { passive: false });
     btn.addEventListener('pointerdown', (e: PointerEvent) => {
       if (disposed || completed || placedItems.has(item.id)) return;
       e.preventDefault();
@@ -2290,6 +2320,12 @@ function mountMakeTea(
     rafId = window.requestAnimationFrame(render);
   }
 
+  function preventActionHoldMenu(e: Event): void {
+    e.preventDefault();
+  }
+
+  actionBtn.addEventListener('contextmenu', preventActionHoldMenu);
+  actionBtn.addEventListener('touchstart', preventActionHoldMenu, { passive: false });
   actionBtn.addEventListener('pointerdown', onBtnPointerDown);
   actionBtn.addEventListener('pointerup', onBtnPointerUp);
   actionBtn.addEventListener('pointercancel', onBtnPointerUp);
@@ -2305,6 +2341,8 @@ function mountMakeTea(
     disposed = true;
     window.cancelAnimationFrame(rafId);
     if (stageTimer !== null) window.clearTimeout(stageTimer);
+    actionBtn.removeEventListener('contextmenu', preventActionHoldMenu);
+    actionBtn.removeEventListener('touchstart', preventActionHoldMenu);
     actionBtn.removeEventListener('pointerdown', onBtnPointerDown);
     actionBtn.removeEventListener('pointerup', onBtnPointerUp);
     actionBtn.removeEventListener('pointercancel', onBtnPointerUp);
@@ -3481,11 +3519,17 @@ function mountGroupBoard(
     }
   }
 
+  const preventCardHoldMenu = (e: Event): void => {
+    e.preventDefault();
+  };
+
   for (const card of BOARD_CARDS) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'mg-item-card mg-board-card';
     btn.innerHTML = `<span>${card.label}</span><span class="mg-board-card-sub">${card.hint}</span>`;
+    btn.addEventListener('contextmenu', preventCardHoldMenu);
+    btn.addEventListener('touchstart', preventCardHoldMenu, { passive: false });
     btn.addEventListener('pointerdown', (e) => {
       if (disposed || completed || placed.has(card.id)) return;
       e.preventDefault();
@@ -3513,6 +3557,7 @@ function mountGroupBoard(
 
   window.addEventListener('pointermove', onPointerMove);
   window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerUp);
   frame.skipBtn.addEventListener('click', onSkip);
 
   container.innerHTML = '';
@@ -3524,6 +3569,7 @@ function mountGroupBoard(
     removeGhost();
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('pointercancel', onPointerUp);
     frame.skipBtn.removeEventListener('click', onSkip);
     container.innerHTML = '';
   };
@@ -3662,7 +3708,13 @@ function mountRiverBreath(
     }
   }
 
-  function onRiverClick(e: MouseEvent): void {
+  function preventRiverHoldMenu(e: Event): void {
+    e.preventDefault();
+  }
+
+  function onRiverPointerDown(e: PointerEvent): void {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
     if (disposed || completed || droppedCount >= 4) return;
     const rect = hitLayer.getBoundingClientRect();
     const sx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * SCENE_W;
@@ -3762,7 +3814,9 @@ function mountRiverBreath(
     rafId = window.requestAnimationFrame(render);
   }
 
-  hitLayer.addEventListener('click', onRiverClick);
+  hitLayer.addEventListener('contextmenu', preventRiverHoldMenu);
+  hitLayer.addEventListener('touchstart', preventRiverHoldMenu, { passive: false });
+  hitLayer.addEventListener('pointerdown', onRiverPointerDown);
   hitLayer.addEventListener('keydown', onRiverKeyDown);
   frame.skipBtn.addEventListener('click', onSkip);
 
@@ -3774,7 +3828,9 @@ function mountRiverBreath(
     disposed = true;
     window.cancelAnimationFrame(rafId);
     if (finishTimer !== null) window.clearTimeout(finishTimer);
-    hitLayer.removeEventListener('click', onRiverClick);
+    hitLayer.removeEventListener('contextmenu', preventRiverHoldMenu);
+    hitLayer.removeEventListener('touchstart', preventRiverHoldMenu);
+    hitLayer.removeEventListener('pointerdown', onRiverPointerDown);
     hitLayer.removeEventListener('keydown', onRiverKeyDown);
     frame.skipBtn.removeEventListener('click', onSkip);
     container.innerHTML = '';
