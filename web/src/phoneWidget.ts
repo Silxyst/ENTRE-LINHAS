@@ -79,6 +79,11 @@ function ensurePhoneWidgetStyles(): void {
     .phone-chassis *::before,
     .phone-chassis *::after {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .phone-chassis button {
+      touch-action: manipulation;
     }
 
     .phone-chassis:not(.is-open):hover {
@@ -1310,18 +1315,81 @@ function ensurePhoneWidgetStyles(): void {
       letter-spacing: 0.04em;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 820px) {
       .phone-chassis {
-        right: 10px;
-        width: 204px;
+        right: max(10px, env(safe-area-inset-right));
+        bottom: env(safe-area-inset-bottom);
+        width: 192px;
+        height: 44px;
+        padding: 4px 5px 0;
+      }
+
+      .phone-hardware-top {
+        height: 12px;
+      }
+
+      .phone-peek-bar {
+        height: 28px;
+        padding: 0 8px 2px;
       }
 
       .phone-chassis.is-open {
-        right: 10px;
-        bottom: 10px;
-        width: calc(100vw - 20px);
-        max-width: 356px;
-        height: min(560px, calc(100dvh - 64px));
+        width: min(92vw, 320px);
+        max-height: 80dvh;
+        height: min(560px, 80dvh);
+        right: max(8px, env(safe-area-inset-right));
+        bottom: max(8px, env(safe-area-inset-bottom));
+        padding: 6px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .phone-chassis {
+        right: max(8px, env(safe-area-inset-right));
+        bottom: env(safe-area-inset-bottom);
+        width: 182px;
+        height: 42px;
+      }
+
+      .phone-chassis.is-open {
+        width: min(92vw, 320px);
+        max-height: 80dvh;
+        height: min(540px, 80dvh);
+        right: max(8px, env(safe-area-inset-right));
+        bottom: max(8px, env(safe-area-inset-bottom));
+      }
+
+      .phone-back-btn,
+      .phone-minimize-btn {
+        min-height: 32px;
+      }
+    }
+
+    @media (max-height: 520px) {
+      .phone-chassis {
+        right: max(8px, env(safe-area-inset-right));
+        bottom: env(safe-area-inset-bottom);
+        width: 174px;
+        height: 38px;
+        padding: 3px 4px 0;
+      }
+
+      .phone-hardware-top {
+        height: 10px;
+      }
+
+      .phone-peek-bar {
+        height: 25px;
+        padding: 0 8px 2px;
+      }
+
+      .phone-chassis.is-open {
+        width: min(92vw, 320px);
+        max-height: 80dvh;
+        height: 80dvh;
+        right: max(8px, env(safe-area-inset-right));
+        bottom: max(8px, env(safe-area-inset-bottom));
+        padding: 6px;
       }
     }
   `;
@@ -1690,8 +1758,10 @@ export class PhoneWidget {
   }
 
   private renderHome(state: GameState, node: StoryNode | null): void {
-    const week = state.chapter >= 2 || state.currentNodeId.startsWith('a2_') ? 2 : 1;
-    const day = week === 2 ? Math.max(9, state.day) : state.day;
+    const isAct3 = state.chapter >= 3 || state.currentNodeId.startsWith('a3_');
+    const isAct2 = !isAct3 && (state.chapter >= 2 || state.currentNodeId.startsWith('a2_'));
+    const week = isAct3 ? 4 : isAct2 ? 2 : 1;
+    const day = isAct3 ? Math.max(22, state.day) : isAct2 ? Math.max(9, state.day) : state.day;
     const clock = this.extractClock(state, node);
     const isAura = node?.atmosphere === 'subtle-aura';
     const weatherText = isAura ? 'Westbridge · 9°C · Neblina' : 'Westbridge · 11°C · Garoa';
@@ -1759,7 +1829,12 @@ export class PhoneWidget {
       this.activeThreadId = null;
     }
 
-    const weekLabel = state.chapter >= 2 || state.currentNodeId.startsWith('a2_') ? 'SEM 2' : 'SEM 1';
+    const isAct3 = state.chapter >= 3 || state.currentNodeId.startsWith('a3_');
+    const weekLabel = isAct3
+      ? 'SEM 4'
+      : state.chapter >= 2 || state.currentNodeId.startsWith('a2_')
+        ? 'SEM 2'
+        : 'SEM 1';
 
     this.appBodyEl.innerHTML = `
       <div class="phone-subhead">
@@ -1911,6 +1986,8 @@ export class PhoneWidget {
     const peopleCount = entries.filter((e) => e.section === 'people').length;
     const filtered = entries.filter((e) => e.section === this.activeNotesTab);
     const isSubtleAura = node?.atmosphere === 'subtle-aura';
+    const isAct3 = state.chapter >= 3 || state.currentNodeId.startsWith('a3_');
+    const weekTabLabel = isAct3 ? 'Semana 1–4' : 'Semana 1–2';
 
     this.appBodyEl.innerHTML = `
       <div class="phone-subhead">
@@ -1922,7 +1999,7 @@ export class PhoneWidget {
       </div>
       <div class="phone-tabs-row" role="tablist">
         <button class="phone-tab-btn${this.activeNotesTab === 'week' ? ' is-active' : ''}" data-notes-tab="week" type="button">
-          Semana 1–2 (${weekCount})
+          ${weekTabLabel} (${weekCount})
         </button>
         <button class="phone-tab-btn${this.activeNotesTab === 'people' ? ' is-active' : ''}" data-notes-tab="people" type="button">
           Pessoas (${peopleCount})
@@ -2196,11 +2273,19 @@ export class PhoneWidget {
     const castSprites = [
       { name: 'Você', src: `./art/pixel_protagonist_${state.gender}.png` },
       { name: 'Mãe', src: './art/pixel_mother.png' },
+      { name: 'Pai', src: './art/pixel_father.png' },
       { name: 'Irmã', src: './art/pixel_sister.png' },
       { name: 'Olivia', src: './art/pixel_olivia.png' },
       { name: 'Ethan', src: './art/pixel_ethan.png' },
       { name: 'Maya', src: './art/pixel_maya.png' },
     ];
+    if (state.chapter >= 3 || state.currentNodeId.startsWith('a3_')) {
+      castSprites.push(
+        { name: 'Chloe', src: './art/pixel_chloe.png' },
+        { name: 'Noah', src: './art/pixel_noah.png' },
+        { name: 'Lucas', src: './art/pixel_lucas.png' },
+      );
+    }
 
     this.appBodyEl.innerHTML = `
       <div class="phone-subhead">
@@ -2291,7 +2376,8 @@ export class PhoneWidget {
     const loc = (node?.locationLabel ?? '').toLowerCase();
     const isStreet = bg.includes('westbridge_street') || loc.includes('high street');
     const isCollege = bg.includes('college') || loc.includes('college');
-    const isHouse = !isStreet && !isCollege;
+    const isPark = bg.includes('riverside_park') || loc.includes('riverside');
+    const isHouse = !isStreet && !isCollege && !isPark;
 
     const countInspected = (pairs: Array<[string, string]>): number =>
       pairs.filter(([flag, id]) => Boolean(state.flags[flag] || state.inspectedHotspots[id])).length;
@@ -2309,6 +2395,12 @@ export class PhoneWidget {
       ['inspected_mural_cafe', 'mural_cafe'],
       ['inspected_vitrine_chuva', 'vitrine_chuva'],
       ['inspected_banco', 'banco_rua'],
+    ]);
+
+    const parkInspected = countInspected([
+      ['inspected_agua_rio', 'agua_rio'],
+      ['inspected_banco_iniciais', 'banco_iniciais'],
+      ['inspected_ponte_pedra', 'ponte_pedra'],
     ]);
 
     const collegeVisited =
@@ -2357,8 +2449,19 @@ export class PhoneWidget {
             </div>
             <p class="phone-map-desc">Pátio de tijolos vermelhos e secretaria do Year 12.</p>
             <span class="phone-map-count">${
-              collegeVisited ? 'Local visitado · 0 pontos fixos' : 'Ainda não visitado'
+              collegeVisited ? 'Pátio e corredor · Year 12' : 'Ainda não visitado'
             }</span>
+          </article>
+
+          <div class="phone-map-link" aria-hidden="true"></div>
+
+          <article class="phone-map-node${isPark ? ' is-current' : ''}">
+            <div class="phone-map-node-top">
+              <span class="phone-map-place">Riverside Park</span>
+              ${isPark ? '<span class="phone-map-here">Você está aqui</span>' : ''}
+            </div>
+            <p class="phone-map-desc">Margem do rio, banco de madeira e ponte de pedra.</p>
+            <span class="phone-map-count">Inspecionados: ${parkInspected} / 3</span>
           </article>
         </div>
       </div>

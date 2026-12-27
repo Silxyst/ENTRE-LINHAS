@@ -464,7 +464,7 @@ export const CUTSCENES: Record<CutsceneId, CutsceneDefinition> = {
         actors: [
           {
             id: 'protagonist',
-            startX: -3.6,
+            startX: -2.4,
             startFacing: 1,
             moveToX: -1.2,
             speedScale: 0.36,
@@ -649,7 +649,7 @@ export const CUTSCENES: Record<CutsceneId, CutsceneDefinition> = {
         actors: [
           {
             id: 'protagonist',
-            startX: -3.2,
+            startX: -2.4,
             startFacing: 1,
             moveToX: -1.4,
             speedScale: 0.28,

@@ -108,31 +108,31 @@ const DEFAULT_SPEAKER_NAMES: Record<CharacterId, (g: Gender) => string> = {
 
 // World coordinates matching props & NPCs in World2D
 const INTERACTABLE_WORLD_COORDS: Record<string, { x: number; y: number; z: number }> = {
-  caixas: { x: -4.65, y: 1.15, z: -1.45 },
-  janela: { x: -1.75, y: 2.35, z: -2.45 },
+  caixas: { x: -3.35, y: 1.15, z: -1.45 },
+  janela: { x: -1.0, y: 2.35, z: -2.45 },
   canecas: { x: 1.25, y: 1.08, z: -0.42 },
-  quadro_parede: { x: -2.85, y: 1.55, z: -1.6 },
-  exit_mother: { x: 3.75, y: 2.02, z: -0.25 },
+  quadro_parede: { x: -2.25, y: 1.55, z: -1.6 },
+  exit_mother: { x: 3.45, y: 2.02, z: -0.25 },
   corner_coffee: { x: -1.15, y: 2.05, z: -2.45 },
-  estacao_placa: { x: 3.35, y: 2.35, z: -1.65 },
+  estacao_placa: { x: 3.05, y: 2.35, z: -1.65 },
   banco_rua: { x: 1.4, y: 1.35, z: -1.3 },
-  exit_college: { x: 4.85, y: 1.45, z: 0.0 },
+  exit_college: { x: 4.05, y: 1.45, z: 0.0 },
   mural_cafe: { x: -3.1, y: 2.05, z: -2.15 },
   vitrine_chuva: { x: -0.8, y: 1.95, z: -2.45 },
-  exit_maya: { x: 3.9, y: 2.02, z: -0.25 },
+  exit_maya: { x: 3.65, y: 2.02, z: -0.25 },
   mala_aberta: { x: 1.4, y: 1.0, z: -0.6 },
-  espelho_quarto: { x: -1.1, y: 2.1, z: -1.6 },
-  escrivaninha_quarto: { x: 3.8, y: 1.8, z: -1.2 },
-  exit_downstairs: { x: -4.4, y: 1.9, z: -0.4 },
-  agua_rio: { x: 2.0, y: 1.2, z: -1.0 },
-  banco_iniciais: { x: -3.2, y: 1.25, z: -0.8 },
-  ponte_pedra: { x: -0.3, y: 2.15, z: -2.0 },
-  exit_park_talk: { x: 4.2, y: 1.65, z: -0.3 },
+  espelho_quarto: { x: -0.65, y: 2.1, z: -1.6 },
+  escrivaninha_quarto: { x: 3.1, y: 1.8, z: -1.2 },
+  exit_downstairs: { x: -2.25, y: 1.9, z: -0.4 },
+  agua_rio: { x: 0.2, y: 1.2, z: -1.0 },
+  banco_iniciais: { x: -3.1, y: 1.25, z: -0.8 },
+  ponte_pedra: { x: -1.4, y: 2.15, z: -2.0 },
+  exit_park_talk: { x: 1.2, y: 1.65, z: -0.3 },
   vitrine_sonho: { x: -1.6, y: 1.95, z: -2.2 },
   poste_sonho: { x: 1.2, y: 2.1, z: -1.6 },
-  exit_dream_corridor: { x: 4.3, y: 1.75, z: -0.2 },
-  relogio_parado: { x: -1.4, y: 2.25, z: -2.0 },
-  exit_dream_figure: { x: 1.45, y: 1.85, z: -0.25 },
+  exit_dream_corridor: { x: 3.95, y: 1.75, z: -0.2 },
+  relogio_parado: { x: -1.55, y: 2.25, z: -2.0 },
+  exit_dream_figure: { x: 1.35, y: 1.85, z: -0.25 },
 };
 
 const EXPLORATION_NODES: Record<string, ExplorationConfig> = {
@@ -148,7 +148,7 @@ const EXPLORATION_NODES: Record<string, ExplorationConfig> = {
     exitId: 'exit_mother',
     exitLabel: 'Falar com a Mãe',
     exitKind: 'npc',
-    npcs: [{ id: 'mother', x: 3.75, z: -0.25, active: true }],
+    npcs: [{ id: 'mother', x: 3.45, z: -0.25, active: true }],
   },
   a1_10_westbridge_observe: {
     hotspots: ACT1_NODES.a1_10_westbridge_observe.hotspots ?? [],
@@ -162,7 +162,7 @@ const EXPLORATION_NODES: Record<string, ExplorationConfig> = {
     exitId: 'exit_maya',
     exitLabel: 'Falar com Maya',
     exitKind: 'npc',
-    npcs: [{ id: 'maya', x: 3.9, z: -0.25, active: true }],
+    npcs: [{ id: 'maya', x: 3.65, z: -0.25, active: true }],
   },
   a3_06_park_explore: {
     hotspots: ACT3_NODES.a3_06_park_explore?.hotspots ?? [],
@@ -316,13 +316,23 @@ const phoneWidget = new PhoneWidget(phoneDockEl, {
   },
 });
 
+function isTouchDevice(): boolean {
+  return (
+    (typeof window.matchMedia === 'function' &&
+      window.matchMedia('(pointer: coarse)').matches) ||
+    'ontouchstart' in window
+  );
+}
+
 function syncPhoneWidget(): void {
   const node = gameState ? getNode(gameState.currentNodeId) : null;
   const visible =
     screen === 'game' &&
     !activeCutscene &&
     !activeMiniGameCleanup &&
-    !activeHotspotCutsceneCleanup;
+    !activeHotspotCutsceneCleanup &&
+    node?.atmosphere !== 'dream-night';
+  stageShellEl?.classList.toggle('has-phone-visible', visible && Boolean(gameState));
   phoneWidget.sync(gameState, node, seenPhoneMsgIds, visible);
 }
 
@@ -609,7 +619,19 @@ function buildNpcSpecsForNode(node: StoryNode, exploreConfig: ExplorationConfig 
       if (id === 'father') return 1.95;
     }
     if (node.isOffscreen) return isLeft ? -1.45 : 1.55;
-    if (hasTwoNpcs) return isLeft ? 1.05 : 2.75;
+    if (
+      id === 'lucas' &&
+      (node.id === 'a3_07_park_companion' ||
+        node.id === 'a3_07b_park_choice' ||
+        node.id === 'a3_07c_park_after' ||
+        node.background === 'bg_riverside_park.png')
+    ) {
+      return 0.95;
+    }
+    if (hasTwoNpcs) {
+      if (node.background === 'bg_college_corridor.png') return isLeft ? 0.6 : 2.15;
+      return isLeft ? 1.05 : 2.75;
+    }
     if (id === 'mother') return 1.65;
     if (id === 'father') return 1.75;
     if (id === 'sister') return node.id.startsWith('a2_') ? 1.8 : -2.1;
@@ -875,6 +897,8 @@ function renderWorldPrompts(prompts: ProjectedInteractable[]): void {
     }
   });
 
+  const touchDevice = isTouchDevice();
+
   // Update existing buttons in place or create new ones (prevents click loss at 60fps)
   for (const p of prompts) {
     const isExit = p.kind === 'exit' || p.kind === 'npc';
@@ -889,7 +913,7 @@ function renderWorldPrompts(prompts: ProjectedInteractable[]): void {
       btn.type = 'button';
       btn.dataset.worldPromptId = p.id;
       btn.innerHTML = `
-        <span class="prompt-key">E</span>
+        <span class="prompt-key">${touchDevice ? '•' : 'E'}</span>
         <span class="prompt-label"></span>
         <span class="prompt-check" style="display: none;">✓</span>
       `;
@@ -898,6 +922,12 @@ function renderWorldPrompts(prompts: ProjectedInteractable[]): void {
         handleWorldInteract(p.id);
       });
       promptsLayerEl.appendChild(btn);
+    }
+
+    const keyEl = btn.querySelector<HTMLElement>('.prompt-key');
+    const desiredKey = touchDevice ? '•' : 'E';
+    if (keyEl && keyEl.textContent !== desiredKey) {
+      keyEl.textContent = desiredKey;
     }
 
     btn.className = [
@@ -934,15 +964,6 @@ function renderWorldPrompts(prompts: ProjectedInteractable[]): void {
 function findHotspotById(node: StoryNode, id: string): HotspotItem | undefined {
   const direct = node.hotspots?.find((h) => h.id === id);
   if (direct) return direct;
-  if (node.id === 'a1_14b_family_dinner') {
-    world2d.setPlayerPosition(-0.15, 1);
-  } else if (
-    node.id === 'a3_03_group_noah_lucas' ||
-    node.id === 'a3_04_noah_conflict' ||
-    node.id === 'a3_05_study_session'
-  ) {
-    world2d.setPlayerPosition(0.05, 1);
-  }
 
   const exploreConfig = getExplorationConfig(node.id);
   return exploreConfig?.hotspots.find((h) => h.id === id);
@@ -959,15 +980,6 @@ function handleWorldInteract(interactId: string): void {
     return;
   }
   const node = getNode(gameState.currentNodeId);
-  if (node.id === 'a1_14b_family_dinner') {
-    world2d.setPlayerPosition(-0.15, 1);
-  } else if (
-    node.id === 'a3_03_group_noah_lucas' ||
-    node.id === 'a3_04_noah_conflict' ||
-    node.id === 'a3_05_study_session'
-  ) {
-    world2d.setPlayerPosition(0.05, 1);
-  }
 
   const exploreConfig = getExplorationConfig(node.id);
 
@@ -2214,7 +2226,7 @@ async function hydrateGalleryImages(gen: number): Promise<void> {
       imgEl.src = resolved;
       imgEl.style.opacity = '1';
     } else {
-      imgEl.alt = 'Ilustração aguardando importação em public/art/';
+      imgEl.alt = 'Arte indisponível nesta versão';
       imgEl.style.opacity = '0.25';
     }
   }
@@ -2441,7 +2453,7 @@ function buildAct3ReflectionProse(state: GameState): string[] {
     lines.push(
       'No corredor do college, você interrompeu Noah para defender a ideia de Lucas na frente do grupo.',
     );
-  } else if (state.flags['noah_confrontado']) {
+  } else if (state.flags['noah_desafiado']) {
     lines.push(
       'Você encarou o ritmo seco de Noah no corredor e cobrou espaço nas decisões do trabalho.',
     );
@@ -2806,7 +2818,6 @@ function renderModal(): string {
             <div class="reflection-actions">
               <button class="btn-primary" data-open-credits type="button">Ver Créditos da Demo →</button>
               <button class="btn-secondary" data-restart-act3 type="button">Recomeçar Parte 3</button>
-              <button class="btn-secondary" data-export-json type="button">Exportar Registro (.json)</button>
               <button class="btn-secondary" data-return-title type="button">Voltar ao Menu</button>
             </div>
           </div>
@@ -2832,7 +2843,6 @@ function renderModal(): string {
             <div class="reflection-actions">
               <button class="btn-primary" data-continue-act3 type="button">Continuar para a Parte 3 →</button>
               <button class="btn-secondary" data-restart-act2 type="button">Recomeçar Parte 2</button>
-              <button class="btn-secondary" data-export-json type="button">Exportar Registro (.json)</button>
               <button class="btn-secondary" data-return-title type="button">Voltar ao Menu</button>
             </div>
           </div>
@@ -2857,7 +2867,6 @@ function renderModal(): string {
             <div class="reflection-actions">
               <button class="btn-primary" data-continue-act2 type="button">Continuar para a Parte 2 →</button>
               <button class="btn-secondary" data-restart-act1 type="button">Recomeçar Parte 1</button>
-              <button class="btn-secondary" data-export-json type="button">Exportar Registro (.json)</button>
               <button class="btn-secondary" data-return-title type="button">Voltar ao Menu</button>
             </div>
           </div>
@@ -3031,15 +3040,6 @@ function renderGameStage(): string {
   const isNarrator = node.speaker === 'narrator';
   const choices = getVisibleChoices(node, gameState);
   const exploring = isExplorationNode(node.id);
-  if (node.id === 'a1_14b_family_dinner') {
-    world2d.setPlayerPosition(-0.15, 1);
-  } else if (
-    node.id === 'a3_03_group_noah_lucas' ||
-    node.id === 'a3_04_noah_conflict' ||
-    node.id === 'a3_05_study_session'
-  ) {
-    world2d.setPlayerPosition(0.05, 1);
-  }
 
   const exploreConfig = getExplorationConfig(node.id);
   const totalHotspots = exploreConfig ? exploreConfig.hotspots.length : 0;
@@ -3113,10 +3113,10 @@ function renderGameStage(): string {
 
       <div class="hud-right-stack">
         <nav class="toolbar" aria-label="Menu rápido">
-          <button class="tool-btn" data-open-modal="history" type="button">${HUD_ICONS.history}<span>Histórico</span></button>
-          <button class="tool-btn" data-open-modal="save" type="button">${HUD_ICONS.save}<span>Salvar</span></button>
+          <button class="tool-btn" data-open-modal="history" type="button" aria-label="Histórico">${HUD_ICONS.history}<span>Histórico</span></button>
+          <button class="tool-btn" data-open-modal="save" type="button" aria-label="Salvar">${HUD_ICONS.save}<span>Salvar</span></button>
           ${renderAudioControl()}
-          <button class="tool-btn" data-return-title type="button">${HUD_ICONS.menu}<span>Menu</span></button>
+          <button class="tool-btn" data-return-title type="button" aria-label="Menu">${HUD_ICONS.menu}<span>Menu</span></button>
         </nav>
 
         ${
@@ -3168,11 +3168,15 @@ function renderGameStage(): string {
         exploring
           ? `
         <div class="explore-controls-bar">
-          <span><kbd class="explore-kbd">A</kbd>/<kbd class="explore-kbd">D</kbd> andar</span>
+          ${
+            isTouchDevice()
+              ? `<span>Toque no chão para andar · Toque nos pontos para interagir</span>`
+              : `<span><kbd class="explore-kbd">A</kbd>/<kbd class="explore-kbd">D</kbd> andar</span>
           <span class="explore-sep">·</span>
           <span>Clique chão</span>
           <span class="explore-sep">·</span>
-          <span><kbd class="explore-kbd">E</kbd> interagir</span>
+          <span><kbd class="explore-kbd">E</kbd> interagir</span>`
+          }
           ${
             totalHotspots > 0
               ? `<span class="explore-sep">·</span><span class="explore-observed">${inspectedCount}/${totalHotspots} observados</span>`
@@ -3900,6 +3904,7 @@ world2d.onStep((surface) => {
 const handleFirstGestureUnlock = () => {
   audio.unlock();
 };
+window.addEventListener('touchstart', handleFirstGestureUnlock, { once: true, passive: true });
 window.addEventListener('pointerdown', handleFirstGestureUnlock, { passive: true });
 window.addEventListener('keydown', handleFirstGestureUnlock, { passive: true });
 

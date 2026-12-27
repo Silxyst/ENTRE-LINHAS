@@ -265,6 +265,38 @@ function ensureStyles(): void {
         align-self: flex-end;
       }
     }
+
+    @media (max-height: 520px) and (pointer: coarse) {
+      .hc-overlay {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .hc-letterbox--top {
+        flex: 0 0 auto;
+        min-height: 1.2rem;
+        padding: 0.35rem 1rem 0.25rem;
+      }
+
+      .hc-stage {
+        padding: 0.35rem 1rem;
+      }
+
+      .hc-cinema-frame {
+        width: min(92vw, calc(48dvh * 16 / 9));
+      }
+
+      .hc-letterbox--bottom {
+        flex: 1 0 auto;
+        min-height: auto;
+        padding: 0.45rem 1rem max(0.6rem, env(safe-area-inset-bottom));
+      }
+
+      .hc-caption-strip {
+        padding: 0.6rem 0.9rem;
+        gap: 0.9rem;
+      }
+    }
   `;
   document.head.appendChild(style);
 }

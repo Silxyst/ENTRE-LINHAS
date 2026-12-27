@@ -1331,6 +1331,31 @@ function ensureStyles(): void {
         grid-template-columns: 1fr;
       }
     }
+
+    @media (max-width: 820px), (max-height: 520px) and (pointer: coarse) {
+      .mg-root {
+        width: min(95vw, 1080px);
+        max-height: 90dvh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .mg-root button {
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+    }
+
+    @media (max-height: 520px) and (pointer: coarse) {
+      .mg-root {
+        padding: 10px 14px;
+        gap: 8px;
+      }
+
+      .mg-viewport {
+        max-height: 46dvh;
+      }
+    }
   `;
   document.head.appendChild(style);
 }

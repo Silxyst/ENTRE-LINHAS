@@ -1,0 +1,86 @@
+================================================================
+         ENTRE LINHAS — TESTE DE DUBLAGEM: A IRMÃ
+================================================================
+
+Oi! Muito obrigado por topar fazer o teste de dublagem da Irmã! :)
+Não precisa ter experiência nem microfone profissional — pode
+gravar pelo celular ou fone do PC e mandar aqui no Zap
+(por mensagem de voz ou enviando o áudio).
+
+COMO GRAVAR LIMPO SEM COMPLICAÇÃO (4 DICAS RÁPIDAS):
+1. Fique num quarto fechado (perto da cama, cortina ou
+   guarda-roupa aberto ajuda muito a tirar o eco).
+2. Deixe o celular/microfone a uns 15 cm da boca (um palmo),
+   um pouquinho de lado pra não bater vento nas letras P e B.
+3. Aperte gravar, espere 1 segundo em silêncio, fale normal,
+   e espere 1 segundo em silêncio antes de parar.
+4. NÃO precisa "fazer voz de locutora" nem atuar exagerado!
+   O jogo é calmo e realista — fale natural, como uma irmã
+   mais nova meio implicante falando de verdade em casa.
+   (Se errar ou quiser mandar 2 tentativas, tá 100% de boa!)
+
+QUEM É A PERSONAGEM:
+- Irmã mais nova (13 anos).
+- Fala rápido, mal-humorada de manhã, ainda irritada por terem
+  mudado de cidade no meio do semestre.
+- Implica e se faz de durona, mas no fundo só está insegura
+  com a escola nova e se importa com o irmão/irmã.
+
+QUANDO MANDAR NO DISCORD:
+Só escreva qual fala é, tipo: "Irmã - Fala 1".
+
+================================================================
+PARTE 1 — TESTE INICIAL (4 FALAS CURTAS)
+================================================================
+
+--- IRMÃ - FALA 1 ---
+(Clima: Com pressa e irritada de manhã descendo a escada,
+procurando o carregador no meio das caixas da mudança.)
+
+"Alguém viu a caixa preta? Tinha meu carregador lá dentro...
+Ninguém pediu pra vir pra cá e ainda somem com as minhas coisas."
+
+--- IRMÃ - FALA 2 ---
+(Clima: Na defensiva, misturando implicância com insegurança
+sobre a escola nova.)
+
+"Fácil pra você, né... Vai entrar numa turma cheia de gente
+nova. Eu tô indo pro meio do semestre com todo mundo já
+olhando torto."
+
+--- IRMÃ - FALA 3 ---
+(Clima: Cedendo sem querer dar o braço a torcer, dando uma
+provocadinha leve enquanto vai pra cozinha.)
+
+"Tá, vai... Mas se você queimar a torrada igual da última vez,
+eu não como. Vamos logo pra cozinha antes que acabe o pão."
+
+--- IRMÃ - FALA 4 ---
+(Clima: Seca, fechada, virando as costas pra encerrar logo a
+conversa.)
+
+"É a preta com fita azul na tampa... Eu mesma procuro daqui a
+pouco, não precisa ficar em cima."
+
+================================================================
+PARTE 2 — BÔNUS (SE CURTIR E QUISER GRAVAR MAIS UMA!)
+================================================================
+
+--- IRMÃ - FALA 5 ---
+(Clima: Uma semana depois, já mais solta de manhã antes de
+sair pro ônibus, provocando de leve sobre o pão e o fone.)
+
+"Tem pão de forma no armário de cima, não deixa queimar igual
+ontem. E se meu fone reserva sumir de novo da cozinha, não fui
+eu que larguei perto da chaleira. Vai pegar o ônibus das oito
+e vinte?"
+
+
+================================================================
+=== COLA PARA QUEM MONTA O JOGO (sua amiga pode ignorar!) ===
+================================================================
+Irmã - Fala 1 -> a1_06_sister_entrance
+Irmã - Fala 2 -> a1_07_sister_choice
+Irmã - Fala 3 -> a1_08a_sister_share
+Irmã - Fala 4 -> a1_08b_sister_space
+Irmã - Fala 5 -> a2_01b_sister_morning

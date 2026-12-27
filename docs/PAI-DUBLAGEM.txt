@@ -1,0 +1,115 @@
+================================================================
+          ENTRE LINHAS — TESTE DE DUBLAGEM: O PAI
+================================================================
+
+Fala! Valeu demais por topar fazer o teste de dublagem do Pai!
+Não precisa ter experiência nem microfone profissional — pode
+gravar pelo celular ou fone do PC e mandar aqui no Discord
+(por mensagem de voz ou enviando o áudio).
+
+COMO GRAVAR LIMPO SEM COMPLICAÇÃO (4 DICAS RÁPIDAS):
+1. Fique num quarto fechado (perto da cama, cortina ou
+   guarda-roupa aberto ajuda muito a tirar o eco).
+2. Deixe o celular/microfone a uns 15 cm da boca (um palmo),
+   um pouquinho de lado pra não bater vento nas letras P e B.
+3. Aperte gravar, espere 1 segundo em silêncio, fale normal,
+   e espere 1 segundo em silêncio antes de parar.
+4. NÃO precisa "fazer voz de locutor" nem atuar exagerado!
+   O jogo é calmo e realista — fale natural, como um pai
+   conversando de verdade na sala de casa.
+   (Se errar ou quiser mandar 2 tentativas, tá 100% de boa!)
+
+QUEM É O PERSONAGEM:
+- Pai (por volta de 45 anos).
+- Voz firme, calma e acolhedora, com humor seco e afetuoso.
+- Acabou de se mudar com a família pra uma cidade chuvosa na
+  Inglaterra (Westbridge) e tenta segurar as pontas sem cobrar
+  demais dos filhos.
+
+QUANDO MANDAR NO DISCORD:
+Só escreva qual fala é, tipo: "Pai - Fala 1".
+
+================================================================
+PARTE 1 — TESTE INICIAL (4 FALAS CURTAS)
+================================================================
+
+--- PAI - FALA 1 ---
+(Clima: Você acabou de entrar da chuva segurando um saco de
+pão e adaptadores de tomada. Um pouco apressado antes de ir
+pro escritório, mas com bom humor leve na última frase.)
+
+"Voltei correndo antes de ir pro escritório, senão ninguém
+carregava o celular hoje. Trouxe um saco de pão da esquina e
+dois adaptadores ingleses de três pinos. Quem inventou uma
+tomada desse tamanho para um fio tão fino devia pelo menos
+pagar o café da casa."
+
+--- PAI - FALA 2 ---
+(Clima: Rindo curto pelo nariz depois de uma piada do filho,
+tom calmo e acolhedor tirando a pressão do primeiro dia na
+escola nova.)
+
+"Guarda esse pro seu quarto antes que sua irmã confisque. E
+olha... não precisa entrar naquele college hoje achando que
+tem que resolver o ano inteiro na primeira manhã. Só entra,
+respira e vê como o lugar funciona."
+
+--- PAI - FALA 3 ---
+(Clima: Baixando a guarda por um instante, voz um pouco mais
+baixa e sincera, tocado por o filho ter perguntado se ele
+conseguiu dormir.)
+
+"Acordei às quatro ouvindo a calha pingar e acabei relendo o
+contrato da casa no escuro... Acho que ninguém dorme direito
+na primeira noite num endereço novo. Valeu por perguntar. Se
+o primeiro dia lá fora pesar, a gente conversa à noite sem
+pressa."
+
+--- PAI - FALA 4 ---
+(Clima: Tranquilo, prático, sem insistir nem cobrar demais,
+já quase saindo pra trabalhar.)
+
+"Deixo aqui na ponta pra você não esquecer. A chave reserva
+tá no gancho verde da entrada. Come alguma coisa antes de
+sair nessa garoa, combinado?"
+
+================================================================
+PARTE 3 — BÔNUS (SE CURTIR E QUISER GRAVAR A CENA DA NOITE)
+================================================================
+
+--- PAI - FALA 5 ---
+(Clima: Noite quieta na sala, luz baixa de abajur, duas
+xícaras de chá. Voz mais baixa, íntima, conversando de igual
+pra igual.)
+
+"Sua mãe saiu pro turno da noite no hospital e sua irmã já
+subiu pro quarto de fone no ouvido. Peguei duas xícaras de
+chá fraco pra não perder o sono. Vou te falar uma coisa que
+eu não digo na frente da sua mãe porque ela já carrega culpa
+demais com essa mudança: hoje errei a saída do estacionamento
+do escritório de novo e fiquei cinco minutos parado olhando
+pro mapa feito idiota. A gente finge pra vocês que adulto
+chega pronto, mas não chega não. Como você tá segurando
+essas semanas?"
+
+--- PAI - FALA 6 ---
+(Clima: Firme, calmo e acolhedor no fim da noite, sem ser
+meloso — só deixando claro que a casa é porto seguro.)
+
+"É justo que pese. Ninguém vira morador de um lugar em vinte
+e poucos dias, e quem diz que se encaixou na primeira semana
+geralmente só aprendeu a copiar o sotaque. Eu não tenho como
+apagar o desconforto de segunda-feira pra você, mas aqui
+dentro de casa você não precisa fazer cara de quem já
+resolveu tudo. Vai descansar que amanhã ainda tem sexta."
+
+
+================================================================
+=== COLA PARA QUEM MONTA O JOGO (seu amigo pode ignorar!) ===
+================================================================
+Pai - Fala 1 -> a1_05e_father_arrival
+Pai - Fala 2 -> a1_05g_father_humor
+Pai - Fala 3 -> a1_05h_father_sleep
+Pai - Fala 4 -> a1_05i_father_brief
+Pai - Fala 5 -> a3_08_father_evening
+Pai - Fala 6 -> a3_08b_father_after

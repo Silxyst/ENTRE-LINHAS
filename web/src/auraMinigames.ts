@@ -395,6 +395,35 @@ function ensureAuraStyles(): void {
         align-items: stretch;
       }
     }
+
+    @media (max-width: 820px), (max-height: 520px) and (pointer: coarse) {
+      .aura-mg-card {
+        width: min(95vw, 1060px);
+        max-height: 90dvh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .aura-mg-card button {
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+    }
+
+    @media (max-height: 520px) and (pointer: coarse) {
+      .aura-mg-card {
+        padding: 12px 14px;
+        gap: 8px;
+      }
+
+      .aura-mg-stage {
+        max-height: 42dvh;
+      }
+
+      .aura-mg-canvas {
+        width: min(100%, calc(40dvh * 16 / 9));
+      }
+    }
   `;
   document.head.appendChild(style);
 }

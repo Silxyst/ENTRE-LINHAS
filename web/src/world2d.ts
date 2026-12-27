@@ -171,14 +171,77 @@ const INTERACT_RANGE_X = 1.35;
 const AURA_ECHO_LAG_SEC = 0.4;
 
 const STAGE_WIDTH_RATIO = 1.35; // 135% wide virtual stage
-const BG_WIDTH_RATIO = 1.18; // Covers 0.38x parallax pan without edge gaps
+const BG_WIDTH_RATIO = 1.18; // Default fallback width ratio
 const CROWD_WIDTH_RATIO = 1.26; // Covers 0.62x parallax pan without edge gaps
 const FG_WIDTH_RATIO = 1.54; // Covers 1.45x parallax pan without edge gaps
 const STAGE_MARGIN_RATIO = 0.08;
-const FLOOR_LINE_RATIO = 0.92; // Standing grounded on floor line at ~92% height
-const PROTAGONIST_HEIGHT_PCT = 47; // ~47% viewport height for full-body Until Then proportions
+const FLOOR_LINE_RATIO = 0.92; // Default fallback floor line
+const PROTAGONIST_HEIGHT_PCT = 47; // Base viewport height scaled per environment
 
-const BG_PARALLAX_FACTOR = 0.38;
+interface EnvScaleProfile {
+  charScaleMul: number;
+  floorLineRatio: number;
+  bgParallax: number;
+  bgWidthRatio: number;
+  walkMinX: number;
+  walkMaxX: number;
+}
+
+// Per-environment calibration measured directly against all 6 bg_*.png artworks:
+// - charScaleMul scales characters to match doors, sofas, benches, lockers & storefronts
+// - floorLineRatio anchors feet onto the real floor/sidewalk/path of each background
+// - walkMinX / walkMaxX keep characters on walkable ground (never on river water, beds, or inside lockers)
+const ENV_SCALE_PROFILES: Record<WorldEnvironment, EnvScaleProfile> = {
+  living_room: {
+    charScaleMul: 1.04,
+    floorLineRatio: 0.905,
+    bgParallax: 0.72,
+    bgWidthRatio: 1.28,
+    walkMinX: -3.6,
+    walkMaxX: 3.8,
+  },
+  bedroom: {
+    charScaleMul: 1.06,
+    floorLineRatio: 0.915,
+    bgParallax: 0.74,
+    bgWidthRatio: 1.28,
+    walkMinX: -2.4,
+    walkMaxX: 3.4,
+  },
+  college_corridor: {
+    charScaleMul: 1.08,
+    floorLineRatio: 0.93,
+    bgParallax: 0.68,
+    bgWidthRatio: 1.26,
+    walkMinX: -2.5,
+    walkMaxX: 2.5,
+  },
+  westbridge_street: {
+    charScaleMul: 0.74,
+    floorLineRatio: 0.855,
+    bgParallax: 0.56,
+    bgWidthRatio: 1.22,
+    walkMinX: -4.2,
+    walkMaxX: 4.2,
+  },
+  college: {
+    charScaleMul: 0.76,
+    floorLineRatio: 0.885,
+    bgParallax: 0.52,
+    bgWidthRatio: 1.20,
+    walkMinX: -3.6,
+    walkMaxX: 3.6,
+  },
+  riverside_park: {
+    charScaleMul: 0.84,
+    floorLineRatio: 0.90,
+    bgParallax: 0.54,
+    bgWidthRatio: 1.22,
+    walkMinX: -3.6,
+    walkMaxX: 1.35,
+  },
+};
+
 const CROWD_PARALLAX_FACTOR = 0.62;
 const ACTORS_PARALLAX_FACTOR = 1.0;
 const FG_PARALLAX_FACTOR = 1.45;
@@ -251,7 +314,7 @@ function ensureStageStyles(): void {
       background: #0d1118;
       z-index: 1;
       user-select: none;
-      touch-action: pan-y;
+      touch-action: none;
     }
 
     .w2d-camera-rig {
@@ -486,9 +549,9 @@ function ensureStageStyles(): void {
 
     .w2d-dream-silhouette {
       position: absolute;
-      bottom: 7.5%;
+      bottom: var(--w2d-floor-bottom, 6%);
       left: 0;
-      height: 52vh;
+      height: 58vh;
       width: auto;
       aspect-ratio: 240 / 440;
       z-index: 4;
@@ -512,7 +575,7 @@ function ensureStageStyles(): void {
 
     .w2d-actor {
       position: absolute;
-      bottom: 8%;
+      bottom: var(--w2d-floor-bottom, 6%);
       left: 0;
       display: flex;
       align-items: flex-end;
@@ -523,16 +586,16 @@ function ensureStageStyles(): void {
 
     .w2d-contact-shadow {
       position: absolute;
-      bottom: -5px;
+      bottom: -6px;
       left: 50%;
-      width: 68%;
-      height: 15px;
+      width: 78%;
+      height: 18px;
       transform: translate3d(-50%, 0, 0);
       border-radius: 50%;
       background: radial-gradient(
         ellipse at center,
-        rgba(6, 8, 14, 0.62) 0%,
-        rgba(6, 8, 14, 0.32) 55%,
+        rgba(6, 8, 14, 0.72) 0%,
+        rgba(6, 8, 14, 0.38) 54%,
         rgba(6, 8, 14, 0) 100%
       );
       pointer-events: none;
@@ -548,8 +611,22 @@ function ensureStageStyles(): void {
       image-rendering: crisp-edges;
       transform-origin: 50% 94%;
       will-change: transform, filter;
-      filter: drop-shadow(0 6px 12px rgba(6, 8, 14, 0.36));
+      filter: drop-shadow(0 6px 12px rgba(6, 8, 14, 0.40));
       transition: filter 0.35s ease;
+    }
+
+    /* Per-environment lighting integration so sprites belong in the room/street */
+    .w2d-stage[data-env="living_room"] .w2d-sprite,
+    .w2d-stage[data-env="bedroom"] .w2d-sprite {
+      filter: sepia(0.08) saturate(0.95) brightness(0.97) drop-shadow(0 7px 14px rgba(14, 10, 8, 0.44));
+    }
+    .w2d-stage[data-env="college_corridor"] .w2d-sprite {
+      filter: saturate(0.92) contrast(1.03) brightness(0.96) drop-shadow(0 7px 13px rgba(8, 10, 14, 0.42));
+    }
+    .w2d-stage[data-env="westbridge_street"] .w2d-sprite,
+    .w2d-stage[data-env="college"] .w2d-sprite,
+    .w2d-stage[data-env="riverside_park"] .w2d-sprite {
+      filter: saturate(0.90) brightness(0.95) drop-shadow(0 6px 12px rgba(6, 9, 14, 0.40));
     }
 
     .w2d-npc.is-active .w2d-sprite {
@@ -641,85 +718,32 @@ function ensureStageStyles(): void {
       z-index: 5;
       pointer-events: none;
       overflow: hidden;
+      transition: background 0.7s ease;
     }
 
-    .w2d-fg-svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-      filter: blur(4.5px);
-      opacity: 0.86;
-      pointer-events: none;
+    /* Atmospheric edge framing per palette — warm interior vs cool street/park (no SVG, no blur) */
+    .w2d-stage[data-env="living_room"] .w2d-fg-layer,
+    .w2d-stage[data-env="bedroom"] .w2d-fg-layer {
+      background:
+        linear-gradient(90deg, rgba(16, 11, 8, 0.56) 0%, rgba(22, 15, 11, 0.24) 16%, rgba(22, 15, 11, 0) 27%),
+        linear-gradient(270deg, rgba(16, 11, 8, 0.56) 0%, rgba(22, 15, 11, 0.24) 16%, rgba(22, 15, 11, 0) 27%);
+    }
+
+    .w2d-stage[data-env="college_corridor"] .w2d-fg-layer {
+      background:
+        linear-gradient(90deg, rgba(13, 14, 20, 0.52) 0%, rgba(18, 20, 28, 0.22) 16%, rgba(18, 20, 28, 0) 26%),
+        linear-gradient(270deg, rgba(13, 14, 20, 0.52) 0%, rgba(18, 20, 28, 0.22) 16%, rgba(18, 20, 28, 0) 26%);
+    }
+
+    .w2d-stage[data-env="westbridge_street"] .w2d-fg-layer,
+    .w2d-stage[data-env="riverside_park"] .w2d-fg-layer,
+    .w2d-stage[data-env="college"] .w2d-fg-layer {
+      background:
+        linear-gradient(90deg, rgba(7, 11, 18, 0.58) 0%, rgba(11, 16, 26, 0.25) 16%, rgba(11, 16, 26, 0) 27%),
+        linear-gradient(270deg, rgba(7, 11, 18, 0.58) 0%, rgba(11, 16, 26, 0.25) 16%, rgba(11, 16, 26, 0) 27%);
     }
   `;
   document.head.appendChild(style);
-}
-
-function buildForegroundSvg(env: WorldEnvironment): string {
-  if (env === 'living_room' || env === 'bedroom') {
-    return `
-      <svg class="w2d-fg-svg" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="w2d-lr-l" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#090b10" stop-opacity="0.96"/>
-            <stop offset="100%" stop-color="#12141b" stop-opacity="0.72"/>
-          </linearGradient>
-        </defs>
-        <!-- Left doorframe & hanging coat edge -->
-        <rect x="0" y="0" width="94" height="900" fill="url(#w2d-lr-l)"/>
-        <rect x="92" y="0" width="22" height="900" fill="#141318" fill-opacity="0.65"/>
-        <path d="M84,185 C128,225 142,355 128,530 C118,625 98,665 82,685 Z" fill="#0d0f15" fill-opacity="0.88"/>
-        <!-- Right curtain / bookshelf corner framing -->
-        <rect x="1508" y="0" width="92" height="900" fill="#090b10" fill-opacity="0.9"/>
-        <path d="M1510,0 C1472,180 1485,430 1468,900 L1510,900 Z" fill="#11131a" fill-opacity="0.75"/>
-      </svg>
-    `;
-  }
-
-  if (env === 'college_corridor') {
-    return `
-      <svg class="w2d-fg-svg" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
-        <rect x="0" y="0" width="84" height="900" fill="#0a0c12" fill-opacity="0.92"/>
-        <rect x="84" y="0" width="18" height="900" fill="#171b24" fill-opacity="0.6"/>
-        <rect x="1516" y="0" width="84" height="900" fill="#0a0c12" fill-opacity="0.92"/>
-        <rect x="1498" y="0" width="18" height="900" fill="#171b24" fill-opacity="0.6"/>
-      </svg>
-    `;
-  }
-
-  if (env === 'westbridge_street' || env === 'riverside_park') {
-    return `
-      <svg class="w2d-fg-svg" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
-        <!-- Left iron bollard & overhanging autumn branch -->
-        <path d="M0,0 L420,0 C320,82 215,128 96,175 C52,192 22,224 0,255 Z" fill="#0a0d14" fill-opacity="0.84"/>
-        <ellipse cx="145" cy="118" rx="76" ry="38" transform="rotate(-14 145 118)" fill="#181214" fill-opacity="0.76"/>
-        <ellipse cx="268" cy="72" rx="64" ry="30" transform="rotate(11 268 72)" fill="#1d1414" fill-opacity="0.68"/>
-        <rect x="64" y="615" width="38" height="285" rx="8" fill="#090c12" fill-opacity="0.92"/>
-        <circle cx="83" cy="610" r="24" fill="#0b0e16" fill-opacity="0.92"/>
-        <!-- Right street bollard & branch edge -->
-        <rect x="1484" y="628" width="42" height="272" rx="8" fill="#090c12" fill-opacity="0.92"/>
-        <circle cx="1505" cy="622" r="25" fill="#0b0e16" fill-opacity="0.92"/>
-        <path d="M1600,0 L1295,0 C1385,78 1475,134 1600,192 Z" fill="#0b0e15" fill-opacity="0.8"/>
-      </svg>
-    `;
-  }
-
-  // college
-  return `
-    <svg class="w2d-fg-svg" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
-      <!-- Left wrought-iron gate pillar & spear rails -->
-      <rect x="0" y="0" width="96" height="900" fill="#0a0d14" fill-opacity="0.94"/>
-      <rect x="96" y="340" width="16" height="560" fill="#0c1018" fill-opacity="0.88"/>
-      <rect x="142" y="370" width="14" height="530" fill="#0c1018" fill-opacity="0.8"/>
-      <polygon points="104,316 94,344 114,344" fill="#0c1018" fill-opacity="0.88"/>
-      <polygon points="149,346 139,374 159,374" fill="#0c1018" fill-opacity="0.8"/>
-      <rect x="88" y="470" width="92" height="12" fill="#0c1018" fill-opacity="0.82"/>
-      <!-- Right overhanging campus tree branch & gate post -->
-      <path d="M1600,0 L1210,0 C1310,65 1412,118 1538,164 L1600,196 Z" fill="#0b0e15" fill-opacity="0.86"/>
-      <ellipse cx="1395" cy="96" rx="88" ry="42" transform="rotate(14 1395 96)" fill="#1c1412" fill-opacity="0.72"/>
-      <rect x="1512" y="290" width="88" height="610" fill="#090c12" fill-opacity="0.92"/>
-    </svg>
-  `;
 }
 
 export class World2D {
@@ -1043,7 +1067,7 @@ export class World2D {
   }
 
   public setEnvironment(env: WorldEnvironment, atmosphere: SceneAtmosphere = 'warm-morning'): void {
-    const envChanged = this.currentEnv !== env || this.fgLayerEl.childElementCount === 0;
+    const envChanged = this.currentEnv !== env || !this.stageEl.dataset.env;
     const atmoChanged = this.currentAtmosphere !== atmosphere;
 
     this.currentEnv = env;
@@ -1056,18 +1080,55 @@ export class World2D {
       this.crossfadeBackground(bgPath);
     }
 
-    if (envChanged) {
-      this.fgLayerEl.innerHTML = buildForegroundSvg(env);
-    }
-
     if (this.crowdPopulatedEnv !== env) {
       this.populateCrowdLayer(env);
     }
 
     this.updateAuraReflection();
+    this.applyEnvironmentScale();
 
     if (envChanged || atmoChanged || (this.rainStreaks.length === 0 && this.autumnLeaves.length === 0)) {
       this.configureParticles(env, atmosphere);
+    }
+  }
+
+  private getCurrentScaleProfile(): EnvScaleProfile {
+    return (
+      ENV_SCALE_PROFILES[this.currentEnv] ?? {
+        charScaleMul: 1,
+        floorLineRatio: FLOOR_LINE_RATIO,
+        bgParallax: 0.56,
+        bgWidthRatio: BG_WIDTH_RATIO,
+        walkMinX: PLAYER_MIN_X,
+        walkMaxX: PLAYER_MAX_X,
+      }
+    );
+  }
+
+  private applyEnvironmentScale(): void {
+    const profile = this.getCurrentScaleProfile();
+    const bottomPct = (1 - profile.floorLineRatio) * 100;
+    this.stageEl.style.setProperty('--w2d-floor-bottom', `${bottomPct.toFixed(2)}%`);
+
+    const playerHeightVh = (PROTAGONIST_HEIGHT_PCT * profile.charScaleMul).toFixed(2);
+    this.playerEl.style.height = `${playerHeightVh}vh`;
+    this.auraSilhouetteEl.style.height = `${playerHeightVh}vh`;
+
+    // Clamp player inside this environment's walkable ground
+    const clampedX = clamp(this.playerX, profile.walkMinX, profile.walkMaxX);
+    if (clampedX !== this.playerX) {
+      this.playerX = clampedX;
+      this.positionPlayerElement();
+    }
+
+    for (const runtime of this.npcRuntimes.values()) {
+      const npcHeightVh = (runtime.heightPct * profile.charScaleMul).toFixed(2);
+      runtime.el.style.height = `${npcHeightVh}vh`;
+    }
+
+    if (this.viewW > 0) {
+      this.bgLayerEl.style.width = `${Math.round(this.viewW * profile.bgWidthRatio)}px`;
+      this.applyParallaxTransforms();
     }
   }
 
@@ -1119,6 +1180,7 @@ export class World2D {
 
   public setVisibleNpcs(npcs: WorldNpcSpec[]): void {
     const incomingIds = new Set<NpcId>(npcs.map((n) => n.id));
+    const profile = this.getCurrentScaleProfile();
 
     for (const [id, runtime] of this.npcRuntimes.entries()) {
       if (!incomingIds.has(id)) {
@@ -1128,6 +1190,7 @@ export class World2D {
     }
 
     for (const spec of npcs) {
+      const clampedNpcX = clamp(spec.x, profile.walkMinX, profile.walkMaxX);
       const targetZ = spec.z ?? -0.15;
       const isActive = Boolean(spec.active);
       let runtime = this.npcRuntimes.get(spec.id);
@@ -1136,7 +1199,7 @@ export class World2D {
         const el = document.createElement('div');
         el.className = 'w2d-actor w2d-npc';
         const heightPct = NPC_HEIGHT_PCTS[spec.id];
-        el.style.height = `${heightPct}vh`;
+        el.style.height = `${(heightPct * profile.charScaleMul).toFixed(2)}vh`;
 
         const shadowEl = document.createElement('div');
         shadowEl.className = 'w2d-contact-shadow';
@@ -1157,7 +1220,7 @@ export class World2D {
         this.actorsLayerEl.appendChild(el);
 
         // NPC pixel sprites natively face left (scaleX = 1)
-        const initialScaleX: 1 | -1 = this.playerX < spec.x ? 1 : -1;
+        const initialScaleX: 1 | -1 = this.playerX < clampedNpcX ? 1 : -1;
         const phaseOffset = spec.id.length * 1.37;
 
         const createdRuntime: NpcRuntime = {
@@ -1166,7 +1229,7 @@ export class World2D {
           imgEl,
           shadowEl,
           auraEl,
-          x: spec.x,
+          x: clampedNpcX,
           z: targetZ,
           active: isActive,
           heightPct,
@@ -1192,7 +1255,7 @@ export class World2D {
         });
       } else {
         if (runtime.targetX === null) {
-          runtime.x = spec.x;
+          runtime.x = clampedNpcX;
         }
         runtime.z = targetZ;
         runtime.active = isActive;
@@ -1258,7 +1321,7 @@ export class World2D {
 
   public getProjectedInteractables(): ProjectedInteractable[] {
     const actorsTranslateX = this.getActorsTranslateX();
-    const floorY = this.viewH * FLOOR_LINE_RATIO;
+    const floorY = this.viewH * this.getCurrentScaleProfile().floorLineRatio;
     const pixelsPerWorldY = this.viewH * 0.205;
     const results: ProjectedInteractable[] = [];
 
@@ -1427,9 +1490,10 @@ export class World2D {
   }
 
   private applyParallaxTransforms(): void {
-    const bgW = this.viewW * BG_WIDTH_RATIO;
+    const profile = this.getCurrentScaleProfile();
+    const bgW = this.viewW * profile.bgWidthRatio;
     const bgBase = -(bgW - this.viewW) * 0.5;
-    const bgTx = bgBase - this.camShiftPx * BG_PARALLAX_FACTOR;
+    const bgTx = bgBase - this.camShiftPx * profile.bgParallax;
 
     const crowdW = this.viewW * CROWD_WIDTH_RATIO;
     const crowdBase = -(crowdW - this.viewW) * 0.5;
@@ -1476,7 +1540,8 @@ export class World2D {
     this.viewW = width;
     this.viewH = height;
 
-    this.bgLayerEl.style.width = `${Math.round(width * BG_WIDTH_RATIO)}px`;
+    const profile = this.getCurrentScaleProfile();
+    this.bgLayerEl.style.width = `${Math.round(width * profile.bgWidthRatio)}px`;
     this.crowdLayerEl.style.width = `${Math.round(width * CROWD_WIDTH_RATIO)}px`;
     this.actorsLayerEl.style.width = `${Math.round(width * STAGE_WIDTH_RATIO)}px`;
     this.fgLayerEl.style.width = `${Math.round(width * FG_WIDTH_RATIO)}px`;
@@ -1596,7 +1661,7 @@ export class World2D {
 
   private spawnFootstepDust(worldX: number, facing: 1 | -1, isRunning: boolean): void {
     const footScreenX = this.getActorsTranslateX() + this.worldToStageX(worldX) - facing * 5;
-    const footScreenY = this.viewH * FLOOR_LINE_RATIO - 2;
+    const footScreenY = this.viewH * this.getCurrentScaleProfile().floorLineRatio - 2;
     const count = isRunning ? 3 : 2;
     const surface = getFootstepSurface(this.currentEnv);
     const color =
@@ -1666,6 +1731,7 @@ export class World2D {
         : PLAYER_WALK_SPEED;
 
     const prevX = this.playerX;
+    const scaleProfile = this.getCurrentScaleProfile();
     const isDreamTreadmill =
       this.dreamMode !== 'off' && moveDir > 0 && this.playerX >= 1.05;
     if (moveDir !== 0) {
@@ -1674,11 +1740,13 @@ export class World2D {
         this.playerFacing = nextFacing;
         this.playerTurnScaleX = 0.72;
       }
-      const effectiveMaxX = this.dreamMode !== 'off' ? 1.05 : PLAYER_MAX_X;
-      if (this.dreamMode !== 'off' && this.playerTargetX !== null && this.playerTargetX > effectiveMaxX) {
-        this.playerTargetX = effectiveMaxX;
+      const effectiveMinX = scaleProfile.walkMinX;
+      const effectiveMaxX =
+        this.dreamMode !== 'off' ? Math.min(1.05, scaleProfile.walkMaxX) : scaleProfile.walkMaxX;
+      if (this.playerTargetX !== null) {
+        this.playerTargetX = clamp(this.playerTargetX, effectiveMinX, effectiveMaxX);
       }
-      const nextX = clamp(this.playerX + moveDir * speed * dt, PLAYER_MIN_X, effectiveMaxX);
+      const nextX = clamp(this.playerX + moveDir * speed * dt, effectiveMinX, effectiveMaxX);
       if (this.playerTargetX !== null && Math.abs(this.playerTargetX - nextX) < 0.04) {
         this.playerX = this.playerTargetX;
         this.playerTargetX = null;
