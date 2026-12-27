@@ -65,7 +65,7 @@ const PARK_HOTSPOTS: HotspotItem[] = [
     yPercent: 68,
     flagToSet: 'inspected_banco_iniciais',
     description: () =>
-      'As tábuas escuras do banco estão úmidas nas pontas e secas no meio, sob a copa baixa de um salgueiro. Perto do encosto, duas ou três iniciais riscadas a canivete há anos já perderam a cor e quase somem nos veios da madeira.',
+      'As tábuas escuras do banco estão úmidas nas pontas e secas no meio, sob a copa baixa de um salgueiro. Perto do encosto, duas ou três iniciais riscadas a canivete há anos já perderam a cor e quase somem nos veios da madeira. Quando você senta ali e abre o caderno no colo, trava por um segundo: no rodapé da folha, na sua própria letra firme, há uma linha curta que você não lembra de ter escrito — “não olha pro vidro depois das nove”.',
   },
   {
     id: 'ponte_pedra',
@@ -244,7 +244,7 @@ const FATHER_EVENING_CHOICES: ChoiceOption[] = [
   {
     id: 'father_fine',
     text: () =>
-      '“Tá tudo bem, pai. Só semana cheia de trabalho no college mesmo, nada demais.”',
+      '“Tá tudo bem, pai. Só semana cheia de trabalho no College mesmo, nada demais.”',
     nextNodeId: 'a3_08c_father_reply',
     flagToSet: 'pai_disse_tudo_bem',
     isNegativeOption: true,
@@ -585,7 +585,7 @@ export const ACT3_NODES: Record<string, StoryNode> = {
           'Ele comenta que passou em frente ao Corner Coffee e viu a Maya fechando o caderno dela sob o toldo antes de descer pra ponte, e pergunta se pode sentar na outra ponta do banco.';
       }
 
-      return `O som de passos devagar no cascalho molhado quebra o silêncio atrás de você. Lucas Reed vem caminhando pela margem com as mãos enfiadas no bolso do casaco e o crachá do college ainda torto na gola. ${extraBeat}`;
+      return `O som de passos devagar no cascalho molhado quebra o silêncio atrás de você. Lucas Reed vem caminhando pela margem com as mãos enfiadas no bolso do casaco e o crachá do College ainda torto na gola. ${extraBeat}`;
     },
     nextNodeId: 'a3_07b_park_choice',
   },
@@ -780,7 +780,7 @@ export const ACT3_NODES: Record<string, StoryNode> = {
           ? 'Fechei a conversa no parque na quarta, fechei a conversa com meu pai na quinta e atravessei a semana inteira no automático para ninguém encostar demais.'
           : 'A semana inteira foi feita de pequenos desvios: um corredor onde você mede cada palavra, uma ponte de pedra cinza e uma sala onde todo mundo finge cansaço normal.';
 
-      return `${msgBeat} ${weekBeat}\n\nApago a luminária da escrivaninha e deito de lado olhando para o contorno frio da janela. Lá fora a chuva voltou a bater devagar nas telhas, num ritmo baixo e contínuo que vai puxando as pálpebras para baixo antes que eu perceba o quarto escurecer de vez.`;
+      return `${msgBeat} ${weekBeat}\n\nAntes de deitar, passo os olhos pelo celular apoiado na escrivaninha: na conversa antiga com o Leo há um rascunho não-enviado parado no campo de texto — palavras curtas que eu juro não ter digitado: “não olha atrás da cortina”.\n\nApago a luminária e deito de lado olhando para o contorno frio da janela. Lá fora a chuva voltou a bater devagar nas telhas, e no vidro escuro, bem no canto molhado pela garoa, dois pontos claros parecem piscar por meio segundo antes de sumirem na chuva — num ritmo baixo e contínuo que vai puxando as pálpebras para baixo antes que eu perceba o quarto escurecer de vez.`;
     },
     nextNodeId: 'a3_11a_dream_street',
   },

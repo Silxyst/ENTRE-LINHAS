@@ -2,13 +2,13 @@ import type { AudioBusName, AudioEngine, MusicPreset } from './audio';
 import {
   getNotebookEntries,
   getPhoneThreads,
-  getUnreadPhoneCount,
   hasAuraRasuras,
   type NotebookEntry,
   type NotebookSection,
   type PhoneThread,
 } from './pocketSystems';
-import type { GameState, StoryNode } from './types';
+import { resolveAct4Partner } from './story/act4';
+import type { GameState, RomancePartnerId, StoryNode } from './types';
 
 export type PhoneAppId = 'home' | 'messages' | 'notes' | 'audio' | 'gallery' | 'map';
 
@@ -830,6 +830,42 @@ function ensurePhoneWidgetStyles(): void {
       text-decoration-color: #788C9E;
     }
 
+    .phone-draft-bar.is-ghost-draft {
+      background: #0d1017;
+      border-top-color: rgba(120, 140, 158, 0.48);
+      color: #c7d5e2;
+      font-style: italic;
+    }
+
+    .phone-ghost-draft-banner {
+      margin: 8px 11px 4px;
+      padding: 8px 10px;
+      background: #0d1017;
+      border: 1.5px solid rgba(120, 140, 158, 0.45);
+      border-left: 3px solid #788C9E;
+      box-shadow: 2px 2px 0 #08090D;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .phone-ghost-draft-meta {
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #8fa3b5;
+    }
+
+    .phone-ghost-draft-copy {
+      margin: 0;
+      font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+      font-style: italic;
+      font-size: 0.8rem;
+      line-height: 1.34;
+      color: #ddeaf2;
+    }
+
     /* ===========================
        APP 2: NOTAS
        =========================== */
@@ -973,6 +1009,31 @@ function ensurePhoneWidgetStyles(): void {
       font-style: italic;
       font-size: 0.82rem;
       line-height: 1.32;
+    }
+
+    .phone-note-card.is-ghost-note {
+      background: #10131b;
+      border-color: #788C9E;
+      border-left: 4px solid #788C9E;
+      box-shadow: 3px 3px 0 rgba(8, 9, 13, 0.72);
+    }
+
+    .phone-note-card.is-ghost-note .phone-note-time {
+      color: #93a7b8;
+    }
+
+    .phone-note-tag.is-ghost {
+      background: #232a38;
+      color: #ddeaf2;
+      border: 1px solid #788C9E;
+    }
+
+    .phone-note-body.is-ghost-italic {
+      color: #ddeaf2;
+      font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+      font-style: italic;
+      font-size: 0.84rem;
+      line-height: 1.38;
     }
 
     /* ===========================
@@ -1671,7 +1732,7 @@ export class PhoneWidget {
   }
 
   private computeFingerprint(state: GameState, node: StoryNode | null): string {
-    const unread = getUnreadPhoneCount(state, this.currentSeenIds);
+    const unread = this.countUnreadMessages(this.getAugmentedThreads(state), this.currentSeenIds);
     const inspected = Object.keys(state.inspectedHotspots)
       .filter((k) => state.inspectedHotspots[k])
       .sort()
@@ -1692,6 +1753,7 @@ export class PhoneWidget {
       unread,
       inspected,
       flagsKey,
+      state.romance?.activePartner ?? '',
       state.chapter,
       state.day,
       state.gender,
@@ -1758,14 +1820,24 @@ export class PhoneWidget {
   }
 
   private renderHome(state: GameState, node: StoryNode | null): void {
-    const isAct3 = state.chapter >= 3 || state.currentNodeId.startsWith('a3_');
+    const isAct5 = state.chapter >= 5 || state.currentNodeId.startsWith('a5_');
+    const isAct4 = isAct5 || state.chapter >= 4 || state.currentNodeId.startsWith('a4_');
+    const isAct3 = isAct4 || state.chapter >= 3 || state.currentNodeId.startsWith('a3_');
     const isAct2 = !isAct3 && (state.chapter >= 2 || state.currentNodeId.startsWith('a2_'));
-    const week = isAct3 ? 4 : isAct2 ? 2 : 1;
-    const day = isAct3 ? Math.max(22, state.day) : isAct2 ? Math.max(9, state.day) : state.day;
+    const week = isAct5 ? 5 : isAct3 ? 4 : isAct2 ? 2 : 1;
+    const day = isAct5
+      ? Math.max(29, state.day)
+      : isAct4
+        ? Math.max(28, state.day)
+        : isAct3
+          ? Math.max(22, state.day)
+          : isAct2
+            ? Math.max(9, state.day)
+            : state.day;
     const clock = this.extractClock(state, node);
     const isAura = node?.atmosphere === 'subtle-aura';
     const weatherText = isAura ? 'Westbridge · 9°C · Neblina' : 'Westbridge · 11°C · Garoa';
-    const unread = getUnreadPhoneCount(state, this.currentSeenIds);
+    const unread = this.countUnreadMessages(this.getAugmentedThreads(state), this.currentSeenIds);
 
     const apps: Array<{ id: Exclude<PhoneAppId, 'home'>; label: string; badge?: number }> = [
       { id: 'messages', label: 'Mensagens', badge: unread > 0 ? unread : undefined },
@@ -1817,8 +1889,131 @@ export class PhoneWidget {
     });
   }
 
+  private resolveGhostDraftTarget(
+    state: GameState,
+    threads: PhoneThread[],
+  ): { threadId: string; recipientName: string } {
+    const lucasScore =
+      (state.flags.park_abriu_lucas ? 2 : 0) +
+      (state.flags.noah_defendeu_lucas ? 2 : 0);
+    const mayaScore = state.flags.maya_conversa_direta ? 2 : 0;
+    const ethanScore =
+      (state.flags.ethan_ucas_devolvido ? 2 : 0) +
+      (state.flags.ethan_piada ? 1 : 0);
+    const maxScore = Math.max(lucasScore, mayaScore, ethanScore);
+
+    if (maxScore === 0 && threads.some((t) => t.id === 'olivia')) {
+      return { threadId: 'olivia', recipientName: 'Olivia' };
+    }
+    if (lucasScore === maxScore && maxScore > 0) {
+      return { threadId: 'leo', recipientName: 'Leo' };
+    }
+    if (mayaScore === maxScore && threads.some((t) => t.id === 'maya')) {
+      return { threadId: 'maya', recipientName: 'Maya' };
+    }
+    if (ethanScore === maxScore && threads.some((t) => t.id === 'ethan')) {
+      return { threadId: 'ethan', recipientName: 'Ethan' };
+    }
+    return { threadId: 'leo', recipientName: 'Leo' };
+  }
+
+  private getAugmentedThreads(state: GameState): PhoneThread[] {
+    const threads = getPhoneThreads(state).map((t) => ({
+      ...t,
+      messages: [...t.messages],
+    }));
+
+    const isDating = Boolean(state.flags['romance_namorando'] || state.romance?.activePartner);
+    if (!isDating) return threads;
+
+    const partnerId: RomancePartnerId = state.romance?.activePartner ?? resolveAct4Partner(state);
+    const datingPresets: Record<
+      RomancePartnerId,
+      {
+        name: string;
+        subtitle: string;
+        initials: string;
+        accent: PhoneThread['accent'];
+        sender: string;
+        text: string;
+      }
+    > = {
+      olivia: {
+        name: 'Olivia Bennett',
+        subtitle: 'Year 12 · Westbridge College',
+        initials: 'OB',
+        accent: 'teal',
+        sender: 'Olivia Bennett',
+        text: 'cheguei em casa agora. ainda tô ouvindo aquela música do fone... dorme bem hoje, tá?',
+      },
+      maya: {
+        name: 'Maya Collins',
+        subtitle: 'Year 12 · High Street',
+        initials: 'MC',
+        accent: 'muted',
+        sender: 'Maya Collins',
+        text: 'tô aqui olhando a página do caderno. valeu por não fugir hoje. boa noite.',
+      },
+      ethan: {
+        name: 'Ethan Parker',
+        subtitle: 'Year 13 · Westbridge College',
+        initials: 'EP',
+        accent: 'ink',
+        sender: 'Ethan Parker',
+        text: 'sem piada dessa vez: foi a melhor tarde que eu tive em meses. me avisa se precisar de qualquer coisa.',
+      },
+      lucas: {
+        name: 'Lucas Reed',
+        subtitle: 'Year 12 · Westbridge College',
+        initials: 'LR',
+        accent: 'teal',
+        sender: 'Lucas Reed',
+        text: 'a ponte tava ainda mais silenciosa na volta, mas de um jeito bom. descansa, ok?',
+      },
+    };
+
+    const preset = datingPresets[partnerId];
+    const datingMsgId = `romance_dating_${partnerId}_1922`;
+    const datingMessage = {
+      id: datingMsgId,
+      sender: preset.sender,
+      text: preset.text,
+      time: 'Sáb · 19:22',
+    };
+
+    const existing = threads.find((t) => t.id === partnerId);
+    if (existing) {
+      if (!existing.messages.some((m) => m.id === datingMsgId)) {
+        existing.messages.push(datingMessage);
+      }
+    } else {
+      threads.push({
+        id: partnerId,
+        name: preset.name,
+        subtitle: preset.subtitle,
+        initials: preset.initials,
+        accent: preset.accent,
+        messages: [datingMessage],
+      });
+    }
+
+    return threads;
+  }
+
+  private countUnreadMessages(threads: PhoneThread[], seenMsgIds: Set<string>): number {
+    let unread = 0;
+    for (const thread of threads) {
+      for (const msg of thread.messages) {
+        if (!msg.fromMe && !seenMsgIds.has(msg.id)) {
+          unread += 1;
+        }
+      }
+    }
+    return unread;
+  }
+
   private renderMessages(state: GameState): void {
-    const threads = getPhoneThreads(state);
+    const threads = this.getAugmentedThreads(state);
 
     if (this.activeThreadId) {
       const thread = threads.find((t) => t.id === this.activeThreadId);
@@ -1829,12 +2024,23 @@ export class PhoneWidget {
       this.activeThreadId = null;
     }
 
-    const isAct3 = state.chapter >= 3 || state.currentNodeId.startsWith('a3_');
-    const weekLabel = isAct3
-      ? 'SEM 4'
-      : state.chapter >= 2 || state.currentNodeId.startsWith('a2_')
-        ? 'SEM 2'
-        : 'SEM 1';
+    const isAct5 = state.chapter >= 5 || state.currentNodeId.startsWith('a5_');
+    const isAct4 = isAct5 || state.chapter >= 4 || state.currentNodeId.startsWith('a4_');
+    const isAct3 = isAct4 || state.chapter >= 3 || state.currentNodeId.startsWith('a3_');
+    const weekLabel = isAct5
+      ? 'SEM 5'
+      : isAct4
+        ? 'SEM 4 · SÁB'
+        : isAct3
+          ? 'SEM 4'
+          : state.chapter >= 2 || state.currentNodeId.startsWith('a2_')
+            ? 'SEM 2'
+            : 'SEM 1';
+
+    const showAct4GhostDraft = state.currentNodeId.startsWith('a4_');
+    const ghostTarget = showAct4GhostDraft ? this.resolveGhostDraftTarget(state, threads) : null;
+    const ghostDraftText =
+      'Rascunho · 03:41: desculpa se eu parecer estranho hoje, acho que não dormi de verdade.';
 
     this.appBodyEl.innerHTML = `
       <div class="phone-subhead">
@@ -1846,16 +2052,31 @@ export class PhoneWidget {
         <span class="phone-subhead-pill">${weekLabel}</span>
       </div>
       <div class="phone-threads-list" data-phone-scroll>
+        ${
+          ghostTarget
+            ? `<div class="phone-ghost-draft-banner" role="note">
+                <span class="phone-ghost-draft-meta">Para: ${escapeHtml(ghostTarget.recipientName)} · Não enviado</span>
+                <p class="phone-ghost-draft-copy">${escapeHtml(ghostDraftText)}</p>
+              </div>`
+            : ''
+        }
         ${threads
           .map((t) => {
             const unread = t.messages.filter((m) => !m.fromMe && !this.currentSeenIds.has(m.id)).length;
             const last = t.messages[t.messages.length - 1];
+            const hasDatingMsg = Boolean(last?.id.startsWith('romance_dating_'));
+            const previewText =
+              ghostTarget && t.id === ghostTarget.threadId && !hasDatingMsg
+                ? ghostDraftText
+                : last
+                  ? last.text
+                  : t.subtitle;
             return `
               <button class="phone-thread-row" data-phone-thread="${escapeHtml(t.id)}" type="button">
                 <span class="phone-avatar" data-accent="${t.accent}">${escapeHtml(t.initials)}</span>
                 <span class="phone-thread-meta">
                   <span class="phone-thread-name">${escapeHtml(t.name)}</span>
-                  <span class="phone-thread-preview">${escapeHtml(last ? last.text : t.subtitle)}</span>
+                  <span class="phone-thread-preview">${escapeHtml(previewText)}</span>
                 </span>
                 ${unread > 0 ? `<span class="phone-unread-count">${unread}</span>` : '<span></span>'}
               </button>`;
@@ -1902,8 +2123,8 @@ export class PhoneWidget {
   }
 
   private updatePeekBadge(state: GameState, seenMsgIds: Set<string>): void {
-    const threads = getPhoneThreads(state);
-    const unreadCount = getUnreadPhoneCount(state, seenMsgIds);
+    const threads = this.getAugmentedThreads(state);
+    const unreadCount = this.countUnreadMessages(threads, seenMsgIds);
     if (unreadCount > 0) {
       const firstUnread = threads.find((t) =>
         t.messages.some((m) => !m.fromMe && !seenMsgIds.has(m.id)),
@@ -1921,6 +2142,10 @@ export class PhoneWidget {
     this.markThreadRead(thread);
 
     const auraRasuras = hasAuraRasuras(state);
+    const isAct4Node = state.currentNodeId.startsWith('a4_');
+    const ghostTarget = isAct4Node
+      ? this.resolveGhostDraftTarget(state, this.getAugmentedThreads(state))
+      : null;
     const oliviaProx =
       state.relationships.olivia?.protagonist?.proximity ??
       state.relationships.protagonist?.olivia?.proximity;
@@ -1930,7 +2155,11 @@ export class PhoneWidget {
         (oliviaProx === 'distant' || oliviaProx === 'guarded' || auraRasuras));
 
     let draftHtml = '';
-    if (showDraft) {
+    if (ghostTarget && thread.id === ghostTarget.threadId) {
+      draftHtml = `<div class="phone-draft-bar is-ghost-draft">${escapeHtml(
+        'Rascunho · 03:41: desculpa se eu parecer estranho hoje, acho que não dormi de verdade.',
+      )}</div>`;
+    } else if (showDraft) {
       const normalDraft =
         thread.id === 'leo'
           ? 'Rascunho: "tá chovendo desde que a gente chegou..."'
@@ -1986,8 +2215,47 @@ export class PhoneWidget {
     const peopleCount = entries.filter((e) => e.section === 'people').length;
     const filtered = entries.filter((e) => e.section === this.activeNotesTab);
     const isSubtleAura = node?.atmosphere === 'subtle-aura';
-    const isAct3 = state.chapter >= 3 || state.currentNodeId.startsWith('a3_');
-    const weekTabLabel = isAct3 ? 'Semana 1–4' : 'Semana 1–2';
+    const isAct5 = state.chapter >= 5 || state.currentNodeId.startsWith('a5_');
+    const isAct4 = isAct5 || state.chapter >= 4 || state.currentNodeId.startsWith('a4_');
+    const isAct3Or4 =
+      isAct4 || state.chapter >= 3 || state.currentNodeId.startsWith('a3_');
+    const weekTabLabel = isAct5 ? 'Semana 1–5' : isAct3Or4 ? 'Semana 1–4' : 'Semana 1–2';
+
+    const ghostNoteCap3Html = isAct3Or4
+      ? `<article class="phone-note-card is-ghost-note">
+          <div class="phone-note-top">
+            <span class="phone-note-tag is-ghost">Rascunho</span>
+            <span class="phone-note-time">03:17 · Salva automaticamente</span>
+          </div>
+          <p class="phone-note-body is-ghost-italic">${escapeHtml(
+            '03:17 — não lembro de ter aberto este bloco. se alguém perguntar por que eu fiquei calado no corredor, diz que foi cansaço.',
+          )}</p>
+        </article>`
+      : '';
+
+    const ghostNoteCap4Html = isAct4
+      ? `<article class="phone-note-card is-ghost-note">
+          <div class="phone-note-top">
+            <span class="phone-note-tag is-ghost">Rascunho</span>
+            <span class="phone-note-time">04:02 · Salva automaticamente</span>
+          </div>
+          <p class="phone-note-body is-ghost-italic">${escapeHtml(
+            '04:02 — não adianta andar mais rápido no corredor. o quadro já estava torto antes de eu chegar.',
+          )}</p>
+        </article>`
+      : '';
+
+    const ghostNoteCap5Html = isAct5
+      ? `<article class="phone-note-card is-ghost-note">
+          <div class="phone-note-top">
+            <span class="phone-note-tag is-ghost">Rascunho</span>
+            <span class="phone-note-time">04:02 · Salva automaticamente</span>
+          </div>
+          <p class="phone-note-body is-ghost-italic">${escapeHtml(
+            '04:02 — alarme desligado. o prego ficou na parede.',
+          )}</p>
+        </article>`
+      : '';
 
     this.appBodyEl.innerHTML = `
       <div class="phone-subhead">
@@ -2011,6 +2279,7 @@ export class PhoneWidget {
             ? `<div class="phone-note-pinned-aura">você anota tudo pra fingir que pertence a algum lugar aqui.</div>`
             : ''
         }
+        ${isAct5 ? ghostNoteCap5Html : isAct4 ? ghostNoteCap4Html : ghostNoteCap3Html}
         ${filtered
           .map(
             (entry) => `
@@ -2025,6 +2294,7 @@ export class PhoneWidget {
           </article>`,
           )
           .join('')}
+        ${isAct5 ? `${ghostNoteCap4Html}${ghostNoteCap3Html}` : isAct4 ? ghostNoteCap3Html : ''}
       </div>
     `;
 
@@ -2157,7 +2427,7 @@ export class PhoneWidget {
       photos.push({
         id: 'photo_caixas',
         title: 'Caixas da sala',
-        caption: 'Etiqueta apressada encostada na lareira.',
+        caption: 'Etiqueta apressada perto do aquecedor.',
         src: './art/bg_living_room.png',
         pos: '18% 72%',
         scale: 'scale(1.45)',
@@ -2176,8 +2446,8 @@ export class PhoneWidget {
     if (hasHotspot('inspected_canecas', 'canecas')) {
       photos.push({
         id: 'photo_canecas',
-        title: 'Canecas na cozinha',
-        caption: 'Uma lascada da mudança, outra da primeira noite.',
+        title: 'Canecas na mesa de centro',
+        caption: 'Uma terracota da mudança, outra clara da primeira noite.',
         src: './art/bg_living_room.png',
         pos: '80% 62%',
         scale: 'scale(1.5)',
@@ -2186,7 +2456,7 @@ export class PhoneWidget {
     if (hasHotspot('inspected_quadro', 'quadro_parede')) {
       photos.push({
         id: 'photo_quadro',
-        title: 'Quadro no rodapé',
+        title: 'Quadro em cima da caixa',
         caption: 'Ainda no plástico-bolha, esperando prego.',
         src: './art/bg_living_room.png',
         pos: '32% 58%',
@@ -2279,7 +2549,12 @@ export class PhoneWidget {
       { name: 'Ethan', src: './art/pixel_ethan.png' },
       { name: 'Maya', src: './art/pixel_maya.png' },
     ];
-    if (state.chapter >= 3 || state.currentNodeId.startsWith('a3_')) {
+    if (
+      state.chapter >= 3 ||
+      state.currentNodeId.startsWith('a3_') ||
+      state.currentNodeId.startsWith('a4_') ||
+      state.currentNodeId.startsWith('a5_')
+    ) {
       castSprites.push(
         { name: 'Chloe', src: './art/pixel_chloe.png' },
         { name: 'Noah', src: './art/pixel_noah.png' },

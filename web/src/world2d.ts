@@ -1,5 +1,12 @@
 import type { Gender, StoryNode } from './types';
+import type { GraphicsPreset } from './settings';
 import { buildPixelAnimFrames, type SpriteAnimFrames } from './pixelAnimator';
+
+export interface WorldGraphicsOptions {
+  preset: GraphicsPreset;
+  particlesEnabled: boolean;
+  reducedMotion: boolean;
+}
 
 export type SceneAtmosphere = NonNullable<StoryNode['atmosphere']>;
 
@@ -742,6 +749,17 @@ function ensureStageStyles(): void {
         linear-gradient(90deg, rgba(7, 11, 18, 0.58) 0%, rgba(11, 16, 26, 0.25) 16%, rgba(11, 16, 26, 0) 27%),
         linear-gradient(270deg, rgba(7, 11, 18, 0.58) 0%, rgba(11, 16, 26, 0.25) 16%, rgba(11, 16, 26, 0) 27%);
     }
+
+    /* Low-power PC mode overrides */
+    .w2d-stage[data-gfx="low"] .w2d-crowd-layer {
+      display: none;
+    }
+    .w2d-stage[data-gfx="low"] .w2d-sprite {
+      filter: none !important;
+    }
+    .w2d-stage[data-gfx="low"] .w2d-fg-layer {
+      display: none;
+    }
   `;
   document.head.appendChild(style);
 }
@@ -845,6 +863,12 @@ export class World2D {
   private elapsedTime = 0;
   private disposed = false;
   private resizeObserver: ResizeObserver | null = null;
+  private graphicsOptions: WorldGraphicsOptions = {
+    preset: 'high',
+    particlesEnabled: true,
+    reducedMotion: false,
+  };
+  private lowPowerFrameAcc = 0;
 
   constructor(container: HTMLElement) {
     this.container = container;
@@ -860,6 +884,8 @@ export class World2D {
     this.stageEl.className = 'w2d-stage';
     this.stageEl.dataset.env = this.currentEnv;
     this.stageEl.dataset.atmosphere = this.currentAtmosphere;
+    this.stageEl.dataset.gfx = this.graphicsOptions.preset;
+    this.stageEl.dataset.reducedMotion = this.graphicsOptions.reducedMotion ? 'true' : 'false';
 
     this.cameraRigEl = document.createElement('div');
     this.cameraRigEl.className = 'w2d-camera-rig';
@@ -1064,6 +1090,23 @@ export class World2D {
     if (!runtime) return;
     runtime.targetX = clamp(targetX, -6.2, 6.2);
     runtime.speedScale = clamp(speedScale, 0.25, 2.5);
+  }
+
+  public setGraphicsOptions(opts: WorldGraphicsOptions): void {
+    this.graphicsOptions = { ...opts };
+    this.lowPowerFrameAcc = 0;
+    this.stageEl.dataset.gfx = opts.preset;
+    this.stageEl.dataset.reducedMotion = opts.reducedMotion ? 'true' : 'false';
+    this.configureParticles(this.currentEnv, this.currentAtmosphere);
+
+    if (!opts.particlesEnabled || opts.preset === 'low') {
+      this.rainStreaks = [];
+      this.autumnLeaves = [];
+      this.footstepDust = [];
+      if (this.particleCtx) {
+        this.particleCtx.clearRect(0, 0, this.particleCanvas.width, this.particleCanvas.height);
+      }
+    }
   }
 
   public setEnvironment(env: WorldEnvironment, atmosphere: SceneAtmosphere = 'warm-morning'): void {
@@ -1418,8 +1461,15 @@ export class World2D {
     this.rainStreaks = [];
     this.autumnLeaves = [];
 
+    if (!this.graphicsOptions.particlesEnabled || this.graphicsOptions.preset === 'low') {
+      return;
+    }
+
+    const isMedium = this.graphicsOptions.preset === 'medium';
+
     if (this.wantsRain) {
-      const count = isDreamNight ? 44 : 78;
+      const baseCount = isDreamNight ? 44 : 78;
+      const count = isMedium ? Math.round(baseCount * 0.5) : baseCount;
       for (let i = 0; i < count; i++) {
         this.rainStreaks.push({
           x: Math.random() * this.viewW,
@@ -1432,7 +1482,8 @@ export class World2D {
     }
 
     if (this.wantsLeaves) {
-      const leafCount = env === 'college' || env === 'riverside_park' ? 24 : 16;
+      const baseLeafCount = env === 'college' || env === 'riverside_park' ? 24 : 16;
+      const leafCount = isMedium ? Math.round(baseLeafCount * 0.5) : baseLeafCount;
       const palette = ['#d67c2c', '#c25b24', '#e09f38', '#9e4222'];
       for (let i = 0; i < leafCount; i++) {
         this.autumnLeaves.push({
@@ -1639,8 +1690,23 @@ export class World2D {
   private readonly tick = (nowMs: number): void => {
     if (this.disposed) return;
 
-    const dt = Math.min(0.05, Math.max(0.0001, (nowMs - this.lastFrameMs) / 1000));
+    const rawDt = Math.max(0.0001, (nowMs - this.lastFrameMs) / 1000);
     this.lastFrameMs = nowMs;
+
+    let dt: number;
+    if (this.graphicsOptions.preset === 'low') {
+      this.lowPowerFrameAcc += rawDt;
+      if (this.lowPowerFrameAcc < 1 / 32) {
+        this.rafId = window.requestAnimationFrame(this.tick);
+        return;
+      }
+      dt = Math.min(0.05, this.lowPowerFrameAcc);
+      this.lowPowerFrameAcc = 0;
+    } else {
+      this.lowPowerFrameAcc = 0;
+      dt = Math.min(0.05, rawDt);
+    }
+
     this.elapsedTime += dt;
 
     this.updatePlayer(dt);
@@ -1660,6 +1726,9 @@ export class World2D {
   };
 
   private spawnFootstepDust(worldX: number, facing: 1 | -1, isRunning: boolean): void {
+    if (!this.graphicsOptions.particlesEnabled || this.graphicsOptions.preset === 'low') {
+      return;
+    }
     const footScreenX = this.getActorsTranslateX() + this.worldToStageX(worldX) - facing * 5;
     const footScreenY = this.viewH * this.getCurrentScaleProfile().floorLineRatio - 2;
     const count = isRunning ? 3 : 2;

@@ -32,7 +32,7 @@ const BEDROOM_HOTSPOTS: HotspotItem[] = [
     yPercent: 54,
     flagToSet: 'inspected_escrivaninha',
     description: () =>
-      'Uma luminária baixa, o carregador solto esperando um adaptador inglês que sirva na tomada da parede e um caderno de capa dura ainda fechado, sem uma linha escrita.',
+      'Uma luminária baixa, o carregador solto esperando um adaptador inglês que sirva na tomada da parede e um caderno de capa dura ainda fechado, sem nenhuma linha escrita.',
   },
 ];
 
@@ -44,7 +44,7 @@ const LIVING_ROOM_HOTSPOTS: HotspotItem[] = [
     yPercent: 68,
     flagToSet: 'inspected_caixas',
     description: (g: Gender) =>
-      `Pilhas de papelão encostadas perto da lareira fria, com a fita adesiva já soltando nas pontas. No alto, uma etiqueta escrita às pressas ("livros / coisas ${
+      `Pilhas de papelão encostadas perto do aquecedor, com a fita adesiva já soltando nas pontas. No alto, uma etiqueta escrita às pressas ("livros / coisas ${
         g === 'fem' ? 'da minha filha' : 'do meu filho'
       }") deixa entrever a lombada gasta de um caderno antigo e dois casacos dobrados errado.`,
   },
@@ -64,7 +64,7 @@ const LIVING_ROOM_HOTSPOTS: HotspotItem[] = [
     yPercent: 58,
     flagToSet: 'inspected_canecas',
     description: () =>
-      'Duas canecas diferentes ao lado da chaleira elétrica: uma lascada que atravessou a mudança enrolada em jornal e outra branca, lisa, comprada às pressas na primeira noite. Alguém já passou café cedo antes de sair.',
+      'Duas canecas diferentes sobre a mesa de centro ao lado de um pires branco: uma terracota que atravessou a mudança enrolada em jornal e outra clara, lisa, comprada às pressas na primeira noite. Alguém já passou café cedo na cozinha antes de sair.',
   },
   {
     id: 'quadro_parede',
@@ -73,7 +73,7 @@ const LIVING_ROOM_HOTSPOTS: HotspotItem[] = [
     yPercent: 58,
     flagToSet: 'inspected_quadro',
     description: () =>
-      'A moldura de madeira escura continua apoiada no rodapé desde o dia da mudança, ainda com um pedaço de plástico-bolha preso num dos cantos. É uma fotografia antiga da rua de antes — o vidro devolve o cinza desta sala nova, esperando alguém decidir se vale a pena furar a parede.',
+      'A moldura de madeira escura continua apoiada em cima de uma caixa, encostada na parede desde o dia da mudança, ainda com um pedaço de plástico-bolha preso num dos cantos. É uma fotografia antiga da rua de antes — o vidro devolve o cinza desta sala nova, esperando alguém decidir se vale a pena furar a parede.',
   },
 ];
 
@@ -381,7 +381,7 @@ export const ACT1_NODES: Record<string, StoryNode> = {
     speaker: 'narrator',
     speakerDisplay: () => 'Casa em Westbridge · Sala',
     text: () =>
-      'A chuva de outono bate miúda contra as janelas de guilhotina, deixando a sala com cheiro de papelão úmido e chá recém-passado. Metade do tapete entre o sofá e o corredor ainda está tomada por caixas da mudança de última hora para o novo trabalho da sua mãe.',
+      'A chuva de outono bate miúda contra as janelas de guilhotina, deixando a sala com cheiro de papelão úmido e chá recém-passado. O piso e o corredor ao lado do sofá ainda estão tomados por caixas da mudança de última hora para o novo trabalho da sua mãe.',
     nextNodeId: 'a1_02_living_room_explore',
   },
 
@@ -440,16 +440,11 @@ export const ACT1_NODES: Record<string, StoryNode> = {
     rightChar: { id: 'mother', active: true },
     text: (_g: Gender, state: GameState) => {
       if (state.flags.inspected_caixas) {
-        return '“Vi que você já ficou encarando aquela pilha perto da lareira. Você não precisa estar no college antes das nove e meia hoje, é só a recepção dos novatos. Quer me ajudar a tirar duas caixas do corredor ou prefere sair com calma?”';
+        return '“Vi que você já ficou encarando aquela pilha perto do aquecedor. Você não precisa estar no College antes das nove e meia hoje, é só a recepção dos novatos. Quer me ajudar a tirar duas caixas do corredor ou prefere sair com calma?”';
       }
-      return '“Você não precisa chegar no college antes das nove e meia hoje, é só a recepção dos novatos. Quer me ajudar a tirar pelo menos duas dessas caixas do corredor antes de sair, ou prefere ir com calma?”';
+      return '“Você não precisa chegar no College antes das nove e meia hoje, é só a recepção dos novatos. Quer me ajudar a tirar pelo menos duas dessas caixas do corredor antes de sair, ou prefere ir com calma?”';
     },
     choices: MOTHER_CHOICES,
-    auraInterference: {
-      mode: 'breathe',
-      forcedNegativeChoiceId: 'pedir_espaco',
-      whisper: 'Para de fingir que ajuda pra alguma porra. Você só atrapalha quando tenta — inventa uma desculpa e sai logo daí.',
-    },
   },
 
   a1_05a_mother_help: {
@@ -516,13 +511,13 @@ export const ACT1_NODES: Record<string, StoryNode> = {
     leftChar: { id: 'protagonist', active: false },
     text: (g: Gender, state: GameState) => {
       if (state.flags.mae_pediu_espaco) {
-        return 'Que desculpa esfarrapada do caralho. Ela nem insistiu porque já sabe que depender de você não serve pra porra nenhuma — e você ainda sai achando que se livrou bonito.';
+        return 'Ela nem insistiu porque já sabe que você prefere ficar de fora. Mais fácil sair rápido do que ter que mostrar que daria conta.';
       }
       if (state.flags.mae_ajuda_imediata) {
-        return 'Duas caixas de papelão e você já quer aplauso? Que papelão patético. Ela tá se virando com a mudança inteira sozinha e você aí se sentindo o máximo por fazer o mínimo do mínimo.';
+        return 'Duas caixas fora do corredor não resolvem o resto da sala. Ela continua segurando a mudança inteira, e você só tirou um pouco da culpa do caminho.';
       }
-      const role = g === 'fem' ? 'filha boazinha' : 'filho bonzinho';
-      return `Olha que ${role} da porra. Jogando frase ensaiada pra pagar de sensível enquanto ela se fode sozinha com a casa — você não ajuda em nada, só quer limpar a própria consciência.`;
+      const rehearsed = g === 'fem' ? 'ensaiada' : 'ensaiado';
+      return `Você soou ${rehearsed} demais — ela agradeceu por educação, mas uma pergunta de corredor não alivia o peso do que ficou pra trás.`;
     },
     nextNodeId: 'a1_05d_living_room_pause',
   },
@@ -577,7 +572,7 @@ export const ACT1_NODES: Record<string, StoryNode> = {
     leftChar: { id: 'protagonist', active: true },
     rightChar: { id: 'father', active: false },
     text: () =>
-      'Meu pai apoia o saco de papel com o pão na ponta da mesa e deixa os dois adaptadores brancos ao lado da chaleira, com os ombros da jaqueta ainda úmidos da garoa.',
+      'Meu pai apoia o saco de papel com o pão na ponta da mesa e deixa os dois adaptadores brancos ao lado das canecas, com os ombros da jaqueta ainda úmidos da garoa.',
     choices: FATHER_CHOICES,
   },
 
@@ -594,7 +589,7 @@ export const ACT1_NODES: Record<string, StoryNode> = {
     leftChar: { id: 'protagonist', active: false },
     rightChar: { id: 'father', active: true },
     text: () =>
-      'Ele solta uma risada curta pelo nariz e empurra um dos adaptadores na sua direção pela madeira da mesa. “Guarda esse pro seu quarto antes que sua irmã confisque. E olha... não precisa entrar naquele college hoje achando que tem que resolver o ano inteiro na primeira manhã. Só entra, respira e vê como o lugar funciona.”',
+      'Ele solta uma risada curta pelo nariz e empurra um dos adaptadores na sua direção pela madeira da mesa. “Guarda esse pro seu quarto antes que sua irmã confisque. E olha... não precisa entrar naquele College hoje achando que tem que resolver o ano inteiro na primeira manhã. Só entra, respira e vê como o lugar funciona.”',
     nextNodeId: 'a1_05j_father_goodbye',
   },
 
@@ -685,11 +680,6 @@ export const ACT1_NODES: Record<string, StoryNode> = {
     text: () =>
       '“Fácil pra você, né. Vai entrar numa turma cheia de gente nova. Eu tô indo pro meio do semestre com todo mundo já olhando torto.”',
     choices: SISTER_CHOICES,
-    auraInterference: {
-      mode: 'wires',
-      forcedNegativeChoiceId: 'dar_espaco_irma',
-      whisper: 'Ela não te suporta nem dentro de casa, porra. Cala a boca, para de forçar intimidade e vaza.',
-    },
   },
 
   a1_08a_sister_share: {
@@ -767,7 +757,7 @@ export const ACT1_NODES: Record<string, StoryNode> = {
     text: (g: Gender) =>
       `Cidades pequenas têm um jeito esquisito de receber quem chega: ninguém te olha torto, mas ninguém abre espaço também. Todo mundo já sabe onde as poças juntam na calçada, e eu sou só mais ${
         g === 'fem' ? 'uma pessoa' : 'um rosto'
-      } tentando não pisar no lugar errado antes da esquina do college.`,
+      } tentando não pisar no lugar errado antes da esquina do College.`,
     hotspots: WESTBRIDGE_HOTSPOTS,
     nextNodeId: 'a1_11_college_arrival',
   },
@@ -848,7 +838,7 @@ export const ACT1_NODES: Record<string, StoryNode> = {
     leftChar: { id: 'protagonist', active: false },
     rightChar: { id: 'olivia', active: true },
     text: () =>
-      '“Dava pra notar pela pasta dobrada em três. Sou a Olivia. Se a fila da secretaria tiver grande, o aquecedor do canto na cantina é o único lugar que presta em dia de chuva.”',
+      'Por um segundo o olhar dela demora um pouco mais, e um meio sorriso discreto aparece sem esforço no canto da boca, quebrando o frio do pátio. “Dava pra notar pela pasta dobrada em três. Sou a Olivia. Se a fila da secretaria tiver grande, o aquecedor do canto na cantina é o único lugar que presta em dia de chuva.”',
     nextNodeId: 'a1_13_aura_remark',
   },
 
@@ -899,20 +889,13 @@ export const ACT1_NODES: Record<string, StoryNode> = {
     leftChar: { id: 'protagonist', active: false },
     text: (g: Gender, state: GameState) => {
       if (state.flags.olivia_contato_breve) {
-        return 'Que interação constrangedora do caralho. Parecia um robô travado pedindo informação na rua — ela só faltou rir da sua cara seca e já vai esquecer que você existe antes do sinal.';
+        return 'Curto demais, frio demais. Ela só apontou a secretaria por educação e já vai ter esquecido que falou com você antes mesmo de o sinal tocar.';
       }
       if (state.flags.olivia_sabe_mudanca) {
-        return `Parabéns, ${
-          g === 'fem' ? 'desesperada' : 'desesperado'
-        }. Mal pisou no pátio e já saiu vomitando carência e história triste de mudança. Ela tá rindo por dentro da sua cara de ${
-          g === 'fem' ? 'coitada perdida' : 'coitado perdido'
-        } com a pasta amassada.`;
+        return 'Você contou sobre a mudança rápido demais para alguém que acabou de ver no portão. Ela respondeu com simpatia de primeiro dia, mas amanhã já volta para o grupo dela sem olhar para trás.';
       }
-      return `Que comentário idiota, sério. Tentando bancar ${
-        g === 'fem' ? 'a irônica misteriosa' : 'o irônico misterioso'
-      } com piadinha sobre o tempo? Você soa ${
-        g === 'fem' ? 'forçada' : 'forçado'
-      } pra caralho e ela só te deu uma resposta educada pra você sair da frente.`;
+      const rehearsed = g === 'fem' ? 'ensaiada' : 'ensaiado';
+      return `Você soou ${rehearsed} demais — ela só respondeu por educação antes de voltar para a rotina que já existia aqui antes de você chegar.`;
     },
     nextNodeId: 'a1_14_offscreen_home',
   },
@@ -992,7 +975,7 @@ export const ACT1_NODES: Record<string, StoryNode> = {
         'Sua mãe apoia o garfo na borda do prato para anotar o horário do próximo plantão antes que esqueça, e seu pai comenta sem drama que a fechadura da entrada só trava direito se puxar a maçaneta para cima. É uma conversa cansada, prática, de quem ainda está decorando a planta da própria casa.';
 
       const sisterNote = state.flags.irma_momento_juntos
-        ? 'Na ponta da mesa, sua irmã come com um fone só no ouvido e a outra orelha livre, empurrando o saleiro na sua direção sem precisar que ninguém peça antes de perguntar se você ao menos achou a cantina do college.'
+        ? 'Na ponta da mesa, sua irmã come com um fone só no ouvido e a outra orelha livre, empurrando o saleiro na sua direção sem precisar que ninguém peça antes de perguntar se você ao menos achou a cantina do College.'
         : 'Na ponta da mesa, sua irmã come rápido com um fone enfiado no ouvido e o olhar preso no celular apoiado no copo, respondendo aos pais com acenos curtos até pedir licença para subir.';
 
       return `${boxesNote} ${parentsNote}\n\n${sisterNote}`;
@@ -1044,12 +1027,12 @@ export const ACT1_NODES: Record<string, StoryNode> = {
         (Boolean(state.flags.mae_pediu_espaco) && Boolean(state.flags.irma_espaco));
 
       if (pulledAway) {
-        return 'Apaga a luz mesmo. Três dias em Westbridge e você já repetiu o mesmo roteiro de sempre: deu desculpa pra sua mãe, deixou sua irmã falando sozinha e respondeu feito uma porta pra única pessoa que olhou pra você no pátio. Achou mesmo que mudar de cidade ia consertar quem você é? Você só trocou de janela pra continuar carregando esse mesmo vazio.';
+        return 'Apaga a luz. Três dias em Westbridge e você já repetiu o mesmo movimento de sempre: recuou em casa, manteve a porta fechada no pátio e escolheu a distância antes que alguém se aproximasse. Mudar de cidade não apagou o peso interno — ele só trocou de janela junto com você.';
       }
       if (state.flags.olivia_sabe_mudanca) {
-        return 'Deitou a cabeça achando que teve um bom primeiro dia, né? Tirou duas caixas do caminho pra aliviar a culpa, abriu a boca demais no pátio pra primeira garota que te deu direção e agora fica aí encarando o vidro escuro como se tivesse recomeçado a vida. Que piada. Cidade nova nenhuma apaga o jeito que você se arrasta atrás de migalha — amanhã todo mundo aqui já saca quem você é.';
+        return 'Deitou a cabeça achando que essa conversa curta no pátio mudou alguma coisa, não foi? Afastou duas caixas do corredor, mostrou mais do que devia para uma desconhecida e agora olha o vidro escuro querendo acreditar que começou de novo. A cidade mudou, o sotaque mudou, mas aquela fissura quieta no fundo da cabeça atravessou a mudança inteira intacta.';
       }
-      return 'Pode apagar o abajur e fingir que sobreviveu ao primeiro dia. Você realmente achou que bastava pegar um trem, empurrar papelão numa sala estranha e ensaiar educação no pátio pra virar outra pessoa? Westbridge tem o mesmo chão frio de sempre, e você trouxe a mesma cabeça podre na mala — só mudou a parede onde vai bater de cara.';
+      return 'Pode apagar o abajur e chamar o dia de tranquilo. Você atravessou a estrada, empurrou papelão numa sala nova e ensaiou boas maneiras no portão, mas o mesmo peso frio continua quieto atrás do seu rosto. A casa ainda cheira a tinta e papelão, e nada dentro de você ficou para trás.';
     },
     isEndOfAct1: true,
   },

@@ -192,6 +192,8 @@ export class AudioEngine {
   private ambienceBus: GainNode | null = null;
   private ambienceFilter: BiquadFilterNode | null = null;
   private sfxBus: GainNode | null = null;
+  private sfxReverb: ConvolverNode | null = null;
+  private sfxReverbWetGain: GainNode | null = null;
   private voicesBus: GainNode | null = null;
   private voicesAuraIn: GainNode | null = null;
 
@@ -1069,6 +1071,267 @@ export class AudioEngine {
     }
   }
 
+  public playPsychologicalDread(intensity = 0.65): void {
+    const ctx = this.getReadyContext();
+    if (!ctx || !this.sfxBus) return;
+
+    const level = Math.max(0.3, Math.min(1.0, Number.isFinite(intensity) ? intensity : 0.65));
+    const now = ctx.currentTime;
+
+    // Brief sudden music drop to isolate the room (no harsh jumpscare transient)
+    this.duckMusic(0.22, 2.2);
+
+    // 1. Dissonant sub-bass drone (55 Hz + 58.5 Hz -> ~3.5 Hz slow beating)
+    const subA = ctx.createOscillator();
+    const subB = ctx.createOscillator();
+    const subFilter = ctx.createBiquadFilter();
+    const subGain = ctx.createGain();
+
+    subA.type = 'sine';
+    subB.type = 'sine';
+    subA.frequency.setValueAtTime(55.0, now);
+    subB.frequency.setValueAtTime(58.5, now);
+
+    subFilter.type = 'lowpass';
+    subFilter.frequency.setValueAtTime(165, now);
+    subFilter.Q.setValueAtTime(0.7, now);
+
+    const subPeak = 0.088 * level;
+    subGain.gain.setValueAtTime(0.0001, now);
+    subGain.gain.linearRampToValueAtTime(subPeak, now + 0.24);
+    subGain.gain.exponentialRampToValueAtTime(subPeak * 0.52, now + 1.55);
+    subGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.75);
+
+    subA.connect(subFilter);
+    subB.connect(subFilter);
+    subFilter.connect(subGain);
+    subGain.connect(this.sfxBus);
+
+    subA.start(now);
+    subB.start(now);
+    subA.stop(now + 2.8);
+    subB.stop(now + 2.8);
+
+    // 2. Faint distant metallic / fluorescent lamp hum filtered around ~1850 Hz
+    const humOsc = ctx.createOscillator();
+    const humShimmer = ctx.createOscillator();
+    const humBand = ctx.createBiquadFilter();
+    const humGain = ctx.createGain();
+
+    humOsc.type = 'triangle';
+    humShimmer.type = 'sine';
+    humOsc.frequency.setValueAtTime(1850, now);
+    humShimmer.frequency.setValueAtTime(1852.6, now);
+
+    humBand.type = 'bandpass';
+    humBand.frequency.setValueAtTime(1850, now);
+    humBand.Q.setValueAtTime(7.5, now);
+
+    humGain.gain.setValueAtTime(0.0001, now);
+    humGain.gain.linearRampToValueAtTime(0.011 * level, now + 0.42);
+    humGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.35);
+
+    humOsc.connect(humBand);
+    humShimmer.connect(humBand);
+    humBand.connect(humGain);
+    humGain.connect(this.sfxBus);
+
+    humOsc.start(now);
+    humShimmer.start(now);
+    humOsc.stop(now + 2.4);
+    humShimmer.stop(now + 2.4);
+
+    // 3. Cold close-mic breath near the ear
+    if (this.pinkNoiseBuffer) {
+      const breath = ctx.createBufferSource();
+      breath.buffer = this.pinkNoiseBuffer;
+
+      const breathBand = ctx.createBiquadFilter();
+      breathBand.type = 'bandpass';
+      breathBand.frequency.setValueAtTime(920, now);
+      breathBand.frequency.exponentialRampToValueAtTime(440, now + 1.95);
+      breathBand.Q.setValueAtTime(0.95, now);
+
+      const breathSmooth = ctx.createBiquadFilter();
+      breathSmooth.type = 'lowpass';
+      breathSmooth.frequency.setValueAtTime(1750, now);
+
+      const breathGain = ctx.createGain();
+      breathGain.gain.setValueAtTime(0.0001, now);
+      breathGain.gain.linearRampToValueAtTime(0.038 * level, now + 0.28);
+      breathGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.05);
+
+      breath.connect(breathBand);
+      breathBand.connect(breathSmooth);
+      breathSmooth.connect(breathGain);
+      breathGain.connect(this.sfxBus);
+      breath.start(now, randRange(0, 2.0), 2.1);
+    }
+  }
+
+  public playMemoryGlitch(): void {
+    const ctx = this.getReadyContext();
+    if (!ctx || !this.sfxBus) return;
+
+    const now = ctx.currentTime;
+    const pitchMul = randRange(0.995, 1.005);
+    const freq = 293.66 * pitchMul; // Intimate D4 felt note
+
+    // Muffled dry click ("something out of place")
+    this.playWoodThud(now, 138 * pitchMul, 54 * pitchMul, 0.045, 0.032);
+    this.playPaperTap(now + 0.004, 0.032, 860 * pitchMul, 0.02);
+
+    // Short felt-piano note gently sagging down -35 cents (~0.45s total)
+    const start = now + 0.012;
+    const osc = ctx.createOscillator();
+    const overtone = ctx.createOscillator();
+    const overtoneGain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+
+    osc.type = 'sine';
+    overtone.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, start);
+    overtone.frequency.setValueAtTime(freq * 2, start);
+
+    osc.detune.setValueAtTime(0, start);
+    osc.detune.setValueAtTime(0, start + 0.055);
+    osc.detune.linearRampToValueAtTime(-35, start + 0.39);
+
+    overtone.detune.setValueAtTime(0, start);
+    overtone.detune.setValueAtTime(0, start + 0.055);
+    overtone.detune.linearRampToValueAtTime(-35, start + 0.39);
+
+    overtoneGain.gain.setValueAtTime(0.2, start);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1550, start);
+    filter.frequency.exponentialRampToValueAtTime(460, start + 0.43);
+
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(0.068, start + 0.024);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.435);
+
+    osc.connect(filter);
+    overtone.connect(overtoneGain);
+    overtoneGain.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.sfxBus);
+
+    if (this.sfxReverb) {
+      const wetSend = ctx.createGain();
+      wetSend.gain.setValueAtTime(0.18, start);
+      gain.connect(wetSend);
+      wetSend.connect(this.sfxReverb);
+    }
+
+    if (this.pinkNoiseBuffer) {
+      const puff = ctx.createBufferSource();
+      puff.buffer = this.pinkNoiseBuffer;
+      const puffFilter = ctx.createBiquadFilter();
+      puffFilter.type = 'bandpass';
+      puffFilter.frequency.setValueAtTime(980, start);
+      puffFilter.Q.setValueAtTime(1.1, start);
+
+      const puffGain = ctx.createGain();
+      puffGain.gain.setValueAtTime(0.0001, start);
+      puffGain.gain.linearRampToValueAtTime(0.016, start + 0.003);
+      puffGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.018);
+
+      puff.connect(puffFilter);
+      puffFilter.connect(puffGain);
+      puffGain.connect(this.sfxBus);
+      puff.start(start, randRange(0, 2.5), 0.028);
+    }
+
+    osc.start(start);
+    overtone.start(start);
+    osc.stop(start + 0.45);
+    overtone.stop(start + 0.45);
+  }
+
+  public playRomanceWarmth(): void {
+    const ctx = this.getReadyContext();
+    if (!ctx || !this.sfxBus) return;
+
+    const now = ctx.currentTime;
+    const pitchMul = randRange(0.996, 1.004);
+    // Warm intimate voicing: alternating between Fmaj7(9) and Dm9 (Fmaj7 upper structure)
+    const baseChord =
+      Math.random() < 0.5
+        ? [174.61, 220.0, 261.63, 329.63, 392.0] // Fmaj9: F3 - A3 - C4 - E4 - G4
+        : [146.83, 174.61, 220.0, 261.63, 329.63]; // Dm9: D3 - F3 - A3 - C4 - E4
+
+    baseChord.forEach((rawFreq, idx) => {
+      const freq = rawFreq * pitchMul;
+      const start = now + idx * 0.078 + randRange(-0.006, 0.008);
+      const dur = 2.65 - idx * 0.08;
+      const peak = Math.max(0.028, 0.056 - idx * 0.0055);
+
+      const fundamental = ctx.createOscillator();
+      const overtone = ctx.createOscillator();
+      const overtoneGain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      fundamental.type = 'sine';
+      overtone.type = 'triangle';
+      fundamental.frequency.setValueAtTime(freq, start);
+      overtone.frequency.setValueAtTime(freq * 2, start);
+
+      const detune = randRange(-2.2, 2.2);
+      fundamental.detune.setValueAtTime(detune, start);
+      overtone.detune.setValueAtTime(detune, start);
+      overtoneGain.gain.setValueAtTime(0.18, start);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(Math.min(2100, freq * 4.8), start);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(260, freq * 1.85), start + dur);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(peak, start + 0.048); // Soft intimate felt hammer
+      gain.gain.exponentialRampToValueAtTime(peak * 0.44, start + dur * 0.36);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+      fundamental.connect(filter);
+      overtone.connect(overtoneGain);
+      overtoneGain.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.sfxBus!);
+
+      if (this.sfxReverb) {
+        const wetSend = ctx.createGain();
+        wetSend.gain.setValueAtTime(0.38, start);
+        gain.connect(wetSend);
+        wetSend.connect(this.sfxReverb);
+      }
+
+      if (this.pinkNoiseBuffer) {
+        const puff = ctx.createBufferSource();
+        puff.buffer = this.pinkNoiseBuffer;
+        const puffFilter = ctx.createBiquadFilter();
+        puffFilter.type = 'bandpass';
+        puffFilter.frequency.setValueAtTime(Math.min(1500, Math.max(420, freq * 2.4)), start);
+        puffFilter.Q.setValueAtTime(1.05, start);
+
+        const puffGain = ctx.createGain();
+        puffGain.gain.setValueAtTime(0.0001, start);
+        puffGain.gain.linearRampToValueAtTime(peak * 0.22, start + 0.004);
+        puffGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.018);
+
+        puff.connect(puffFilter);
+        puffFilter.connect(puffGain);
+        puffGain.connect(this.sfxBus!);
+        puff.start(start, randRange(0, 2.5), 0.026);
+      }
+
+      fundamental.start(start);
+      overtone.start(start);
+      fundamental.stop(start + dur + 0.05);
+      overtone.stop(start + dur + 0.05);
+    });
+  }
+
   public dispose(): void {
     if (this.disposed) return;
     this.stopVoiceLine();
@@ -1340,9 +1603,18 @@ export class AudioEngine {
     this.ambienceBus.connect(this.ambienceFilter);
     this.ambienceFilter.connect(this.masterGain);
 
-    // SFX bus -> master
+    // SFX bus -> master (plus cached subtle room reverb send for acoustic stings)
     this.sfxBus = ctx.createGain();
     this.sfxBus.connect(this.masterGain);
+
+    this.sfxReverb = ctx.createConvolver();
+    this.sfxReverb.normalize = true;
+    this.sfxReverb.buffer = this.musicReverb.buffer ?? createRoomImpulseBuffer(ctx, 1.4);
+
+    this.sfxReverbWetGain = ctx.createGain();
+    this.sfxReverbWetGain.gain.setValueAtTime(0.32, ctx.currentTime);
+    this.sfxReverb.connect(this.sfxReverbWetGain);
+    this.sfxReverbWetGain.connect(this.sfxBus);
 
     // Voices bus -> master
     this.voicesBus = ctx.createGain();
@@ -1501,7 +1773,7 @@ export class AudioEngine {
       windLevel = 0.04;
     } else if (this.currentAtmosphere === 'subtle-aura') {
       // Muffled music low-pass & eerie hushed distant rain whisper (no sci-fi drone)
-      musicCutoff = 380;
+      musicCutoff = 440;
       ambCutoff = 650;
       rainLevel = 0.18;
       rainCenter = 540;
@@ -1744,18 +2016,28 @@ export class AudioEngine {
 
     // Warm bass root note
     const bassVel = (isStripped ? 0.072 : 0.095) * randRange(0.9, 1.08);
-    this.triggerFeltNote(voicing.bass, barStartTime + 0.02, 4.1, bassVel);
+    const bassDetune = isStripped && Math.random() < 0.35 ? -randRange(6, 11) : undefined;
+    this.triggerFeltNote(voicing.bass, barStartTime + 0.02, 4.1, bassVel, bassDetune);
 
     // Rolled inner chord voices (felt-piano warmth)
     const padNotes = isStripped ? [voicing.pad[0]] : voicing.pad;
     padNotes.forEach((freq, idx) => {
       const strumOffset = 0.055 + idx * 0.088 + randRange(-0.014, 0.018);
       const velocity = (isStripped ? 0.034 : isSparse ? 0.046 : 0.056) * randRange(0.84, 1.12);
-      this.triggerFeltNote(freq, barStartTime + strumOffset, 3.6, velocity);
+      const noteDetune = isStripped && Math.random() < 0.6 ? -randRange(6, 14) : undefined;
+      this.triggerFeltNote(freq, barStartTime + strumOffset, 3.6, velocity, noteDetune);
     });
 
     // Varied bar rhythms: upper bloom notes & occasional gentle arpeggiated single notes between chords
-    if (!isStripped) {
+    if (isStripped) {
+      // Sparse upper felt notes subtly micro-detuned (-6 to -14 cents) for subconscious unease
+      if (stepIdx % 2 === 0 || Math.random() < 0.45) {
+        const sparseFreq = voicing.bloom[stepIdx % voicing.bloom.length];
+        const sparseOffset = randRange(1.75, 2.95);
+        const sparseVel = 0.028 * randRange(0.82, 1.08);
+        this.triggerFeltNote(sparseFreq, barStartTime + sparseOffset, 2.8, sparseVel, -randRange(6, 14));
+      }
+    } else {
       const useArpPass = !isSparse && (stepIdx % 2 === 1 || Math.random() < 0.45);
       if (useArpPass) {
         const arpOffsets = [1.38, 2.24, 3.22];
@@ -1778,14 +2060,21 @@ export class AudioEngine {
     }
   }
 
-  private triggerFeltNote(freq: number, startTime: number, durationSec: number, peakGain: number): void {
+  private triggerFeltNote(
+    freq: number,
+    startTime: number,
+    durationSec: number,
+    peakGain: number,
+    detuneCents?: number,
+  ): void {
     if (!this.ctx || !this.musicBus) return;
     const start = Math.max(this.ctx.currentTime + 0.005, startTime);
 
     const fundamental = ctxOsc(this.ctx, 'sine', freq);
     const harmonic = ctxOsc(this.ctx, 'triangle', freq * 2);
-    fundamental.detune.setValueAtTime(randRange(-2.5, 2.5), start);
-    harmonic.detune.setValueAtTime(randRange(-2.5, 2.5), start);
+    const detune = detuneCents ?? randRange(-2.5, 2.5);
+    fundamental.detune.setValueAtTime(detune, start);
+    harmonic.detune.setValueAtTime(detune, start);
 
     const harmonicGain = this.ctx.createGain();
     harmonicGain.gain.setValueAtTime(0.22, start);

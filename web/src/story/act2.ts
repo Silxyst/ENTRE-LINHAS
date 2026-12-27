@@ -330,10 +330,10 @@ export const ACT2_NODES: Record<string, StoryNode> = {
       const knowsMove = Boolean(state.flags.olivia_sabe_mudanca);
 
       if (knowsMove && hasWarmBand(oliviaProx)) {
-        return '“Olha só, já não tá dobrando o corredor errado hoje. A segunda semana costuma ser menos confusa, ou pelo menos você já sabe onde o aquecedor funciona.”';
+        return 'Ela abre um sorriso fácil e dá um meio passo na sua direção, sem pressa de cortar a conversa. “Olha só, já não tá dobrando o corredor errado hoje. A segunda semana costuma ser menos confusa — e, se o dia apertar, você já sabe onde me achar perto do aquecedor.”';
       }
       if (knowsMove) {
-        return '“Oi. Já conseguiu achar todas as salas sem a placa caída da secretaria?”';
+        return '“Oi. Já conseguiu achar todas as salas sem a placa caída da secretaria? Se quiser, a gente sobe junto pelo corredor do bloco B.”';
       }
       if (hasWarmBand(oliviaProx)) {
         return '“Oi. Ainda sobrevivendo ao tempo de Westbridge?”';
@@ -395,7 +395,7 @@ export const ACT2_NODES: Record<string, StoryNode> = {
     leftChar: { id: 'olivia', active: false },
     rightChar: { id: 'ethan', active: true },
     text: () =>
-      '“Exatamente. Alguém finalmente entendeu meu método. Olha aí, Olivia, vou colocar isso na primeira linha do formulário só pra testar a banca.”',
+      'Ele solta uma risada curta e real, inclinando o ombro mais perto por um instante com o olhar preso no seu antes de voltar para a Olivia. “Exatamente. Alguém finalmente entendeu meu método. Olha aí, Olivia, vou colocar isso na primeira linha do formulário só pra testar a banca — e depois você me ajuda a defender essa ideia.”',
     nextNodeId: 'a2_04_aura_remark',
   },
 
@@ -531,10 +531,10 @@ export const ACT2_NODES: Record<string, StoryNode> = {
     leftChar: { id: 'protagonist', active: true },
     text: (_g: Gender, state: GameState) => {
       let corridorNote =
-        'Lembro do envelope no corredor do college antes de almoçar — do jeito que eu só passei direto pro armário sem falar nada, como se não quisesse esbarrar em assunto nenhum.';
+        'Lembro do envelope no corredor do College antes de almoçar — do jeito que eu só passei direto pro armário sem falar nada, como se não quisesse esbarrar em assunto nenhum.';
       if (state.flags.ethan_ucas_devolvido) {
         corridorNote =
-          'Ainda tenho na cabeça o gesto rápido do Ethan pegando o envelope dobrado da minha mão no corredor, sem precisar de explicação nem piada pra disfarçar o alívio.';
+          'Ainda tenho na cabeça o gesto rápido do Ethan pegando o envelope dobrado da minha mão no corredor — os dedos dele encostando de leve nos meus e aquele segundo de silêncio em que ele baixou os ombros com um meio sorriso sem defesa nenhuma, só dizendo baixo que era bom ter alguém ali que não cobrava nada.';
       } else if (state.flags.ethan_ucas_perguntado) {
         corridorNote =
           'Fico pensando na resposta curta do Ethan sobre o envelope da UCAS no corredor — ele falou de dois cursos sem convicção nenhuma, mais para encerrar o assunto do que para escolher.';
@@ -576,7 +576,7 @@ export const ACT2_NODES: Record<string, StoryNode> = {
     leftChar: { id: 'protagonist', active: true },
     rightChar: { id: 'maya', active: false },
     text: () =>
-      'Quando você se aproxima da entrada do café, ela fecha o caderno só pela metade, deixando o lápis preso entre as folhas. Maya Collins tem o crachá do primeiro ano do college enfiado no bolso lateral da mochila, mas claramente não está ali procurando companhia.',
+      'Quando você se aproxima da entrada do café, ela fecha o caderno só pela metade, deixando o lápis preso entre as folhas. Maya Collins tem o crachá do primeiro ano do College enfiado no bolso lateral da mochila, mas claramente não está ali procurando companhia.',
     nextNodeId: 'a2_07_maya_choice',
   },
 
@@ -615,7 +615,7 @@ export const ACT2_NODES: Record<string, StoryNode> = {
     leftChar: { id: 'protagonist', active: false },
     rightChar: { id: 'maya', active: true },
     text: () =>
-      '“O filtrado é decente. O cappuccino sai aguado depois das três. Sou a Maya. E valeu por não fingir interesse no meu caderno.”',
+      'Um canto da boca dela cede num sorriso quase escondido, e ela recua meio passo para abrir espaço sob o toldo seco ao lado dela. “O filtrado é decente. O cappuccino sai aguado depois das três. Sou a Maya. E valeu por não fingir interesse no meu caderno.”',
     nextNodeId: 'a2_07c_maya_sketches',
   },
 
@@ -650,7 +650,7 @@ export const ACT2_NODES: Record<string, StoryNode> = {
     rightChar: { id: 'maya', active: true },
     text: (_g: Gender, state: GameState) => {
       if (state.flags.maya_conversa_direta) {
-        return 'Ela vira uma folha do caderno com o polegar antes de guardar o lápis no bolso — dá pra ver o traço firme da papelaria fechada na esquina e da antiga banca de jornal em frente ao ponto. “Tô rabiscando as fachadas da High Street antes que troquem todas por loja de celular. Ninguém daqui repara quando uma porta fecha de vez.”';
+        return 'Ela vira uma folha do caderno com o polegar antes de guardar o lápis no bolso — perto o bastante para você notar o cheiro de grafite e tecido úmido de chuva — deixando ver o traço firme da papelaria fechada na esquina e da antiga banca de jornal em frente ao ponto. “Tô rabiscando as fachadas da High Street antes que troquem todas por loja de celular. Ninguém daqui repara quando uma porta fecha de vez.”';
       }
       return 'Antes de você puxar a maçaneta do café, Maya abre mais uma vez o caderno só para conferir o ângulo da rua oposta — meia página tomada por toldos antigos e vitrines já vazias de Westbridge. “Todo mês fecha uma fachada velha nessa calçada”, ela murmura quase para a chuva, “e semana seguinte ninguém nem lembra o que tinha antes.”';
     },

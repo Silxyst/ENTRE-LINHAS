@@ -215,7 +215,7 @@ export const CUTSCENES: Record<CutsceneId, CutsceneDefinition> = {
           },
         ],
         subtitle: () =>
-          'A High Street vai direto até o college entre vitrines acesas e gente apressada.',
+          'A High Street vai direto até o College entre vitrines acesas e gente apressada.',
       },
       {
         durationMs: 5000,
@@ -377,7 +377,7 @@ export const CUTSCENES: Record<CutsceneId, CutsceneDefinition> = {
           },
         ],
         subtitle: () =>
-          'Terça de manhã no pátio do college. Os mesmos grupos de sempre, e duas caras que já não parecem totalmente estranhas.',
+          'Terça de manhã no pátio do College. Os mesmos grupos de sempre, e duas caras que já não parecem totalmente estranhas.',
       },
     ],
   },
@@ -415,7 +415,7 @@ export const CUTSCENES: Record<CutsceneId, CutsceneDefinition> = {
           },
         ],
         subtitle: () =>
-          'Mais tarde, no pátio quase vazio do college, antes do portão fechar.',
+          'Mais tarde, no pátio quase vazio do College, antes do portão fechar.',
       },
     ],
   },
@@ -539,7 +539,7 @@ export const CUTSCENES: Record<CutsceneId, CutsceneDefinition> = {
           },
         ],
         subtitle: () =>
-          'Mais tarde, no corredor quase vazio do college, depois da última aula.',
+          'Mais tarde, no corredor quase vazio do College, depois da última aula.',
       },
     ],
   },

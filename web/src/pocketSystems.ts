@@ -637,7 +637,7 @@ export function getPhoneThreads(state: GameState): PhoneThread[] {
     {
       id: 'fam_w1_mae',
       sender: 'Mãe',
-      text: 'A recepção do college começa às 9h30 no bloco principal. Leva a pasta com os documentos na mochila, qualquer coisa me manda mensagem entre os turnos do hospital.',
+      text: 'A recepção do College começa às 9h30 no bloco principal. Leva a pasta com os documentos na mochila, qualquer coisa me manda mensagem entre os turnos do hospital.',
       time: 'Sem 1 · 07:31',
     },
   ];
@@ -1003,7 +1003,7 @@ export function getNotebookEntries(state: GameState): NotebookEntry[] {
       id: 'nb_caixas',
       section: 'week',
       tag: 'Sala · Mudança',
-      title: 'Caixas encostadas perto da lareira',
+      title: 'Caixas encostadas perto do aquecedor',
       body: `Fita soltando nas pontas e uma etiqueta escrita às pressas com "${
         g === 'fem' ? 'coisas da minha filha' : 'coisas do meu filho'
       }". Um caderno antigo aparecendo no meio dos casacos.`,
@@ -1026,9 +1026,9 @@ export function getNotebookEntries(state: GameState): NotebookEntry[] {
     entries.push({
       id: 'nb_canecas',
       section: 'week',
-      tag: 'Cozinha',
-      title: 'Duas canecas ao lado da chaleira',
-      body: 'Uma lascada que veio enrolada em jornal da cidade antiga e outra branca lisa comprada na primeira noite.',
+      tag: 'Sala · Mesa',
+      title: 'Duas canecas na mesa de centro',
+      body: 'Uma terracota que veio enrolada em jornal da cidade antiga e outra clara lisa comprada na primeira noite.',
       timestamp: 'Sem 1 · Manhã',
     });
   }
@@ -1038,7 +1038,7 @@ export function getNotebookEntries(state: GameState): NotebookEntry[] {
       id: 'nb_quadro',
       section: 'week',
       tag: 'Sala · Parede',
-      title: 'Quadro apoiado no rodapé',
+      title: 'Quadro apoiado em cima da caixa',
       body: 'Foto da rua antiga ainda com plástico-bolha num canto. Ninguém decidiu se fura a parede desta casa ainda.',
       timestamp: 'Sem 1 · Manhã',
       auraStrike: auraScar,

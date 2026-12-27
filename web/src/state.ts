@@ -7,6 +7,9 @@ import type {
   Gender,
   HotspotItem,
   RelationshipState,
+  RomancePartnerId,
+  RomanceStage,
+  RomanceState,
 } from './types';
 
 export const SCHEMA_VERSION = '1.0.0';
@@ -125,6 +128,49 @@ function mergeAura(current: AuraInternalState, delta?: Partial<AuraInternalState
   };
 }
 
+const ROMANCE_PARTNERS: readonly RomancePartnerId[] = ['olivia', 'maya', 'ethan', 'lucas'];
+
+const ROMANCE_STAGE_RANK: Record<RomanceStage, number> = {
+  none: 0,
+  spark: 1,
+  close: 2,
+  dating: 3,
+  broken: 4,
+};
+
+export function createInitialRomanceState(): RomanceState {
+  return {
+    activePartner: null,
+    brokenWith: null,
+    routes: {
+      olivia: { stage: 'none', moments: 0 },
+      maya: { stage: 'none', moments: 0 },
+      ethan: { stage: 'none', moments: 0 },
+      lucas: { stage: 'none', moments: 0 },
+    },
+  };
+}
+
+function mergeRomanceState(saved?: RomanceState): RomanceState {
+  const base = createInitialRomanceState();
+  if (!saved || typeof saved !== 'object') return base;
+  for (const id of ROMANCE_PARTNERS) {
+    const r = saved.routes?.[id];
+    if (r && typeof r === 'object') {
+      base.routes[id] = {
+        stage: r.stage ?? 'none',
+        moments: typeof r.moments === 'number' ? r.moments : 0,
+        lastBeat: typeof r.lastBeat === 'string' ? r.lastBeat : undefined,
+      };
+    }
+  }
+  base.activePartner =
+    saved.activePartner && ROMANCE_PARTNERS.includes(saved.activePartner) ? saved.activePartner : null;
+  base.brokenWith =
+    saved.brokenWith && ROMANCE_PARTNERS.includes(saved.brokenWith) ? saved.brokenWith : null;
+  return base;
+}
+
 export function createInitialState(gender: Gender, startNodeId: string): GameState {
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -137,6 +183,7 @@ export function createInitialState(gender: Gender, startNodeId: string): GameSta
     flags: {},
     inspectedHotspots: {},
     relationships: createInitialRelationships(),
+    romance: createInitialRomanceState(),
     aura: {
       isolation: 0,
       resentment: 0,
@@ -187,6 +234,7 @@ export function loadFromSlot(slotKey: string): GameState | null {
       flags: parsed.flags ?? {},
       inspectedHotspots: parsed.inspectedHotspots ?? {},
       relationships: mergeRelationships(parsed.relationships),
+      romance: mergeRomanceState(parsed.romance),
       aura: parsed.aura ?? { isolation: 0, resentment: 0, selfNegation: 0, disconnection: 0 },
       decisions: Array.isArray(parsed.decisions) ? parsed.decisions : [],
       history: Array.isArray(parsed.history) ? parsed.history : [],
@@ -280,6 +328,26 @@ export function applyChoiceEffects(state: GameState, choice: ChoiceOption, scene
     if (trust) nextRelationships[from][to].trust = trust;
   }
 
+  const nextRomance = mergeRomanceState(state.romance);
+  if (choice.romanceShift) {
+    const { partner, stage, beat } = choice.romanceShift;
+    const prev = nextRomance.routes[partner];
+    const shouldAdvance =
+      stage === 'broken' || ROMANCE_STAGE_RANK[stage] >= ROMANCE_STAGE_RANK[prev.stage];
+    nextRomance.routes[partner] = {
+      stage: shouldAdvance ? stage : prev.stage,
+      moments: prev.moments + 1,
+      lastBeat: beat ?? prev.lastBeat,
+    };
+    if (stage === 'dating') {
+      nextRomance.activePartner = partner;
+      if (nextRomance.brokenWith === partner) nextRomance.brokenWith = null;
+    } else if (stage === 'broken') {
+      if (nextRomance.activePartner === partner) nextRomance.activePartner = null;
+      nextRomance.brokenWith = partner;
+    }
+  }
+
   const nextAura = mergeAura(state.aura, choice.auraDelta);
 
   const nextDecisions: DecisionRecord[] = [...state.decisions];
@@ -298,6 +366,7 @@ export function applyChoiceEffects(state: GameState, choice: ChoiceOption, scene
     ...state,
     flags: nextFlags,
     relationships: nextRelationships,
+    romance: nextRomance,
     aura: nextAura,
     decisions: nextDecisions,
   };

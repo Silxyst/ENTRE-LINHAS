@@ -18,6 +18,22 @@ export type CharacterId =
 
 export type RelationBand = 'distant' | 'guarded' | 'familiar' | 'close';
 
+export type RomancePartnerId = 'olivia' | 'maya' | 'ethan' | 'lucas';
+
+export type RomanceStage = 'none' | 'spark' | 'close' | 'dating' | 'broken';
+
+export interface RomanceRouteState {
+  stage: RomanceStage;
+  moments: number;
+  lastBeat?: string;
+}
+
+export interface RomanceState {
+  activePartner: RomancePartnerId | null;
+  brokenWith: RomancePartnerId | null;
+  routes: Record<RomancePartnerId, RomanceRouteState>;
+}
+
 export interface RelationshipState {
   knowledge: string[];
   proximity: RelationBand;
@@ -51,6 +67,7 @@ export interface GameState {
   flags: Record<string, boolean>;
   inspectedHotspots: Record<string, boolean>;
   relationships: Record<string, Record<string, RelationshipState>>;
+  romance?: RomanceState;
   aura: AuraInternalState;
   decisions: DecisionRecord[];
   history: Array<{ speaker: string; text: string }>;
@@ -80,6 +97,11 @@ export interface ChoiceOption {
     trust?: RelationBand;
   };
   auraDelta?: Partial<AuraInternalState>;
+  romanceShift?: {
+    partner: RomancePartnerId;
+    stage: RomanceStage;
+    beat?: string;
+  };
   decisionId?: string;
   auditNote?: string;
   isNegativeOption?: boolean;
@@ -114,4 +136,6 @@ export interface StoryNode {
   isEndOfAct1?: boolean;
   isEndOfAct2?: boolean;
   isEndOfAct3?: boolean;
+  isEndOfAct4?: boolean;
+  isEndOfAct5?: boolean;
 }

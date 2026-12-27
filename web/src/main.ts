@@ -4,10 +4,24 @@ import { CUTSCENES, type CutsceneDefinition, type CutsceneId } from './cutscenes
 import { mountBreathingMiniGame, mountThroatWiresMiniGame } from './auraMinigames';
 import { mountMiniGame, type MiniGameId, type MiniGameResult } from './minigames';
 import { mountHotspotCutscene, type HotspotCutsceneId } from './hotspotCutscenes';
+import {
+  applyPresetToSettings,
+  DEFAULT_GAME_SETTINGS,
+  getFontScaleMultiplier,
+  getTypewriterMsPerChar,
+  loadGameSettings,
+  saveGameSettings,
+  type FontScale,
+  type GameSettings,
+  type GraphicsPreset,
+  type TextSpeed,
+} from './settings';
 import { PhoneWidget } from './phoneWidget';
 import { ACT1_NODES, START_NODE_ID } from './story/act1';
 import { ACT2_NODES, ACT2_START_NODE_ID } from './story/act2';
 import { ACT3_NODES, ACT3_START_NODE_ID, DREAM_START_NODE_ID } from './story/act3';
+import { ACT4_NODES, ACT4_START_NODE_ID, resolveAct4Partner } from './story/act4';
+import { ACT5_NODES, ACT5_START_NODE_ID } from './story/act5';
 import type {
   AuraInterferenceConfig,
   CharacterId,
@@ -23,6 +37,7 @@ import {
   applyChoiceEffects,
   applyHotspotEffects,
   clearSlot,
+  createInitialRomanceState,
   createInitialState,
   exportSaveJson,
   getSaveSummary,
@@ -40,7 +55,16 @@ import {
   type WorldNpcSpec,
 } from './world2d';
 
-type ActiveModal = 'none' | 'history' | 'save' | 'gallery' | 'reflection' | 'chapters' | 'credits';
+type ScreenMode = 'intro' | 'title' | 'game';
+type ActiveModal =
+  | 'none'
+  | 'history'
+  | 'save'
+  | 'gallery'
+  | 'reflection'
+  | 'chapters'
+  | 'credits'
+  | 'settings';
 type GalleryTab = 'backdrop' | 'portrait' | 'pixel';
 
 interface GalleryItem {
@@ -133,6 +157,12 @@ const INTERACTABLE_WORLD_COORDS: Record<string, { x: number; y: number; z: numbe
   exit_dream_corridor: { x: 3.95, y: 1.75, z: -0.2 },
   relogio_parado: { x: -1.55, y: 2.25, z: -2.0 },
   exit_dream_figure: { x: 1.35, y: 1.85, z: -0.25 },
+  vitrine_eco: { x: -1.4, y: 1.95, z: -2.2 },
+  recado_mural: { x: 1.2, y: 2.05, z: -2.1 },
+  exit_a4_meet: { x: 3.4, y: 1.9, z: -0.25 },
+  relogio_cap5: { x: -1.5, y: 2.25, z: -2.0 },
+  armario_cap5: { x: 0.4, y: 1.9, z: -1.8 },
+  exit_a5_courtyard: { x: 2.2, y: 1.85, z: -0.25 },
 };
 
 const EXPLORATION_NODES: Record<string, ExplorationConfig> = {
@@ -185,6 +215,60 @@ const EXPLORATION_NODES: Record<string, ExplorationConfig> = {
     exitKind: 'exit',
     npcs: [],
   },
+  a4_02_high_street_echo: {
+    hotspots: ACT4_NODES.a4_02_high_street_echo?.hotspots ?? [],
+    exitId: 'exit_a4_meet',
+    exitLabel: 'Ir até o toldo do café',
+    exitKind: 'exit',
+    npcs: [],
+  },
+  a5_02_corridor_echo: {
+    hotspots: ACT5_NODES.a5_02_corridor_echo?.hotspots ?? [],
+    exitId: 'exit_a5_courtyard',
+    exitLabel: 'Sair para o pátio do College',
+    exitKind: 'exit',
+    npcs: [],
+  },
+};
+
+const PSYCH_DREAD_NODES = new Set([
+  'a3_10_pre_dream_bedroom',
+  'a4_01_saturday_notebook',
+  'a4_06_evening_frame',
+  'a4_07_ep4_aura_finale',
+  'a5_01_monday_clock',
+  'a5_06_evening_mirror',
+  'a5_07_act1_finale_aura',
+]);
+
+const ACT4_PARTNER_NODES = new Set([
+  'a4_03_connection_meet',
+  'a4_04_romance_moment',
+  'a4_05a_bond_held',
+  'a4_05b_bond_sabotaged',
+  'a4_05b_date_scene',
+  'a4_05c_confession_choice',
+  'a4_05d_dating_accepted',
+  'a4_05e_stay_close',
+]);
+
+// Controle de capítulos liberados na Demo pública (mude para 5 para liberar Caps 4 e 5)
+const DEMO_MAX_CHAPTER = 3;
+
+const ACT5_PARTNER_NODES = new Set([
+  'a5_03_partner_check',
+  'a5_04_trust_choice',
+  'a5_05a_told_truth',
+  'a5_05a2_partner_followup',
+  'a5_05a3_walk_together',
+  'a5_05a4_promise_text',
+  'a5_05b_hid_truth',
+]);
+
+type ExtraAudioMethods = {
+  playPsychologicalDread?: (n?: number) => void;
+  playMemoryGlitch?: () => void;
+  playRomanceWarmth?: () => void;
 };
 
 const HUD_ICONS = {
@@ -195,6 +279,7 @@ const HUD_ICONS = {
   soundMuted: `<svg class="tool-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 6.2h2.6l3.4-2.8v9.2L5.1 9.8H2.5V6.2Z"/><path d="m11 5.8 3.2 4.4M14.2 5.8 11 10.2"/></svg>`,
   fullscreenEnter: `<svg class="tool-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 5.8V2.5h3.3M10.2 2.5h3.3v3.3M13.5 10.2v3.3h-3.3M5.8 13.5H2.5v-3.3"/></svg>`,
   fullscreenExit: `<svg class="tool-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5.8 2.5v3.3H2.5M13.5 5.8h-3.3V2.5M10.2 13.5v-3.3h3.3M2.5 10.2h3.3v3.3"/></svg>`,
+  settings: `<svg class="tool-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 2.2v1.4M8 12.4v1.4M2.2 8h1.4M12.4 8h1.4M3.9 3.9l1 1M11.1 11.1l1 1M12.1 3.9l-1 1M4.9 11.1l-1 1"/></svg>`,
 };
 
 const appEl = document.getElementById('app');
@@ -213,6 +298,11 @@ rootEl.innerHTML = `
     <div class="ui-layer" data-ui-layer></div>
     <div class="phone-dock-layer" data-phone-dock></div>
     <div class="cutscene-overlay" data-cutscene-overlay aria-hidden="true"></div>
+    <div class="chapter-card-overlay" data-chapter-card-overlay aria-hidden="true"></div>
+    <div class="autosave-indicator" data-autosave-indicator aria-live="polite" aria-hidden="true">
+      <span class="autosave-glyph" aria-hidden="true"></span>
+      <span class="autosave-label">Salvo</span>
+    </div>
     <div class="minigame-overlay" data-minigame-overlay aria-hidden="true"></div>
     <div class="activity-toast-host" data-activity-toast-host aria-live="polite"></div>
   </div>
@@ -225,6 +315,8 @@ const promptsLayerEl = rootEl.querySelector<HTMLElement>('[data-world-prompts]')
 const uiLayerEl = rootEl.querySelector<HTMLElement>('[data-ui-layer]');
 const phoneDockEl = rootEl.querySelector<HTMLElement>('[data-phone-dock]');
 const cutsceneOverlayEl = rootEl.querySelector<HTMLElement>('[data-cutscene-overlay]');
+const chapterCardOverlayEl = rootEl.querySelector<HTMLElement>('[data-chapter-card-overlay]');
+const autosaveIndicatorEl = rootEl.querySelector<HTMLElement>('[data-autosave-indicator]');
 const minigameOverlayEl = rootEl.querySelector<HTMLElement>('[data-minigame-overlay]');
 const activityToastHostEl = rootEl.querySelector<HTMLElement>('[data-activity-toast-host]');
 
@@ -235,6 +327,8 @@ if (
   !uiLayerEl ||
   !phoneDockEl ||
   !cutsceneOverlayEl ||
+  !chapterCardOverlayEl ||
+  !autosaveIndicatorEl ||
   !minigameOverlayEl ||
   !activityToastHostEl
 ) {
@@ -244,16 +338,62 @@ if (
 const world2d = new World2D(worldHostEl);
 const audio = new AudioEngine();
 
-let screen: 'title' | 'game' = 'title';
-let lastSyncedScreen: 'title' | 'game' | null = null;
+const INTRO_SEEN_SESSION_KEY = 'entre_linhas_intro_seen_v1';
+
+function hasSeenIntroInSession(): boolean {
+  try {
+    return window.sessionStorage.getItem(INTRO_SEEN_SESSION_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markIntroSeenInSession(): void {
+  try {
+    window.sessionStorage.setItem(INTRO_SEEN_SESSION_KEY, '1');
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+let screen: ScreenMode = hasSeenIntroInSession() ? 'title' : 'intro';
+let lastSyncedScreen: ScreenMode | null = null;
 let selectedGender: Gender = 'fem';
 let gameState: GameState | null = null;
 let activeModal: ActiveModal = 'none';
 let activeGalleryTab: GalleryTab = 'backdrop';
 let audioMixerOpen = false;
+let gameSettings: GameSettings = loadGameSettings();
 let activeHotspotNote: { label: string; text: string } | null = null;
 let lastRecordedNodeKey = '';
 let activeVoiceForNode = false;
+
+function applyGameSettingsLive(): void {
+  (
+    world2d as unknown as {
+      setGraphicsOptions?: (o: {
+        preset: GraphicsPreset;
+        particlesEnabled: boolean;
+        reducedMotion: boolean;
+      }) => void;
+    }
+  ).setGraphicsOptions?.({
+    preset: gameSettings.graphicsPreset,
+    particlesEnabled: gameSettings.particlesEnabled,
+    reducedMotion: gameSettings.reducedMotion,
+  });
+
+  document.documentElement.style.setProperty(
+    '--ui-font-scale',
+    String(getFontScaleMultiplier(gameSettings.fontScale)),
+  );
+  document.documentElement.dataset.reducedMotion = gameSettings.reducedMotion ? 'true' : 'false';
+  document.documentElement.dataset.gfx = gameSettings.graphicsPreset;
+
+  if (gameSettings.reducedMotion) {
+    stageShellEl?.classList.remove('is-aura-shaking');
+  }
+}
 
 const SEEN_PHONE_STORAGE_KEY = 'entre_linhas_seen_phone_v1';
 
@@ -431,6 +571,140 @@ const clearedAuraNodes = new Set<string>();
 const exitNudgedNodes = new Set<string>();
 let lastDreamDissolveNode: string | null = null;
 
+// Intro sequence state
+const INTRO_BEAT_DURATIONS = [2400, 3000, 2800] as const;
+let introRunning = false;
+let introExiting = false;
+let introFadeTimer: number | null = null;
+let introBeatTimer: number | null = null;
+let introExitTimer: number | null = null;
+
+// Chapter title card state
+let chapterCardHoldTimer: number | null = null;
+let chapterCardClearTimer: number | null = null;
+
+// Autosave indicator state
+let autosaveIndicatorTimer: number | null = null;
+
+// Cinematic credits state
+let creditsPaused = false;
+let creditsManualMode = false;
+let creditsAnimationDelaySec = 0;
+
+function clearIntroTimers(): void {
+  if (introFadeTimer !== null) {
+    window.clearTimeout(introFadeTimer);
+    introFadeTimer = null;
+  }
+  if (introBeatTimer !== null) {
+    window.clearTimeout(introBeatTimer);
+    introBeatTimer = null;
+  }
+  if (introExitTimer !== null) {
+    window.clearTimeout(introExitTimer);
+    introExitTimer = null;
+  }
+  introRunning = false;
+  introExiting = false;
+}
+
+function clearChapterTitleCard(): void {
+  if (chapterCardHoldTimer !== null) {
+    window.clearTimeout(chapterCardHoldTimer);
+    chapterCardHoldTimer = null;
+  }
+  if (chapterCardClearTimer !== null) {
+    window.clearTimeout(chapterCardClearTimer);
+    chapterCardClearTimer = null;
+  }
+  if (chapterCardOverlayEl) {
+    chapterCardOverlayEl.classList.remove('is-active', 'is-leaving');
+    chapterCardOverlayEl.setAttribute('aria-hidden', 'true');
+    chapterCardOverlayEl.innerHTML = '';
+  }
+}
+
+function dismissChapterTitleCard(): void {
+  if (!chapterCardOverlayEl || !chapterCardOverlayEl.classList.contains('is-active')) return;
+  if (chapterCardHoldTimer !== null) {
+    window.clearTimeout(chapterCardHoldTimer);
+    chapterCardHoldTimer = null;
+  }
+  if (chapterCardClearTimer !== null) {
+    window.clearTimeout(chapterCardClearTimer);
+    chapterCardClearTimer = null;
+  }
+  chapterCardOverlayEl.classList.add('is-leaving');
+  chapterCardOverlayEl.setAttribute('aria-hidden', 'true');
+  chapterCardClearTimer = window.setTimeout(() => {
+    clearChapterTitleCard();
+  }, 420);
+}
+
+function showChapterTitleCard(kicker: string, title: string, subtitle: string): void {
+  if (!chapterCardOverlayEl) return;
+  clearChapterTitleCard();
+
+  chapterCardOverlayEl.innerHTML = `
+    <div class="chapter-card-inner" data-chapter-card-dismiss>
+      <span class="chapter-card-kicker">${escapeHtml(kicker)}</span>
+      <h2 class="chapter-card-title">${escapeHtml(title)}</h2>
+      <div class="chapter-card-rule" aria-hidden="true"></div>
+      <p class="chapter-card-subtitle">${escapeHtml(subtitle)}</p>
+    </div>
+  `;
+
+  chapterCardOverlayEl.setAttribute('aria-hidden', 'false');
+  void chapterCardOverlayEl.offsetWidth;
+  chapterCardOverlayEl.classList.add('is-active');
+
+  chapterCardOverlayEl
+    .querySelector('[data-chapter-card-dismiss]')
+    ?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audio.unlock();
+      dismissChapterTitleCard();
+    });
+
+  chapterCardHoldTimer = window.setTimeout(() => {
+    dismissChapterTitleCard();
+  }, 2250);
+}
+
+function clearAutosaveIndicator(): void {
+  if (autosaveIndicatorTimer !== null) {
+    window.clearTimeout(autosaveIndicatorTimer);
+    autosaveIndicatorTimer = null;
+  }
+  if (autosaveIndicatorEl) {
+    autosaveIndicatorEl.classList.remove('is-visible');
+    autosaveIndicatorEl.setAttribute('aria-hidden', 'true');
+  }
+}
+
+function triggerAutosaveIndicator(): void {
+  if (!autosaveIndicatorEl || screen !== 'game') return;
+  if (autosaveIndicatorTimer !== null) {
+    window.clearTimeout(autosaveIndicatorTimer);
+    autosaveIndicatorTimer = null;
+  }
+  autosaveIndicatorEl.classList.remove('is-visible');
+  void autosaveIndicatorEl.offsetWidth;
+  autosaveIndicatorEl.classList.add('is-visible');
+  autosaveIndicatorEl.setAttribute('aria-hidden', 'false');
+
+  autosaveIndicatorTimer = window.setTimeout(() => {
+    autosaveIndicatorEl.classList.remove('is-visible');
+    autosaveIndicatorEl.setAttribute('aria-hidden', 'true');
+    autosaveIndicatorTimer = null;
+  }, 1600);
+}
+
+function autosaveGameState(state: GameState, label: string): void {
+  saveToSlot(AUTOSAVE_SLOT, state, label);
+  triggerAutosaveIndicator();
+}
+
 function getActiveInterference(node: StoryNode): AuraInterferenceConfig | null {
   if (!node.auraInterference) return null;
   if (clearedAuraNodes.has(node.id)) return null;
@@ -463,7 +737,13 @@ function mapBackgroundToEnvironment(background: string): WorldEnvironment {
 }
 
 function getNode(nodeId: string): StoryNode {
-  const ALL_NODES: Record<string, StoryNode> = { ...ACT1_NODES, ...ACT2_NODES, ...ACT3_NODES };
+  const ALL_NODES: Record<string, StoryNode> = {
+    ...ACT1_NODES,
+    ...ACT2_NODES,
+    ...ACT3_NODES,
+    ...ACT4_NODES,
+    ...ACT5_NODES,
+  };
   return ALL_NODES[nodeId] ?? ALL_NODES[START_NODE_ID];
 }
 
@@ -552,6 +832,15 @@ function startTypewriter(text: string, speaker: CharacterId = 'narrator'): void 
     return;
   }
 
+  const baseMs = getTypewriterMsPerChar(gameSettings.textSpeed);
+  if (baseMs <= 0) {
+    revealedLength = fullDialogueText.length;
+    isTyping = false;
+    textEl.textContent = fullDialogueText;
+    updatePostTypewriterControls();
+    return;
+  }
+
   textEl.textContent = '';
   updatePostTypewriterControls();
 
@@ -576,14 +865,14 @@ function startTypewriter(text: string, speaker: CharacterId = 'narrator'): void 
 
     const delay =
       ch === '.' || ch === '!' || ch === '?'
-        ? 260
+        ? Math.round(baseMs * 6.5)
         : ch === ',' || ch === ';' || ch === ':' || ch === '—'
-          ? 120
-          : 40;
+          ? Math.round(baseMs * 3)
+          : baseMs;
     typewriterTimer = window.setTimeout(step, delay);
   };
 
-  typewriterTimer = window.setTimeout(step, 40);
+  typewriterTimer = window.setTimeout(step, baseMs);
 }
 
 function clearConsequenceTimers(): void {
@@ -697,7 +986,7 @@ function buildNpcSpecsForNode(node: StoryNode, exploreConfig: ExplorationConfig 
     if (id === 'sister') return node.id.startsWith('a2_') ? 1.8 : -2.1;
     if (id === 'olivia') return node.id.startsWith('a2_') ? 1.2 : 1.6;
     if (id === 'ethan') return 2.3;
-    if (id === 'maya') return 3.6;
+    if (id === 'maya') return 0.65;
     if (id === 'noah') return 1.6;
     if (id === 'lucas') return 2.2;
     if (id === 'chloe') return 2.0;
@@ -745,6 +1034,26 @@ function buildNpcSpecsForNode(node: StoryNode, exploreConfig: ExplorationConfig 
     });
   }
 
+  if (gameState && (ACT4_PARTNER_NODES.has(node.id) || ACT5_PARTNER_NODES.has(node.id))) {
+    const partner = resolveAct4Partner(gameState);
+    const isAct5Partner = ACT5_PARTNER_NODES.has(node.id);
+    const isLucasParkDate =
+      !isAct5Partner &&
+      partner === 'lucas' &&
+      (node.id === 'a4_05b_date_scene' ||
+        node.id === 'a4_05c_confession_choice' ||
+        node.id === 'a4_05d_dating_accepted' ||
+        node.id === 'a4_05e_stay_close' ||
+        node.background === 'bg_riverside_park.png');
+    const partnerX = isAct5Partner ? 1.65 : isLucasParkDate ? 0.95 : 2.1;
+    const existingIdx = specs.findIndex((s) => s.id === partner);
+    if (existingIdx >= 0) {
+      specs[existingIdx] = { id: partner, x: partnerX, z: -0.25, active: true };
+    } else {
+      specs.push({ id: partner, x: partnerX, z: -0.25, active: true });
+    }
+  }
+
   return specs;
 }
 
@@ -779,8 +1088,9 @@ function setWorldDreamSilhouette(mode: 'off' | 'present' | 'fading'): void {
 }
 
 function syncWorldToCurrentState(): void {
-  if (screen === 'title' || !gameState) {
+  if (screen === 'intro' || screen === 'title' || !gameState) {
     stageShellEl?.classList.remove('is-aura-shaking');
+    stageShellEl?.classList.remove('is-psych-dread');
     atmosphereOverlayEl?.setAttribute('data-atmosphere', 'warm-morning');
     world2d.setGender(selectedGender);
     world2d.setEnvironment('living_room', 'warm-morning');
@@ -789,10 +1099,10 @@ function syncWorldToCurrentState(): void {
     world2d.setCameraZoom(1.0);
     lastDreamDissolveNode = null;
     audio.setSceneAudio('living_room', 'warm-morning');
-    if (lastSyncedScreen !== 'title') {
+    if (lastSyncedScreen !== 'title' && lastSyncedScreen !== 'intro') {
       world2d.setPlayerPosition(-0.75, 1);
-      lastSyncedScreen = 'title';
     }
+    lastSyncedScreen = screen;
     world2d.setVisibleNpcs([]);
     world2d.setInteractables([]);
     world2d.setMovementEnabled(false);
@@ -802,12 +1112,22 @@ function syncWorldToCurrentState(): void {
 
   const node = getNode(gameState.currentNodeId);
   const prevEnv = world2d.getEnvironment();
-  const env = mapBackgroundToEnvironment(node.background);
+  const isLucasParkDate =
+    resolveAct4Partner(gameState) === 'lucas' &&
+    (node.id === 'a4_05b_date_scene' ||
+      node.id === 'a4_05c_confession_choice' ||
+      node.id === 'a4_05d_dating_accepted' ||
+      node.id === 'a4_05e_stay_close');
+  const env = isLucasParkDate ? 'riverside_park' : mapBackgroundToEnvironment(node.background);
   const interference = getActiveInterference(node);
   const atmosphere =
     interference?.mode === 'breathe' ? 'subtle-aura' : (node.atmosphere ?? 'warm-morning');
   atmosphereOverlayEl?.setAttribute('data-atmosphere', atmosphere);
-  stageShellEl?.classList.toggle('is-aura-shaking', Boolean(interference) && activeModal === 'none');
+  stageShellEl?.classList.toggle(
+    'is-aura-shaking',
+    !gameSettings.reducedMotion && Boolean(interference) && activeModal === 'none',
+  );
+  stageShellEl?.classList.toggle('is-psych-dread', PSYCH_DREAD_NODES.has(node.id));
 
   world2d.setGender(gameState.gender);
   world2d.setEnvironment(env, atmosphere);
@@ -886,13 +1206,21 @@ function syncWorldToCurrentState(): void {
   if (!exploreConfig && isPlayerShown && npcSpecs.length > 0) {
     let px = world2d.getPlayerX();
     const minDist = 1.25;
+    const maxDist = 2.25;
     const tooClose = npcSpecs.some((npc) => Math.abs(npc.x - px) < minDist);
     if (tooClose) {
       const avgNpcX = npcSpecs.reduce((sum, n) => sum + n.x, 0) / npcSpecs.length;
-      const candidateX = avgNpcX >= 0 ? -1.65 : 1.65;
+      const candidateX = avgNpcX >= 0 ? avgNpcX - 1.55 : avgNpcX + 1.55;
       const candidateStillClose = npcSpecs.some((npc) => Math.abs(npc.x - candidateX) < minDist);
       px = candidateStillClose ? 0 : candidateX;
       world2d.setPlayerPosition(px, avgNpcX >= px ? 1 : -1);
+    } else if (npcSpecs.length === 1) {
+      const targetNpc = npcSpecs[0];
+      if (Math.abs(targetNpc.x - px) > maxDist) {
+        const approachDir = targetNpc.x >= -1.0 ? -1 : 1;
+        px = targetNpc.x + approachDir * 1.55;
+        world2d.setPlayerPosition(px, targetNpc.x >= px ? 1 : -1);
+      }
     }
   }
 
@@ -1497,7 +1825,7 @@ function playMiniGame(id: MiniGameId, onDone: () => void): void {
           history: nextHistory,
         };
         const currentNode = getNode(gameState.currentNodeId);
-        saveToSlot(AUTOSAVE_SLOT, gameState, `${currentNode.locationLabel} · ${currentNode.timeLabel}`);
+        autosaveGameState(gameState, `${currentNode.locationLabel} · ${currentNode.timeLabel}`);
       }
 
       if (!result.skipped) {
@@ -1662,6 +1990,12 @@ function commitEnterNode(nodeId: string, resetHistoryRecording = false): void {
     lastRecordedNodeKey = `${node.id}:${nextHistory.length}`;
   }
 
+  if (node.id === 'a5_05a_told_truth') {
+    nextFlags['__visited_a5_05a_told_truth'] = true;
+  } else if (node.id === 'a5_05b_hid_truth') {
+    nextFlags['__visited_a5_05b_hid_truth'] = true;
+  }
+
   gameState = {
     ...gameState,
     currentNodeId: node.id,
@@ -1672,9 +2006,30 @@ function commitEnterNode(nodeId: string, resetHistoryRecording = false): void {
   };
 
   activeHotspotNote = null;
-  saveToSlot(AUTOSAVE_SLOT, gameState, `${node.locationLabel} · ${node.timeLabel}`);
+  autosaveGameState(gameState, `${node.locationLabel} · ${node.timeLabel}`);
   syncWorldToCurrentState();
   applyLiveNpcEntrances(node.id);
+
+  const extraAudio = audio as unknown as ExtraAudioMethods;
+  if (node.id === 'a4_01_saturday_notebook' || node.id === 'a5_01_monday_clock') {
+    extraAudio.playMemoryGlitch?.();
+  } else if (
+    node.id === 'a4_04_romance_moment' ||
+    node.id === 'a4_05a_bond_held' ||
+    node.id === 'a4_05d_dating_accepted' ||
+    node.id === 'a5_05a_told_truth'
+  ) {
+    extraAudio.playRomanceWarmth?.();
+  } else if (node.id === 'a5_06_evening_mirror' || node.id === 'a5_07_act1_finale_aura') {
+    extraAudio.playPsychologicalDread?.(0.88);
+  } else if (
+    node.id === 'a3_10_pre_dream_bedroom' ||
+    node.id === 'a4_06_evening_frame' ||
+    node.id === 'a4_07_ep4_aura_finale'
+  ) {
+    extraAudio.playPsychologicalDread?.(0.75);
+  }
+
   triggerVoiceForNode(node);
   render();
   startTypewriter(nextText, node.speaker);
@@ -1945,6 +2300,7 @@ function enterNode(nodeId: string, resetHistoryRecording = false): void {
     playCutscene(CUTSCENES.cs_dream_fall_asleep, () => {
       lastSyncedScreen = 'game';
       commitEnterNode('a3_11a_dream_street', resetHistoryRecording);
+      showChapterTitleCard('INTERLÚDIO', 'O Lugar Onde Ninguém Está', 'Sonho · Final da Parte 3');
     });
     return;
   }
@@ -1970,6 +2326,48 @@ function handleChoiceSelect(choice: ChoiceOption): void {
   audio.playChoiceSelect();
   const node = getNode(gameState.currentNodeId);
   gameState = applyChoiceEffects(gameState, choice, node.sceneId);
+
+  if (choice.flagToSet === 'romance_namorando' && gameState) {
+    const partner = resolveAct4Partner(gameState);
+    const romance = gameState.romance ?? createInitialRomanceState();
+    const prev = romance.routes[partner];
+    gameState = {
+      ...gameState,
+      romance: {
+        ...romance,
+        activePartner: partner,
+        brokenWith: romance.brokenWith === partner ? null : romance.brokenWith,
+        routes: {
+          ...romance.routes,
+          [partner]: {
+            stage: 'dating',
+            moments: (prev?.moments ?? 0) + 1,
+            lastBeat: 'Início de namoro sob a chuva de sábado',
+          },
+        },
+      },
+    };
+  } else if (choice.flagToSet === 'romance_act4_sabotaged' && gameState) {
+    const partner = resolveAct4Partner(gameState);
+    const romance = gameState.romance ?? createInitialRomanceState();
+    const prev = romance.routes[partner];
+    gameState = {
+      ...gameState,
+      romance: {
+        ...romance,
+        activePartner: romance.activePartner === partner ? null : romance.activePartner,
+        brokenWith: partner,
+        routes: {
+          ...romance.routes,
+          [partner]: {
+            ...prev,
+            stage: 'broken',
+          },
+        },
+      },
+    };
+  }
+
   triggerConsequenceToast(choice);
   enterNode(choice.nextNodeId);
 }
@@ -2009,7 +2407,13 @@ function handleAdvance(): void {
   const choices = getVisibleChoices(node, gameState);
   if (choices.length > 0) return;
 
-  if (node.isEndOfAct1 || node.isEndOfAct2 || node.isEndOfAct3) {
+  if (
+    node.isEndOfAct1 ||
+    node.isEndOfAct2 ||
+    node.isEndOfAct3 ||
+    node.isEndOfAct4 ||
+    node.isEndOfAct5
+  ) {
     activeModal = 'reflection';
     syncWorldToCurrentState();
     renderStageOnlyPreserveText();
@@ -2050,10 +2454,18 @@ function closeHotspotCutscene(): void {
 function handleHotspotInspect(hotspot: HotspotItem): void {
   if (!gameState) return;
   audio.playInspect();
+  if (
+    hotspot.id === 'vitrine_eco' ||
+    hotspot.id === 'recado_mural' ||
+    hotspot.id === 'relogio_cap5' ||
+    hotspot.id === 'armario_cap5'
+  ) {
+    (audio as unknown as ExtraAudioMethods).playMemoryGlitch?.();
+  }
   const observation = hotspot.description(gameState.gender, gameState);
   gameState = applyHotspotEffects(gameState, hotspot);
   const node = getNode(gameState.currentNodeId);
-  saveToSlot(AUTOSAVE_SLOT, gameState, `${node.locationLabel} · ${node.timeLabel}`);
+  autosaveGameState(gameState, `${node.locationLabel} · ${node.timeLabel}`);
 
   if (HOTSPOT_CUTSCENE_IDS.has(hotspot.id)) {
     closeHotspotCutscene();
@@ -2190,7 +2602,7 @@ function buildGalleryItems(): GalleryItem[] {
     },
     {
       title: 'Olivia Bennett',
-      caption: 'Arte conceitual de estudo: observadora, tranquila e atenciosa no pátio do college.',
+      caption: 'Arte conceitual de estudo: observadora, tranquila e atenciosa no pátio do College.',
       candidates: CONCEPT_ART_CANDIDATES.olivia(selectedGender),
       mode: 'portrait',
     },
@@ -2229,7 +2641,7 @@ function buildGalleryItems(): GalleryItem[] {
     },
     {
       title: 'Ethan — Pixel 2D',
-      caption: 'Sprite no pátio do college durante a segunda semana.',
+      caption: 'Sprite no pátio do College durante a segunda semana.',
       candidates: ['./art/pixel_ethan.png'],
       mode: 'pixel',
     },
@@ -2253,7 +2665,7 @@ function buildGalleryItems(): GalleryItem[] {
     },
     {
       title: 'Lucas Reed — Pixel 2D',
-      caption: 'Sprite de Lucas entre o corredor do college e o Riverside Park.',
+      caption: 'Sprite de Lucas entre o corredor do College e o Riverside Park.',
       candidates: ['./art/pixel_lucas.png'],
       mode: 'pixel',
     },
@@ -2322,7 +2734,7 @@ function buildReflectionProse(state: GameState): string[] {
 
   if (state.flags['olivia_sabe_mudanca']) {
     lines.push(
-      'No pátio do college, você não escondeu de Olivia que chegou em Westbridge há poucos dias e ainda está decifrando o mapa do prédio.',
+      'No pátio do College, você não escondeu de Olivia que chegou em Westbridge há poucos dias e ainda está decifrando o mapa do prédio.',
     );
   } else if (state.flags['olivia_contato_breve']) {
     lines.push(
@@ -2345,7 +2757,7 @@ function buildReflectionProse(state: GameState): string[] {
     activityHighlights.push('preparou chá e torrada antes de encarar a garoa');
   }
   if (state.flags['mg_rota_decorada']) {
-    activityHighlights.push('traçou no mapa o caminho pela High Street até o portão do college');
+    activityHighlights.push('traçou no mapa o caminho pela High Street até o portão do College');
   }
   if (activityHighlights.length > 0) {
     const joinedActivities =
@@ -2357,9 +2769,9 @@ function buildReflectionProse(state: GameState): string[] {
 
   // Natural highlights from inspected hotspots
   const hotspotPhrases: Record<string, string> = {
-    caixas: 'as caixas etiquetadas perto da lareira',
+    caixas: 'as caixas etiquetadas perto do aquecedor',
     janela: 'a garoa escorrendo pela janela de guilhotina',
-    canecas: 'as canecas deixadas ao lado da chaleira',
+    canecas: 'as canecas deixadas sobre a mesa de centro',
     corner_coffee: 'a vitrine quente do Corner Coffee',
     estacao_placa: 'a placa metálica apontando para a estação',
   };
@@ -2415,11 +2827,11 @@ function buildAct2ReflectionProse(state: GameState): string[] {
 
   if (state.flags['ethan_piada']) {
     lines.push(
-      'No pátio do college, você entrou no humor torto de Ethan para aliviar a conversa sobre planos futuros, deixando espaço para ele respirar sem cobrança.',
+      'No pátio do College, você entrou no humor torto de Ethan para aliviar a conversa sobre planos futuros, deixando espaço para ele respirar sem cobrança.',
     );
   } else if (state.flags['ethan_cutucado']) {
     lines.push(
-      'No pátio do college, você pressionou Ethan sobre o que ele realmente planejava depois das aulas — e ele recuou na mesma hora, encerrando a conversa com um sorriso curto.',
+      'No pátio do College, você pressionou Ethan sobre o que ele realmente planejava depois das aulas — e ele recuou na mesma hora, encerrando a conversa com um sorriso curto.',
     );
   } else if (state.flags['ethan_distante']) {
     lines.push(
@@ -2501,7 +2913,7 @@ function buildAct3ReflectionProse(state: GameState): string[] {
 
   if (state.flags['mg_painel_unido']) {
     lines.push(
-      'No corredor do college, você e Noah organizaram o painel da pesquisa sem atrito antes do sinal da aula.',
+      'No corredor do College, você e Noah organizaram o painel da pesquisa sem atrito antes do sinal da aula.',
     );
   } else if (state.flags['mg_painel_tenso']) {
     lines.push(
@@ -2511,7 +2923,7 @@ function buildAct3ReflectionProse(state: GameState): string[] {
 
   if (state.flags['noah_defendeu_lucas']) {
     lines.push(
-      'No corredor do college, você interrompeu Noah para defender a ideia de Lucas na frente do grupo.',
+      'No corredor do College, você interrompeu Noah para defender a ideia de Lucas na frente do grupo.',
     );
   } else if (state.flags['noah_desafiado']) {
     lines.push(
@@ -2569,7 +2981,176 @@ function buildAct3ReflectionProse(state: GameState): string[] {
   }
 
   lines.push(
-    'Entre o corredor do college, o rio e o silêncio do quarto na sexta à noite, algo que vinha sendo adiado começou a pedir nome.',
+    'Entre o corredor do College, o rio e o silêncio do quarto na sexta à noite, algo que vinha sendo adiado começou a pedir nome.',
+  );
+
+  return lines;
+}
+
+function buildAct4ReflectionProse(state: GameState): string[] {
+  const lines: string[] = [];
+  const partnerId = resolveAct4Partner(state);
+  const partnerNames: Record<ReturnType<typeof resolveAct4Partner>, string> = {
+    olivia: 'Olivia',
+    maya: 'Maya',
+    ethan: 'Ethan',
+    lucas: 'Lucas',
+  };
+  const partnerName = partnerNames[partnerId];
+
+  const heldFlag = ACT4_NODES.a4_05a_bond_held?.flagToSet;
+  const sabotagedFlag = ACT4_NODES.a4_05b_bond_sabotaged?.flagToSet;
+  const heldChoiceIds = new Set(
+    (ACT4_NODES.a4_04_romance_moment?.choices ?? [])
+      .filter((c) => c.nextNodeId === 'a4_05a_bond_held')
+      .map((c) => c.id),
+  );
+  const sabotagedChoiceIds = new Set(
+    (ACT4_NODES.a4_04_romance_moment?.choices ?? [])
+      .filter((c) => c.nextNodeId === 'a4_05b_bond_sabotaged')
+      .map((c) => c.id),
+  );
+
+  const heldBond = Boolean(
+    (heldFlag && state.flags[heldFlag]) ||
+      state.flags['romance_act4_held'] ||
+      state.flags['romance_act4_honest'] ||
+      state.flags['a4_bond_held'] ||
+      state.flags['a4_segurou_vinculo'] ||
+      state.flags['a4_vinculo_seguro'] ||
+      state.decisions.some((d) => heldChoiceIds.has(d.choiceId)),
+  );
+  const sabotagedBond = Boolean(
+    (sabotagedFlag && state.flags[sabotagedFlag]) ||
+      state.flags['romance_act4_sabotaged'] ||
+      state.flags['a4_bond_sabotaged'] ||
+      state.flags['a4_sabotou_vinculo'] ||
+      state.flags['a4_vinculo_sabotado'] ||
+      state.decisions.some((d) => sabotagedChoiceIds.has(d.choiceId)),
+  );
+
+  const echoSpots: string[] = [];
+  if (state.inspectedHotspots['vitrine_eco'] || state.flags['inspected_vitrine_eco']) {
+    echoSpots.push('o reflexo estranho na vitrine da High Street');
+  }
+  if (state.inspectedHotspots['recado_mural'] || state.flags['inspected_recado_mural']) {
+    echoSpots.push('o recado deslocado no mural');
+  }
+
+  if (echoSpots.length > 0) {
+    lines.push(
+      `Na manhã de sábado após o sonho, você caminhou pela High Street reparando em ${echoSpots.join(' e ')} — como se a cidade guardasse um rascunho de algo que você ainda não lembra de ter vivido.`,
+    );
+  } else {
+    lines.push(
+      'Na manhã de sábado após o sonho, você atravessou a High Street tentando deixar o caderno da madrugada para trás antes de chegar ao café.',
+    );
+  }
+
+  if (heldBond && !sabotagedBond) {
+    lines.push(
+      `Sob o toldo do café, quando o peso apertou de vez, você segurou a presença de ${partnerName} em vez de recuar — deixando um gesto real atravessar a névoa.`,
+    );
+  } else if (sabotagedBond) {
+    lines.push(
+      `Sob o toldo do café, diante da chance de se aproximar de ${partnerName}, você recuou no último segundo e sabotou o próprio espaço antes que o vínculo fechasse.`,
+    );
+  } else {
+    lines.push(
+      `Diante do toldo do café, o encontro com ${partnerName} deixou claro que o silêncio dos últimos dias já cobra um preço visível.`,
+    );
+  }
+
+  if (state.flags['romance_namorando']) {
+    const datingPartnerId = state.romance?.activePartner ?? partnerId;
+    const datingPartnerName = partnerNames[datingPartnerId];
+    lines.push(
+      `Ainda sob a garoa de sábado, você e ${datingPartnerName} deram nome ao que estavam sustentando e começaram a namorar — um vínculo real que passa a moldar a história principal e os finais dos próximos capítulos.`,
+    );
+  }
+
+  lines.push(
+    'Ao voltar para casa à noite, o quadro na parede da sala trouxe de volta uma rachadura de memória: algo fora do lugar antes mesmo de você chegar ali.',
+  );
+
+  return lines;
+}
+
+function buildAct5ReflectionProse(state: GameState): string[] {
+  const lines: string[] = [];
+  const partnerId = resolveAct4Partner(state);
+  const partnerNames: Record<ReturnType<typeof resolveAct4Partner>, string> = {
+    olivia: 'Olivia',
+    maya: 'Maya',
+    ethan: 'Ethan',
+    lucas: 'Lucas',
+  };
+  const partnerName = partnerNames[partnerId];
+
+  const toldFlag = ACT5_NODES.a5_05a_told_truth?.flagToSet;
+  const hidFlag = ACT5_NODES.a5_05b_hid_truth?.flagToSet;
+  const toldChoiceIds = new Set(
+    (ACT5_NODES.a5_04_trust_choice?.choices ?? [])
+      .filter((c) => c.nextNodeId === 'a5_05a_told_truth')
+      .map((c) => c.id),
+  );
+  const hidChoiceIds = new Set(
+    (ACT5_NODES.a5_04_trust_choice?.choices ?? [])
+      .filter((c) => c.nextNodeId === 'a5_05b_hid_truth')
+      .map((c) => c.id),
+  );
+
+  const toldTruth = Boolean(
+    state.flags['__visited_a5_05a_told_truth'] ||
+      (toldFlag && state.flags[toldFlag]) ||
+      state.flags['a5_told_truth'] ||
+      state.flags['a5_contou_verdade'] ||
+      state.flags['a5_confiou_parceiro'] ||
+      state.decisions.some((d) => toldChoiceIds.has(d.choiceId)),
+  );
+  const hidTruth = Boolean(
+    state.flags['__visited_a5_05b_hid_truth'] ||
+      (hidFlag && state.flags[hidFlag]) ||
+      state.flags['a5_hid_truth'] ||
+      state.flags['a5_escondeu_tudo'] ||
+      state.flags['a5_escondeu_verdade'] ||
+      state.decisions.some((d) => hidChoiceIds.has(d.choiceId)),
+  );
+
+  const morningSpots: string[] = [];
+  if (state.inspectedHotspots['relogio_cap5'] || state.flags['inspected_relogio_cap5']) {
+    morningSpots.push('o relógio parado na parede');
+  }
+  if (state.inspectedHotspots['armario_cap5'] || state.flags['inspected_armario_cap5']) {
+    morningSpots.push('os armários trancados do corredor');
+  }
+
+  if (morningSpots.length > 0) {
+    lines.push(
+      `Na segunda-feira em que a casa amanheceu muda, você parou diante de ${morningSpots.join(' e ')} — notando que o tempo parecia ter saltado horas sem pedir licença.`,
+    );
+  } else {
+    lines.push(
+      'Na segunda-feira em que o alarme não tocou, o prego na parede da sala continuou marcando o espaço de algo que você não lembra de ter pendurado.',
+    );
+  }
+
+  if (toldTruth && !hidTruth) {
+    lines.push(
+      `No encontro no College, você escolheu confiar em ${partnerName} e contar sobre os lapsos, o caderno e o prego no gesso — dividindo o peso antes que o silêncio fechasse de vez.`,
+    );
+  } else if (hidTruth) {
+    lines.push(
+      `Diante de ${partnerName}, você preferiu esconder tudo atrás de uma resposta ensaiada, guardando sozinho os cortes de memória para não deixar ninguém ver a rachadura.`,
+    );
+  } else {
+    lines.push(
+      `No reencontro com ${partnerName}, o que ficou sem ser dito entre vocês pesou tanto quanto as horas que faltam no seu relógio.`,
+    );
+  }
+
+  lines.push(
+    'À noite, diante do espelho, o seu reflexo sustentou o olhar meio segundo depois de você desviar — encerrando o Ato I com a certeza de que alguém está ocupando os intervalos quando você apaga.',
   );
 
   return lines;
@@ -2578,63 +3159,311 @@ function buildAct3ReflectionProse(state: GameState): string[] {
 function renderCreditsModal(): string {
   const isInGame = screen === 'game';
   const blocks: Array<{ label: string; value: string }> = [
-    { label: 'Criação & Direção', value: 'Silxyst' },
+    { label: 'Criação, História & Direção', value: 'Silxyst' },
     {
-      label: 'Narrativa & Mundo',
-      value: 'Westbridge · Outono (Partes 1, 2, 3 e O Lugar Onde Ninguém Está)',
+      label: 'Arco Narrativo & Psicologia',
+      value:
+        DEMO_MAX_CHAPTER <= 3
+          ? 'Demo Jogável (Partes 1–3) · Jornada planejada em 25 Capítulos e 5 Finais'
+          : 'Ato I (Capítulos 1–5) · Jornada planejada em 25 Capítulos e 5 Finais',
     },
-    { label: 'Direção Visual', value: 'Pixel-Art 2D · Cenários e Elenco Original' },
     {
-      label: 'Trilha Sonora & Foley',
+      label: 'Direção Visual & Pixel-Art 2D',
+      value: 'Westbridge · 6 Cenários e 11 Personagens Originais',
+    },
+    {
+      label: 'Trilha Sonora & Design Sonoro',
       value: 'Web Audio API · 100% Original e Livre para Lives (DMCA-Free)',
+    },
+    {
+      label: 'Sistema de Vínculos & Romance',
+      value: 'Olivia · Maya · Ethan · Lucas',
     },
     {
       label: 'Dublagem',
       value: 'Em produção com vozes reais da comunidade e amigos',
     },
     {
-      label: 'Agradecimentos',
+      label: 'Agradecimentos Especiais',
       value:
-        'Obrigado a quem jogou, a quem acompanhou em live e aos amigos que ajudam a tirar esse jogo do papel.',
+        'Obrigado a você que jogou, a quem acompanhou em live e aos amigos que ajudam a tirar Westbridge do papel.',
     },
   ];
 
   const blocksHtml = blocks
     .map(
       (block) => `
-        <div class="credits-block">
-          <span class="credits-label">${escapeHtml(block.label)}</span>
-          <p class="credits-value">${escapeHtml(block.value)}</p>
-        </div>`,
+        <article class="credits-cinema-block">
+          <span class="credits-cinema-label">${escapeHtml(block.label)}</span>
+          <p class="credits-cinema-value">${escapeHtml(block.value)}</p>
+        </article>`,
     )
     .join('');
 
   return `
-    <div class="modal-backdrop" data-modal-backdrop>
-      <div class="modal-card credits-modal-card" role="dialog" aria-modal="true" aria-label="Créditos da Demo">
-        <div class="credits-modal-body">
-          <header class="credits-header">
-            <span class="credits-kicker">OBRIGADO POR JOGAR A DEMO</span>
-            <h2 class="credits-title">ENTRE LINHAS</h2>
-            <p class="credits-subtitle">O que fica dito nos intervalos.</p>
-            <div class="credits-rule" aria-hidden="true"></div>
+    <div
+      class="credits-cinema-overlay ${creditsPaused ? 'is-paused' : ''} ${creditsManualMode ? 'is-manual' : ''}"
+      data-credits-overlay
+      role="dialog"
+      aria-modal="true"
+      aria-label="Créditos de Entre Linhas"
+    >
+      <div class="credits-cinema-scrim" aria-hidden="true"></div>
+      <div class="credits-cinema-topbar">
+        <span class="credits-cinema-badge">WESTBRIDGE · ATO I</span>
+      </div>
+
+      <div class="credits-cinema-stage" data-credits-stage tabindex="0">
+        <div
+          class="credits-cinema-track"
+          data-credits-track
+          style="animation-delay: -${creditsAnimationDelaySec.toFixed(2)}s"
+        >
+          <header class="credits-cinema-hero">
+            <span class="credits-cinema-kicker">OBRIGADO POR JOGAR</span>
+            <h2 class="credits-cinema-title">ENTRE LINHAS</h2>
+            <p class="credits-cinema-subtitle">O que fica dito nos intervalos.</p>
+            <div class="credits-cinema-rule" aria-hidden="true"></div>
           </header>
 
-          <div class="credits-grid">${blocksHtml}</div>
+          <div class="credits-cinema-list">${blocksHtml}</div>
 
-          <p class="credits-footnote">
-            Esta é uma versão demo jogável (Partes 1 a 3). A história continua na Parte 4.
-          </p>
+          <footer class="credits-cinema-ending">
+            <div class="credits-cinema-rule" aria-hidden="true"></div>
+            <p class="credits-cinema-epilogue">A história continua no Ato II — O Ruído Sob a Pele.</p>
+          </footer>
+        </div>
+      </div>
 
-          <div class="credits-actions">
+      <footer class="credits-cinema-bar">
+        <div class="credits-cinema-bar-actions">
+          <button
+            class="btn-secondary credits-ctrl-btn"
+            data-credits-toggle-pause
+            type="button"
+            aria-pressed="${creditsPaused ? 'true' : 'false'}"
+          >
+            ${creditsPaused ? 'Retomar' : 'Pausar'}
+          </button>
+          ${
+            isInGame
+              ? `<button class="btn-primary credits-ctrl-btn" data-credits-to-title type="button">Voltar ao Menu</button>`
+              : ''
+          }
+          <button class="btn-secondary credits-ctrl-btn" data-close-modal type="button">Fechar</button>
+        </div>
+      </footer>
+    </div>
+  `;
+}
+
+function getGraphicsPresetDescription(preset: GraphicsPreset): string {
+  if (preset === 'low') {
+    return '30 FPS, sem partículas nem sombras pesadas — ideal para PC fraco ou celular.';
+  }
+  if (preset === 'medium') {
+    return '60 FPS com iluminação equilibrada e menor densidade de partículas.';
+  }
+  return '60 FPS, partículas completas, reflexos e sombras no máximo.';
+}
+
+function renderSettingsModal(): string {
+  const s = audio.getSettings();
+  const audioSliders: Array<{ key: AudioBusName; label: string; value: number }> = [
+    { key: 'master', label: 'Geral', value: s.master },
+    { key: 'music', label: 'Música', value: s.music },
+    { key: 'ambience', label: 'Ambiente', value: s.ambience },
+    { key: 'sfx', label: 'Efeitos', value: s.sfx },
+  ];
+
+  const slidersHtml = audioSliders
+    .map(
+      (item) => `
+      <label class="audio-slider-row">
+        <span class="audio-slider-label">${item.label}</span>
+        <input
+          class="audio-range"
+          type="range"
+          min="0"
+          max="100"
+          value="${Math.round(item.value * 100)}"
+          data-audio-slider="${item.key}"
+          aria-label="Volume de ${item.label}"
+        />
+        <span class="audio-slider-pct" data-audio-pct="${item.key}">${Math.round(item.value * 100)}%</span>
+      </label>`,
+    )
+    .join('');
+
+  const presetDescription = getGraphicsPresetDescription(gameSettings.graphicsPreset);
+
+  return `
+    <div class="modal-backdrop" data-modal-backdrop>
+      <div class="modal-card settings-modal" role="dialog" aria-modal="true" aria-label="Configurações">
+        <div class="modal-head">
+          <h2 class="modal-title">Configurações</h2>
+          <button class="modal-close" data-close-modal type="button">Fechar (Esc)</button>
+        </div>
+
+        <div class="modal-body settings-modal-body">
+          <section class="settings-section" aria-labelledby="settings-gfx-heading">
+            <h3 class="settings-section-title" id="settings-gfx-heading">Gráficos &amp; Desempenho</h3>
+
+            <div class="settings-row settings-row-stack">
+              <div class="settings-row-info">
+                <span class="settings-label">Qualidade Gráfica</span>
+                <span class="settings-desc">${escapeHtml(presetDescription)}</span>
+              </div>
+              <div class="settings-segmented" role="group" aria-label="Qualidade Gráfica">
+                <button
+                  class="settings-seg-btn ${gameSettings.graphicsPreset === 'high' ? 'is-active' : ''}"
+                  data-gfx-preset="high"
+                  type="button"
+                  aria-pressed="${gameSettings.graphicsPreset === 'high' ? 'true' : 'false'}"
+                >Alto</button>
+                <button
+                  class="settings-seg-btn ${gameSettings.graphicsPreset === 'medium' ? 'is-active' : ''}"
+                  data-gfx-preset="medium"
+                  type="button"
+                  aria-pressed="${gameSettings.graphicsPreset === 'medium' ? 'true' : 'false'}"
+                >Médio</button>
+                <button
+                  class="settings-seg-btn ${gameSettings.graphicsPreset === 'low' ? 'is-active' : ''}"
+                  data-gfx-preset="low"
+                  type="button"
+                  aria-pressed="${gameSettings.graphicsPreset === 'low' ? 'true' : 'false'}"
+                >Leve (PC Fraco)</button>
+              </div>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <span class="settings-label">Chuva &amp; Partículas</span>
+                <span class="settings-desc">Gotas de chuva, folhas e poeira ambiente no cenário.</span>
+              </div>
+              <button
+                class="settings-toggle-btn ${gameSettings.particlesEnabled ? 'is-on' : ''}"
+                data-toggle-particles
+                type="button"
+                aria-pressed="${gameSettings.particlesEnabled ? 'true' : 'false'}"
+              >${gameSettings.particlesEnabled ? 'Ligado' : 'Desligado'}</button>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <span class="settings-label">Reduzir Movimento / Tremor</span>
+                <span class="settings-desc">Desativa tremores de câmera e pulsações contínuas na tela.</span>
+              </div>
+              <button
+                class="settings-toggle-btn ${gameSettings.reducedMotion ? 'is-on' : ''}"
+                data-toggle-reduced-motion
+                type="button"
+                aria-pressed="${gameSettings.reducedMotion ? 'true' : 'false'}"
+              >${gameSettings.reducedMotion ? 'Ligado' : 'Desligado'}</button>
+            </div>
+
             ${
-              isInGame
-                ? `<button class="btn-primary" data-credits-to-title type="button">Voltar ao Menu Principal</button>`
+              canToggleFullscreen()
+                ? `<div class="settings-row">
+                    <div class="settings-row-info">
+                      <span class="settings-label">Tela Cheia</span>
+                      <span class="settings-desc">Alterna entre modo janela e tela inteira.</span>
+                    </div>
+                    <button
+                      class="settings-toggle-btn ${isFullscreenActive() ? 'is-on' : ''}"
+                      data-toggle-fullscreen
+                      type="button"
+                      aria-pressed="${isFullscreenActive() ? 'true' : 'false'}"
+                    >${isFullscreenActive() ? 'Sair da Tela Cheia' : 'Ativar Tela Cheia'}</button>
+                  </div>`
                 : ''
             }
-            <button class="btn-secondary" data-close-modal type="button">Fechar</button>
-          </div>
+          </section>
+
+          <section class="settings-section" aria-labelledby="settings-text-heading">
+            <h3 class="settings-section-title" id="settings-text-heading">Texto &amp; Leitura</h3>
+
+            <div class="settings-row settings-row-stack">
+              <div class="settings-row-info">
+                <span class="settings-label">Velocidade do Texto</span>
+                <span class="settings-desc">Define o ritmo em que as falas aparecem na caixa de diálogo.</span>
+              </div>
+              <div class="settings-segmented" role="group" aria-label="Velocidade do Texto">
+                <button
+                  class="settings-seg-btn ${gameSettings.textSpeed === 'slow' ? 'is-active' : ''}"
+                  data-text-speed="slow"
+                  type="button"
+                  aria-pressed="${gameSettings.textSpeed === 'slow' ? 'true' : 'false'}"
+                >Lento</button>
+                <button
+                  class="settings-seg-btn ${gameSettings.textSpeed === 'normal' ? 'is-active' : ''}"
+                  data-text-speed="normal"
+                  type="button"
+                  aria-pressed="${gameSettings.textSpeed === 'normal' ? 'true' : 'false'}"
+                >Normal</button>
+                <button
+                  class="settings-seg-btn ${gameSettings.textSpeed === 'fast' ? 'is-active' : ''}"
+                  data-text-speed="fast"
+                  type="button"
+                  aria-pressed="${gameSettings.textSpeed === 'fast' ? 'true' : 'false'}"
+                >Rápido</button>
+                <button
+                  class="settings-seg-btn ${gameSettings.textSpeed === 'instant' ? 'is-active' : ''}"
+                  data-text-speed="instant"
+                  type="button"
+                  aria-pressed="${gameSettings.textSpeed === 'instant' ? 'true' : 'false'}"
+                >Instantâneo</button>
+              </div>
+            </div>
+
+            <div class="settings-row settings-row-stack">
+              <div class="settings-row-info">
+                <span class="settings-label">Tamanho da Fonte</span>
+                <span class="settings-desc">Amplia ou mantém a escala padrão de textos e interface.</span>
+              </div>
+              <div class="settings-segmented" role="group" aria-label="Tamanho da Fonte">
+                <button
+                  class="settings-seg-btn ${gameSettings.fontScale === 'normal' ? 'is-active' : ''}"
+                  data-font-scale="normal"
+                  type="button"
+                  aria-pressed="${gameSettings.fontScale === 'normal' ? 'true' : 'false'}"
+                >Normal</button>
+                <button
+                  class="settings-seg-btn ${gameSettings.fontScale === 'large' ? 'is-active' : ''}"
+                  data-font-scale="large"
+                  type="button"
+                  aria-pressed="${gameSettings.fontScale === 'large' ? 'true' : 'false'}"
+                >Grande</button>
+                <button
+                  class="settings-seg-btn ${gameSettings.fontScale === 'xlarge' ? 'is-active' : ''}"
+                  data-font-scale="xlarge"
+                  type="button"
+                  aria-pressed="${gameSettings.fontScale === 'xlarge' ? 'true' : 'false'}"
+                >Extra Grande</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section" aria-labelledby="settings-audio-heading">
+            <div class="settings-section-head">
+              <h3 class="settings-section-title" id="settings-audio-heading">Áudio</h3>
+              <button
+                class="audio-mute-pill ${s.muted ? 'is-muted' : ''}"
+                data-toggle-mute
+                type="button"
+                aria-pressed="${s.muted ? 'true' : 'false'}"
+              >${s.muted ? 'Ativar Som' : 'Mudo'}</button>
+            </div>
+            <div class="audio-sliders-list settings-audio-sliders">
+              ${slidersHtml}
+            </div>
+          </section>
         </div>
+
+        <footer class="settings-modal-foot">
+          <button class="btn-secondary" data-reset-settings type="button">Restaurar Padrões</button>
+          <button class="btn-primary" data-close-modal type="button">Fechar</button>
+        </footer>
       </div>
     </div>
   `;
@@ -2645,6 +3474,10 @@ function renderModal(): string {
 
   if (activeModal === 'credits') {
     return renderCreditsModal();
+  }
+
+  if (activeModal === 'settings') {
+    return renderSettingsModal();
   }
 
   if (activeModal === 'history' && gameState) {
@@ -2680,7 +3513,7 @@ function renderModal(): string {
         part: 'Parte 1 — Chegada',
         period: 'Dia 1 · Casa Nova & College',
         synopsis:
-          'Os primeiros passos entre caixas por desfazer, a tensão silenciosa em família e o primeiro contato no pátio do college.',
+          'Os primeiros passos entre caixas por desfazer, a tensão silenciosa em família e o primeiro contato no pátio do College.',
         actionAttr: 'data-start-new',
         buttonLabel: 'Iniciar Parte 1',
       },
@@ -2708,6 +3541,30 @@ function renderModal(): string {
         actionAttr: 'data-start-dream',
         buttonLabel: 'Iniciar Sonho',
       },
+      ...(DEMO_MAX_CHAPTER >= 4
+        ? [
+            {
+              part: 'Capítulo 4 — O Eco no Vidro',
+              period: 'Sábado · Pós-Sonho',
+              synopsis:
+                'Rascunhos da madrugada, ecos pela High Street, um momento decisivo sob o toldo do café e o mistério do quadro na parede.',
+              actionAttr: 'data-start-act4',
+              buttonLabel: 'Iniciar Capítulo 4',
+            },
+          ]
+        : []),
+      ...(DEMO_MAX_CHAPTER >= 5
+        ? [
+            {
+              part: 'Capítulo 5 — O Prego no Gesso',
+              period: 'Semana 5 · Fim do Ato I',
+              synopsis:
+                'O alarme desligado na segunda-feira, o eco no corredor do College, a escolha entre confiar ou esconder tudo e o reflexo no espelho à noite.',
+              actionAttr: 'data-start-act5',
+              buttonLabel: 'Iniciar Capítulo 5',
+            },
+          ]
+        : []),
     ];
 
     const chaptersHtml = chapters
@@ -2849,17 +3706,74 @@ function renderModal(): string {
 
   if (activeModal === 'reflection' && gameState) {
     const currentNode = getNode(gameState.currentNodeId);
+    const isAct5End = Boolean(currentNode.isEndOfAct5);
+    const isAct4End = Boolean(currentNode.isEndOfAct4);
     const isAct3End = Boolean(currentNode.isEndOfAct3);
     const isAct2End = Boolean(currentNode.isEndOfAct2);
     const proseItems = (
-      isAct3End
-        ? buildAct3ReflectionProse(gameState)
-        : isAct2End
-          ? buildAct2ReflectionProse(gameState)
-          : buildReflectionProse(gameState)
+      isAct5End
+        ? buildAct5ReflectionProse(gameState)
+        : isAct4End
+          ? buildAct4ReflectionProse(gameState)
+          : isAct3End
+            ? buildAct3ReflectionProse(gameState)
+            : isAct2End
+              ? buildAct2ReflectionProse(gameState)
+              : buildReflectionProse(gameState)
     )
       .map((line) => `<li>${escapeHtml(line)}</li>`)
       .join('');
+
+    if (isAct5End) {
+      return `
+      <div class="modal-backdrop" data-modal-backdrop>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-label="Reflexão do Capítulo 5 — Fim do Ato I">
+          <div class="modal-head">
+            <h2 class="modal-title">Fim do Ato I — O Prego no Gesso</h2>
+            <button class="modal-close" data-close-modal type="button">Fechar</button>
+          </div>
+          <div class="modal-body">
+            <p class="reflection-lead">
+              Entre o relógio parado na segunda-feira, a conversa decisiva com quem caminha ao seu lado e o que o espelho devolveu à noite, o primeiro ato se fecha sobre uma fratura que ninguém mais consegue disfarçar.
+            </p>
+            <div class="reflection-divider" aria-hidden="true"></div>
+            <ul class="reflection-list">${proseItems}</ul>
+            <p class="slot-meta">Fim do Ato I (Capítulos 1–5) · Ato II — O Ruído Sob a Pele em produção</p>
+            <div class="reflection-actions">
+              <button class="btn-primary" data-open-credits type="button">Ver Créditos →</button>
+              <button class="btn-secondary" data-restart-act5 type="button">Recomeçar Capítulo 5</button>
+              <button class="btn-secondary" data-return-title type="button">Voltar ao Menu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    }
+
+    if (isAct4End) {
+      return `
+      <div class="modal-backdrop" data-modal-backdrop>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-label="Reflexão do Capítulo 4">
+          <div class="modal-head">
+            <h2 class="modal-title">Fim do Capítulo 4 — O Eco no Vidro</h2>
+            <button class="modal-close" data-close-modal type="button">Fechar</button>
+          </div>
+          <div class="modal-body">
+            <p class="reflection-lead">
+              Entre a madrugada sem sono, o encontro na High Street e o retorno à sala à noite, a fronteira entre o que você escolheu guardar e o que já estava torto na parede ficou impossível de ignorar.
+            </p>
+            <div class="reflection-divider" aria-hidden="true"></div>
+            <ul class="reflection-list">${proseItems}</ul>
+            <div class="reflection-actions">
+              <button class="btn-primary" data-continue-act5 type="button">Continuar para o Capítulo 5 →</button>
+              <button class="btn-secondary" data-open-credits type="button">Ver Créditos →</button>
+              <button class="btn-secondary" data-return-title type="button">Voltar ao Menu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    }
 
     if (isAct3End) {
       return `
@@ -2876,7 +3790,12 @@ function renderModal(): string {
             <div class="reflection-divider" aria-hidden="true"></div>
             <ul class="reflection-list">${proseItems}</ul>
             <div class="reflection-actions">
-              <button class="btn-primary" data-open-credits type="button">Ver Créditos da Demo →</button>
+              ${
+                DEMO_MAX_CHAPTER >= 4
+                  ? `<button class="btn-primary" data-continue-act4 type="button">Continuar para o Capítulo 4 →</button>
+              <button class="btn-secondary" data-open-credits type="button">Ver Créditos da Demo →</button>`
+                  : `<button class="btn-primary" data-open-credits type="button">Ver Créditos da Demo →</button>`
+              }
               <button class="btn-secondary" data-restart-act3 type="button">Recomeçar Parte 3</button>
               <button class="btn-secondary" data-return-title type="button">Voltar ao Menu</button>
             </div>
@@ -2896,7 +3815,7 @@ function renderModal(): string {
           </div>
           <div class="modal-body">
             <p class="reflection-lead">
-              Na segunda semana em Westbridge, a casa deixou de parecer só provisória e o pátio do college passou a trazer nomes novos, conversas pela metade e o que se diz quando você não está por perto.
+              Na segunda semana em Westbridge, a casa deixou de parecer só provisória e o pátio do College passou a trazer nomes novos, conversas pela metade e o que se diz quando você não está por perto.
             </p>
             <div class="reflection-divider" aria-hidden="true"></div>
             <ul class="reflection-list">${proseItems}</ul>
@@ -2920,7 +3839,7 @@ function renderModal(): string {
           </div>
           <div class="modal-body">
             <p class="reflection-lead">
-              Westbridge não pediu grandes declarações na chegada. Ainda assim, os gestos pequenos já começaram a desenhar quem você escolheu ser entre os cômodos da casa nova e o caminho até o college.
+              Westbridge não pediu grandes declarações na chegada. Ainda assim, os gestos pequenos já começaram a desenhar quem você escolheu ser entre os cômodos da casa nova e o caminho até o College.
             </p>
             <div class="reflection-divider" aria-hidden="true"></div>
             <ul class="reflection-list">${proseItems}</ul>
@@ -3023,6 +3942,129 @@ function renderAudioControl(): string {
   `;
 }
 
+function renderIntroBeatHtml(beatIndex: 0 | 1 | 2): string {
+  if (beatIndex === 0) {
+    return `
+      <div class="intro-beat intro-beat-studio" data-intro-beat-card>
+        <div class="intro-rule" aria-hidden="true"></div>
+        <span class="intro-kicker">UM JOGO INDIE ORIGINAL</span>
+        <h1 class="intro-studio-title">SILXYST</h1>
+        <p class="intro-studio-sub">apresenta</p>
+      </div>
+    `;
+  }
+
+  if (beatIndex === 1) {
+    return `
+      <div class="intro-beat intro-beat-advisory" data-intro-beat-card>
+        <svg class="intro-headphones-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+          <path d="M3.5 11.5v-1a6.5 6.5 0 0 1 13 0v1"/>
+          <rect x="2.5" y="11" width="3.2" height="5.5" rx="1"/>
+          <rect x="14.3" y="11" width="3.2" height="5.5" rx="1"/>
+        </svg>
+        <h2 class="intro-advisory-title">Recomendado usar fones de ouvido</h2>
+        <p class="intro-advisory-text">
+          Entre Linhas aborda temas sensíveis de isolamento, pressão emocional e percepção. Jogue no seu ritmo.
+        </p>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="intro-beat intro-beat-title" data-intro-beat-card>
+      <div class="intro-rule" aria-hidden="true"></div>
+      <h1 class="intro-game-title">ENTRE LINHAS</h1>
+      <p class="intro-game-sub">O que fica dito nos intervalos.</p>
+    </div>
+  `;
+}
+
+function renderIntroScreen(): string {
+  return `
+    <div class="intro-screen" data-intro-screen data-intro-beat="0">
+      <div class="intro-backdrop" aria-hidden="true"></div>
+      <div class="intro-bar intro-bar-top" aria-hidden="true"></div>
+      <div class="intro-stage" data-intro-stage>
+        ${renderIntroBeatHtml(0)}
+      </div>
+      <div class="intro-bar intro-bar-bottom" aria-hidden="true"></div>
+      <button class="intro-skip-btn" data-skip-intro type="button">
+        Toque ou pressione qualquer tecla para pular
+      </button>
+    </div>
+  `;
+}
+
+function finishIntroToTitle(): void {
+  if (introExiting) return;
+  introExiting = true;
+  if (introFadeTimer !== null) {
+    window.clearTimeout(introFadeTimer);
+    introFadeTimer = null;
+  }
+  if (introBeatTimer !== null) {
+    window.clearTimeout(introBeatTimer);
+    introBeatTimer = null;
+  }
+  markIntroSeenInSession();
+  const introEl = uiLayerEl?.querySelector<HTMLElement>('[data-intro-screen]');
+  if (introEl) {
+    introEl.classList.add('is-exiting');
+  }
+  introExitTimer = window.setTimeout(() => {
+    clearIntroTimers();
+    screen = 'title';
+    syncWorldToCurrentState();
+    render();
+  }, 420);
+}
+
+function applyIntroBeat(beatIndex: 0 | 1 | 2): void {
+  if (!introRunning || introExiting || screen !== 'intro') return;
+  const introEl = uiLayerEl?.querySelector<HTMLElement>('[data-intro-screen]');
+  const stageEl = uiLayerEl?.querySelector<HTMLElement>('[data-intro-stage]');
+  if (!introEl || !stageEl) return;
+
+  introEl.setAttribute('data-intro-beat', String(beatIndex));
+  stageEl.innerHTML = renderIntroBeatHtml(beatIndex);
+  const cardEl = stageEl.querySelector<HTMLElement>('[data-intro-beat-card]');
+  if (cardEl) {
+    void cardEl.offsetWidth;
+    cardEl.classList.add('is-entering');
+  }
+
+  const duration = INTRO_BEAT_DURATIONS[beatIndex];
+  const fadeOutAt = Math.max(450, duration - 480);
+
+  introFadeTimer = window.setTimeout(() => {
+    const activeCard = uiLayerEl?.querySelector<HTMLElement>('[data-intro-beat-card]');
+    activeCard?.classList.remove('is-entering');
+    activeCard?.classList.add('is-leaving');
+  }, fadeOutAt);
+
+  introBeatTimer = window.setTimeout(() => {
+    if (beatIndex < 2) {
+      applyIntroBeat((beatIndex + 1) as 0 | 1 | 2);
+    } else {
+      finishIntroToTitle();
+    }
+  }, duration);
+}
+
+function startIntroSequence(): void {
+  if (introRunning) return;
+  clearIntroTimers();
+  introRunning = true;
+  applyIntroBeat(0);
+}
+
+function skipIntro(): void {
+  if (screen !== 'intro') return;
+  audio.unlock();
+  audio.playUiClick();
+  finishIntroToTitle();
+}
+
 function renderTitleScreen(): string {
   const latestSave = getLatestSaveSlot();
   const latestSummary = latestSave ? getSaveSummary(latestSave) : null;
@@ -3051,7 +4093,7 @@ function renderTitleScreen(): string {
       <div class="title-panel">
         <div class="title-kicker-row">
           <span class="title-kicker">WESTBRIDGE · OUTONO</span>
-          <span class="demo-badge">DEMO · PARTES 1–3</span>
+          <span class="demo-badge">${DEMO_MAX_CHAPTER <= 3 ? 'DEMO · PARTES 1–3' : 'ATO I · CAPS 1–5'}</span>
         </div>
         <h1 class="title-heading">ENTRE LINHAS</h1>
         <div class="title-rule" aria-hidden="true"></div>
@@ -3104,7 +4146,8 @@ function renderTitleScreen(): string {
             <button class="title-menu-item" data-open-modal="chapters" type="button"><span>Capítulos</span></button>
             <button class="title-menu-item" data-open-modal="gallery" type="button"><span>Galeria</span></button>
             <button class="title-menu-item" data-open-credits type="button"><span>Créditos</span></button>
-            <button class="title-menu-item ${audioMixerOpen ? 'is-active' : ''}" data-open-audio-panel type="button"><span>Som</span></button>
+            <button class="title-menu-item" data-open-modal="settings" type="button"><span>Configurações</span></button>
+            <button class="title-menu-item" data-replay-intro type="button"><span>Rever Intro</span></button>
             ${
               canToggleFullscreen()
                 ? `<button class="title-menu-item ${isFullscreenActive() ? 'is-active' : ''}" data-toggle-fullscreen type="button"><span>${isFullscreenActive() ? 'Sair da Tela Cheia' : 'Tela Cheia'}</span></button>`
@@ -3174,7 +4217,13 @@ function renderGameStage(): string {
       }`
     : '';
 
-  const isActEnd = Boolean(node.isEndOfAct1 || node.isEndOfAct2 || node.isEndOfAct3);
+  const isActEnd = Boolean(
+    node.isEndOfAct1 ||
+      node.isEndOfAct2 ||
+      node.isEndOfAct3 ||
+      node.isEndOfAct4 ||
+      node.isEndOfAct5,
+  );
   const showChevron =
     !exploring &&
     (isActEnd || (choices.length === 0 && Boolean(node.nextNodeId)));
@@ -3184,7 +4233,11 @@ function renderGameStage(): string {
       ? 'Ver Reflexão da Parte 2'
       : node.isEndOfAct3
         ? 'Ver Reflexão da Parte 3'
-        : '';
+        : node.isEndOfAct4
+          ? 'Ver Reflexão do Capítulo 4'
+          : node.isEndOfAct5
+            ? 'Ver Reflexão — Fim do Ato I'
+            : '';
 
   return `
     <header class="top-hud">
@@ -3201,6 +4254,7 @@ function renderGameStage(): string {
           <button class="tool-btn" data-open-modal="history" type="button" aria-label="Histórico">${HUD_ICONS.history}<span>Histórico</span></button>
           <button class="tool-btn" data-open-modal="save" type="button" aria-label="Salvar">${HUD_ICONS.save}<span>Salvar</span></button>
           ${renderAudioControl()}
+          <button class="tool-btn" data-open-modal="settings" type="button" aria-label="Configurações">${HUD_ICONS.settings}<span>Config.</span></button>
           ${renderFullscreenButton()}
           <button class="tool-btn" data-return-title type="button" aria-label="Menu">${HUD_ICONS.menu}<span>Menu</span></button>
         </nav>
@@ -3329,6 +4383,17 @@ function renderStageOnlyPreserveText(): void {
 function bindEvents(): void {
   if (!uiLayerEl) return;
 
+  if (screen === 'intro') {
+    uiLayerEl.querySelector('[data-intro-screen]')?.addEventListener('click', () => {
+      skipIntro();
+    });
+    uiLayerEl.querySelector('[data-skip-intro]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      skipIntro();
+    });
+    return;
+  }
+
   // Fullscreen toggle
   uiLayerEl.querySelectorAll('[data-toggle-fullscreen]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
@@ -3368,26 +4433,30 @@ function bindEvents(): void {
     });
   });
 
-  uiLayerEl.querySelector('[data-toggle-mute]')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    audio.unlock();
-    const muted = audio.toggleMute();
-    if (!muted) {
-      audio.playUiClick();
-    }
-    renderStageOnlyPreserveText();
+  uiLayerEl.querySelectorAll('[data-toggle-mute]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audio.unlock();
+      const muted = audio.toggleMute();
+      if (!muted) {
+        audio.playUiClick();
+      }
+      renderStageOnlyPreserveText();
+    });
   });
 
-  uiLayerEl.querySelector('[data-toggle-voices]')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    audio.unlock();
-    const nextEnabled = !audio.getVoicesEnabled();
-    audio.setVoicesEnabled(nextEnabled);
-    if (!nextEnabled) {
-      activeVoiceForNode = false;
-    }
-    audio.playUiClick();
-    renderStageOnlyPreserveText();
+  uiLayerEl.querySelectorAll('[data-toggle-voices]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audio.unlock();
+      const nextEnabled = !audio.getVoicesEnabled();
+      audio.setVoicesEnabled(nextEnabled);
+      if (!nextEnabled) {
+        activeVoiceForNode = false;
+      }
+      audio.playUiClick();
+      renderStageOnlyPreserveText();
+    });
   });
 
   uiLayerEl.querySelectorAll<HTMLInputElement>('[data-audio-slider]').forEach((input) => {
@@ -3396,11 +4465,84 @@ function bindEvents(): void {
       const bus = input.dataset.audioSlider as AudioBusName;
       const pct = Number(input.value);
       audio.setVolume(bus, pct / 100);
-      const pctEl = uiLayerEl.querySelector<HTMLElement>(`[data-audio-pct="${bus}"]`);
-      if (pctEl) {
+      uiLayerEl.querySelectorAll<HTMLElement>(`[data-audio-pct="${bus}"]`).forEach((pctEl) => {
         pctEl.textContent = `${Math.round(pct)}%`;
-      }
+      });
     });
+  });
+
+  // Settings modal controls
+  uiLayerEl.querySelectorAll<HTMLElement>('[data-gfx-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      audio.unlock();
+      audio.playUiClick();
+      const preset = btn.dataset.gfxPreset as GraphicsPreset | undefined;
+      if (preset !== 'high' && preset !== 'medium' && preset !== 'low') return;
+      gameSettings = applyPresetToSettings(gameSettings, preset);
+      saveGameSettings(gameSettings);
+      applyGameSettingsLive();
+      renderStageOnlyPreserveText();
+    });
+  });
+
+  uiLayerEl.querySelector('[data-toggle-particles]')?.addEventListener('click', () => {
+    audio.unlock();
+    audio.playUiClick();
+    gameSettings = { ...gameSettings, particlesEnabled: !gameSettings.particlesEnabled };
+    saveGameSettings(gameSettings);
+    applyGameSettingsLive();
+    renderStageOnlyPreserveText();
+  });
+
+  uiLayerEl.querySelector('[data-toggle-reduced-motion]')?.addEventListener('click', () => {
+    audio.unlock();
+    audio.playUiClick();
+    gameSettings = { ...gameSettings, reducedMotion: !gameSettings.reducedMotion };
+    saveGameSettings(gameSettings);
+    applyGameSettingsLive();
+    renderStageOnlyPreserveText();
+  });
+
+  uiLayerEl.querySelectorAll<HTMLElement>('[data-text-speed]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      audio.unlock();
+      audio.playUiClick();
+      const speed = btn.dataset.textSpeed as TextSpeed | undefined;
+      if (speed !== 'slow' && speed !== 'normal' && speed !== 'fast' && speed !== 'instant') return;
+      gameSettings = { ...gameSettings, textSpeed: speed };
+      saveGameSettings(gameSettings);
+      applyGameSettingsLive();
+      renderStageOnlyPreserveText();
+    });
+  });
+
+  uiLayerEl.querySelectorAll<HTMLElement>('[data-font-scale]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      audio.unlock();
+      audio.playUiClick();
+      const scale = btn.dataset.fontScale as FontScale | undefined;
+      if (scale !== 'normal' && scale !== 'large' && scale !== 'xlarge') return;
+      gameSettings = { ...gameSettings, fontScale: scale };
+      saveGameSettings(gameSettings);
+      applyGameSettingsLive();
+      renderStageOnlyPreserveText();
+    });
+  });
+
+  uiLayerEl.querySelector('[data-reset-settings]')?.addEventListener('click', () => {
+    audio.unlock();
+    audio.playUiClick();
+    gameSettings = { ...DEFAULT_GAME_SETTINGS };
+    saveGameSettings(gameSettings);
+    applyGameSettingsLive();
+    audio.setVolume('master', 0.85);
+    audio.setVolume('music', 0.72);
+    audio.setVolume('ambience', 0.68);
+    audio.setVolume('sfx', 0.82);
+    if (audio.getSettings().muted) {
+      audio.toggleMute();
+    }
+    renderStageOnlyPreserveText();
   });
 
   // Gender toggle (live swaps pixel protagonist in 2D room behind title screen)
@@ -3415,21 +4557,39 @@ function bindEvents(): void {
     });
   });
 
-  // Start new game
+  // Replay Intro
+  uiLayerEl.querySelector('[data-replay-intro]')?.addEventListener('click', () => {
+    audio.unlock();
+    audio.playUiClick();
+    audioMixerOpen = false;
+    activeModal = 'none';
+    clearIntroTimers();
+    screen = 'intro';
+    syncWorldToCurrentState();
+    render();
+  });
+
+  // Start new game (Act 1)
+  const startFreshAct1 = (gender: Gender) => {
+    audio.unlock();
+    audio.playUiClick();
+    audioMixerOpen = false;
+    cleanupMiniGame();
+    clearActivityToast();
+    clearChapterTitleCard();
+    clearedAuraNodes.clear();
+    exitNudgedNodes.clear();
+    clearSeenPhoneMsgIds();
+    gameState = createInitialState(gender, 'a1_00_bedroom_wake');
+    screen = 'game';
+    activeModal = 'none';
+    commitEnterNode('a1_00_bedroom_wake', true);
+    showChapterTitleCard('ATO I · CAPÍTULO 01', 'Chegada', 'Dia 1 · Casa Nova & College');
+  };
+
   uiLayerEl.querySelectorAll('[data-start-new]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      audio.unlock();
-      audio.playUiClick();
-      audioMixerOpen = false;
-      cleanupMiniGame();
-      clearActivityToast();
-      clearedAuraNodes.clear();
-      exitNudgedNodes.clear();
-      clearSeenPhoneMsgIds();
-      gameState = createInitialState(selectedGender, 'a1_00_bedroom_wake');
-      screen = 'game';
-      activeModal = 'none';
-      commitEnterNode('a1_00_bedroom_wake', true);
+      startFreshAct1(selectedGender);
     });
   });
 
@@ -3481,11 +4641,89 @@ function bindEvents(): void {
       audio.playUiClick();
       audioMixerOpen = false;
       phoneWidget.close();
+      creditsPaused = false;
+      creditsManualMode = false;
+      creditsAnimationDelaySec = 0;
       activeModal = 'credits';
       syncWorldToCurrentState();
       renderStageOnlyPreserveText();
     });
   });
+
+  // Cinematic credits controls (pause/resume & manual scroll handoff)
+  if (activeModal === 'credits') {
+    const creditsOverlay = uiLayerEl.querySelector<HTMLElement>('[data-credits-overlay]');
+    const creditsStage = uiLayerEl.querySelector<HTMLElement>('[data-credits-stage]');
+    const creditsTrack = uiLayerEl.querySelector<HTMLElement>('[data-credits-track]');
+    const pauseBtn = uiLayerEl.querySelector<HTMLButtonElement>('[data-credits-toggle-pause]');
+
+    const enterCreditsManualScroll = () => {
+      if (!creditsOverlay || !creditsStage || !creditsTrack) return;
+      if (!creditsManualMode) {
+        const computed = window.getComputedStyle(creditsTrack).transform;
+        let currentOffsetY = 0;
+        if (computed && computed !== 'none') {
+          try {
+            const matrix = new DOMMatrix(computed);
+            currentOffsetY = Math.max(0, -matrix.m42);
+          } catch {
+            currentOffsetY = 0;
+          }
+        }
+        creditsManualMode = true;
+        creditsPaused = true;
+        creditsOverlay.classList.add('is-manual', 'is-paused');
+        creditsStage.scrollTop = currentOffsetY;
+      } else if (!creditsPaused) {
+        creditsPaused = true;
+        creditsOverlay.classList.add('is-paused');
+      }
+      if (pauseBtn) {
+        pauseBtn.textContent = 'Retomar';
+        pauseBtn.setAttribute('aria-pressed', 'true');
+      }
+    };
+
+    creditsStage?.addEventListener('wheel', enterCreditsManualScroll, { passive: true });
+    creditsStage?.addEventListener('touchstart', enterCreditsManualScroll, { passive: true });
+    creditsStage?.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button === 0) {
+        enterCreditsManualScroll();
+      }
+    });
+    creditsStage?.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'PageDown' || e.key === 'PageUp') {
+        enterCreditsManualScroll();
+      }
+    });
+
+    pauseBtn?.addEventListener('click', () => {
+      if (!creditsOverlay || !creditsStage || !creditsTrack) return;
+      audio.unlock();
+      audio.playUiClick();
+
+      if (creditsPaused) {
+        if (creditsManualMode) {
+          const totalHeight = Math.max(1, creditsTrack.offsetHeight);
+          const progress = Math.min(0.99, Math.max(0, creditsStage.scrollTop / totalHeight));
+          creditsAnimationDelaySec = progress * 38;
+          creditsStage.scrollTop = 0;
+          creditsManualMode = false;
+          creditsOverlay.classList.remove('is-manual');
+          creditsTrack.style.animationDelay = `-${creditsAnimationDelaySec.toFixed(2)}s`;
+        }
+        creditsPaused = false;
+        creditsOverlay.classList.remove('is-paused');
+        pauseBtn.textContent = 'Pausar';
+        pauseBtn.setAttribute('aria-pressed', 'false');
+      } else {
+        creditsPaused = true;
+        creditsOverlay.classList.add('is-paused');
+        pauseBtn.textContent = 'Retomar';
+        pauseBtn.setAttribute('aria-pressed', 'true');
+      }
+    });
+  }
 
   // Return to title menu
   uiLayerEl.querySelectorAll('[data-return-title], [data-credits-to-title]').forEach((btn) => {
@@ -3497,13 +4735,18 @@ function bindEvents(): void {
       activeVoiceForNode = false;
       cleanupMiniGame();
       clearActivityToast();
+      clearChapterTitleCard();
+      clearAutosaveIndicator();
       audioMixerOpen = false;
+      creditsPaused = false;
+      creditsManualMode = false;
+      creditsAnimationDelaySec = 0;
       activeModal = 'none';
       activeHotspotNote = null;
       consequenceToast = null;
       clearConsequenceTimers();
       clearedAuraNodes.clear();
-    exitNudgedNodes.clear();
+      exitNudgedNodes.clear();
       screen = 'title';
       syncWorldToCurrentState();
       render();
@@ -3695,6 +4938,7 @@ function bindEvents(): void {
     lastSyncedScreen = null;
     playCutscene(CUTSCENES.cs_a2_week2_morning, () => {
       commitEnterNode(ACT2_START_NODE_ID, true);
+      showChapterTitleCard('ATO I · CAPÍTULO 02', 'Segunda Semana', 'Dias 9–12 · Rotina & High Street');
     });
   };
 
@@ -3764,6 +5008,11 @@ function bindEvents(): void {
     activeModal = 'none';
     lastSyncedScreen = null;
     commitEnterNode(ACT3_START_NODE_ID, true);
+    showChapterTitleCard(
+      'ATO I · CAPÍTULO 03',
+      'O Peso do Silêncio',
+      'Dias 22–28 · Corredores & Riverside Park',
+    );
   };
 
   uiLayerEl.querySelectorAll('[data-start-act3]').forEach((btn) => {
@@ -3779,6 +5028,7 @@ function bindEvents(): void {
       audioMixerOpen = false;
       cleanupMiniGame();
       clearActivityToast();
+      clearChapterTitleCard();
       clearedAuraNodes.clear();
       exitNudgedNodes.clear();
       clearSeenPhoneMsgIds();
@@ -3794,8 +5044,152 @@ function bindEvents(): void {
       markSequencePlayed('__seq_cs_dream_fall_asleep');
       playCutscene(CUTSCENES.cs_dream_fall_asleep, () => {
         commitEnterNode(DREAM_START_NODE_ID, true);
+        showChapterTitleCard('INTERLÚDIO', 'O Lugar Onde Ninguém Está', 'Sonho · Final da Parte 3');
       });
     });
+  });
+
+  const startFreshAct4 = (gender: Gender) => {
+    audio.unlock();
+    audio.playUiClick();
+    audioMixerOpen = false;
+    cleanupMiniGame();
+    clearActivityToast();
+    clearChapterTitleCard();
+    clearedAuraNodes.clear();
+    exitNudgedNodes.clear();
+    clearSeenPhoneMsgIds();
+    lastDreamDissolveNode = null;
+    gameState = {
+      ...createAct3State(gender),
+      chapter: 4,
+      day: 28,
+      currentNodeId: ACT4_START_NODE_ID,
+    };
+    screen = 'game';
+    activeModal = 'none';
+    lastSyncedScreen = null;
+    commitEnterNode(ACT4_START_NODE_ID, true);
+    showChapterTitleCard('ATO I · CAPÍTULO 04', 'O Eco no Vidro', 'Sábado · Pós-Sonho');
+  };
+
+  uiLayerEl.querySelectorAll('[data-start-act4]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      startFreshAct4(selectedGender);
+    });
+  });
+
+  const startFreshAct5 = (gender: Gender) => {
+    audio.unlock();
+    audio.playUiClick();
+    audioMixerOpen = false;
+    cleanupMiniGame();
+    clearActivityToast();
+    clearChapterTitleCard();
+    clearedAuraNodes.clear();
+    exitNudgedNodes.clear();
+    clearSeenPhoneMsgIds();
+    lastDreamDissolveNode = null;
+    gameState = {
+      ...createAct3State(gender),
+      chapter: 5,
+      day: 29,
+      currentNodeId: ACT5_START_NODE_ID,
+    };
+    screen = 'game';
+    activeModal = 'none';
+    lastSyncedScreen = null;
+    commitEnterNode(ACT5_START_NODE_ID, true);
+    showChapterTitleCard('ATO I · CAPÍTULO 05', 'O Prego no Gesso', 'Semana 5 · Fim do Ato I');
+  };
+
+  uiLayerEl.querySelectorAll('[data-start-act5]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      startFreshAct5(selectedGender);
+    });
+  });
+
+  // Continue from End-of-Act-4 Reflection directly into Act 5 preserving all state
+  uiLayerEl.querySelector('[data-continue-act5]')?.addEventListener('click', () => {
+    if (!gameState) return;
+    audio.unlock();
+    audio.playUiClick();
+    audioMixerOpen = false;
+    cleanupMiniGame();
+    clearActivityToast();
+    gameState = {
+      ...gameState,
+      chapter: 5,
+      day: Math.max(29, gameState.day),
+    };
+    activeModal = 'none';
+    lastSyncedScreen = 'game';
+    enterNode(ACT5_START_NODE_ID, false);
+    showChapterTitleCard('ATO I · CAPÍTULO 05', 'O Prego no Gesso', 'Semana 5 · Fim do Ato I');
+  });
+
+  uiLayerEl.querySelector('[data-restart-act5]')?.addEventListener('click', () => {
+    if (!gameState) {
+      startFreshAct5(selectedGender);
+      return;
+    }
+    audio.unlock();
+    audio.playUiClick();
+    audioMixerOpen = false;
+    cleanupMiniGame();
+    clearActivityToast();
+    clearedAuraNodes.clear();
+    exitNudgedNodes.clear();
+
+    const preservedFlags: Record<string, boolean> = {};
+    for (const [key, value] of Object.entries(gameState.flags)) {
+      if (
+        key.startsWith('a5_') ||
+        key.startsWith('__seq_a5_') ||
+        key.startsWith('__visited_a5_') ||
+        key === 'inspected_relogio_cap5' ||
+        key === 'inspected_armario_cap5'
+      ) {
+        continue;
+      }
+      preservedFlags[key] = value;
+    }
+
+    const preservedHotspots = { ...gameState.inspectedHotspots };
+    delete preservedHotspots.relogio_cap5;
+    delete preservedHotspots.armario_cap5;
+
+    gameState = {
+      ...gameState,
+      chapter: 5,
+      day: Math.max(29, gameState.day),
+      flags: preservedFlags,
+      inspectedHotspots: preservedHotspots,
+    };
+    screen = 'game';
+    activeModal = 'none';
+    lastSyncedScreen = null;
+    commitEnterNode(ACT5_START_NODE_ID, false);
+    showChapterTitleCard('ATO I · CAPÍTULO 05', 'O Prego no Gesso', 'Semana 5 · Fim do Ato I');
+  });
+
+  // Continue from End-of-Act-3 Reflection directly into Act 4 preserving all state
+  uiLayerEl.querySelector('[data-continue-act4]')?.addEventListener('click', () => {
+    if (!gameState) return;
+    audio.unlock();
+    audio.playUiClick();
+    audioMixerOpen = false;
+    cleanupMiniGame();
+    clearActivityToast();
+    gameState = {
+      ...gameState,
+      chapter: 4,
+      day: Math.max(28, gameState.day),
+    };
+    activeModal = 'none';
+    lastSyncedScreen = 'game';
+    enterNode(ACT4_START_NODE_ID, false);
+    showChapterTitleCard('ATO I · CAPÍTULO 04', 'O Eco no Vidro', 'Sábado · Pós-Sonho');
   });
 
   // Continue from End-of-Act-2 Reflection directly into Act 3 preserving all Act 1 & Act 2 state
@@ -3814,6 +5208,11 @@ function bindEvents(): void {
     activeModal = 'none';
     lastSyncedScreen = 'game';
     enterNode(ACT3_START_NODE_ID, false);
+    showChapterTitleCard(
+      'ATO I · CAPÍTULO 03',
+      'O Peso do Silêncio',
+      'Dias 22–28 · Corredores & Riverside Park',
+    );
   });
 
   uiLayerEl.querySelector('[data-restart-act3]')?.addEventListener('click', () => {
@@ -3876,6 +5275,11 @@ function bindEvents(): void {
     activeModal = 'none';
     lastSyncedScreen = null;
     commitEnterNode(ACT3_START_NODE_ID, false);
+    showChapterTitleCard(
+      'ATO I · CAPÍTULO 03',
+      'O Peso do Silêncio',
+      'Dias 22–28 · Corredores & Riverside Park',
+    );
   });
 
   uiLayerEl.querySelector('[data-restart-act2]')?.addEventListener('click', () => {
@@ -3924,6 +5328,7 @@ function bindEvents(): void {
     lastSyncedScreen = null;
     playCutscene(CUTSCENES.cs_a2_week2_morning, () => {
       commitEnterNode(ACT2_START_NODE_ID, false);
+      showChapterTitleCard('ATO I · CAPÍTULO 02', 'Segunda Semana', 'Dias 9–12 · Rotina & High Street');
     });
   });
 
@@ -3945,21 +5350,12 @@ function bindEvents(): void {
     lastSyncedScreen = 'game';
     playCutscene(CUTSCENES.cs_a2_week2_morning, () => {
       commitEnterNode(ACT2_START_NODE_ID, false);
+      showChapterTitleCard('ATO I · CAPÍTULO 02', 'Segunda Semana', 'Dias 9–12 · Rotina & High Street');
     });
   });
 
   uiLayerEl.querySelector('[data-restart-act1]')?.addEventListener('click', () => {
-    audio.playUiClick();
-    const gender = gameState?.gender ?? selectedGender;
-    cleanupMiniGame();
-    clearActivityToast();
-    clearedAuraNodes.clear();
-    exitNudgedNodes.clear();
-    clearSeenPhoneMsgIds();
-    gameState = createInitialState(gender, 'a1_00_bedroom_wake');
-    activeModal = 'none';
-    lastSyncedScreen = null;
-    commitEnterNode('a1_00_bedroom_wake', true);
+    startFreshAct1(gameState?.gender ?? selectedGender);
   });
 }
 
@@ -3967,6 +5363,14 @@ function render(): void {
   if (!uiLayerEl) return;
   renderGeneration += 1;
   const currentGen = renderGeneration;
+
+  if (screen === 'intro') {
+    uiLayerEl.innerHTML = renderIntroScreen();
+    bindEvents();
+    startIntroSequence();
+    syncPhoneWidget();
+    return;
+  }
 
   uiLayerEl.innerHTML = screen === 'title' ? renderTitleScreen() : renderGameStage();
   bindEvents();
@@ -4008,7 +5412,7 @@ window.addEventListener('keydown', handleFirstGestureUnlock, { passive: true });
 let lastHoveredButton: Element | null = null;
 const handleDelegatedHover = (e: PointerEvent) => {
   const target = (e.target as Element | null)?.closest(
-    'button.choice-card, button.tool-btn, button.btn-primary, button.btn-secondary, button.world-prompt, button.btn-continue-story, button.title-menu-item, button.gallery-tab',
+    'button.choice-card, button.tool-btn, button.btn-primary, button.btn-secondary, button.world-prompt, button.btn-continue-story, button.title-menu-item, button.gallery-tab, button.settings-seg-btn, button.settings-toggle-btn',
   );
   if (!target) {
     lastHoveredButton = null;
@@ -4034,6 +5438,13 @@ document.addEventListener('pointerdown', (e) => {
 // Global keyboard shortcuts (Space/Enter advance, 1-4 choices, E interact, Esc closes modals)
 window.addEventListener('keydown', (e) => {
   if (e.defaultPrevented) return;
+  if (screen === 'intro') {
+    if (e.key !== 'Shift' && e.key !== 'Control' && e.key !== 'Alt' && e.key !== 'Meta') {
+      e.preventDefault();
+      skipIntro();
+    }
+    return;
+  }
   if (activeMiniGameCleanup !== null || activeHotspotCutsceneCleanup !== null) return;
 
   if (activeCutscene) {
@@ -4160,6 +5571,7 @@ window.addEventListener('selectstart', (e) => {
 });
 
 const handleFullscreenChange = (): void => {
+  if (screen === 'intro') return;
   if (screen === 'game') {
     renderStageOnlyPreserveText();
   } else {
@@ -4171,7 +5583,10 @@ document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
 
 // Cleanup on hot reload / unload
 window.addEventListener('beforeunload', () => {
+  clearIntroTimers();
   clearCutsceneTimers();
+  clearChapterTitleCard();
+  clearAutosaveIndicator();
   cleanupMiniGame();
   clearActivityToast();
   world2d.dispose();
@@ -4179,5 +5594,6 @@ window.addEventListener('beforeunload', () => {
 });
 
 // Initialize live 2D living room behind Title Screen
+applyGameSettingsLive();
 syncWorldToCurrentState();
 render();

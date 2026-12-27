@@ -3010,7 +3010,7 @@ const WRITE_ERASE_DRAFTS: readonly WriteEraseDraft[] = [
     id: 'seca',
     buttonLabel: 'Responder seco ("tudo certo")',
     confirmLabel: 'Enviar "tudo certo"',
-    draftText: 'tudo certo por aqui. semana cheia no college, nada de mais.',
+    draftText: 'tudo certo por aqui. semana cheia no College, nada de mais.',
     auraComment: 'Mais seguro. Ninguém precisa saber que você passou o domingo olhando para o teto.',
     flagToSet: 'mg_msg_seca',
     summaryText: 'Você mandou um "tudo certo" seco para Leo, mantendo o assunto na superfície.',
