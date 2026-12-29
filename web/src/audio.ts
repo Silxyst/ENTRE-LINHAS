@@ -176,6 +176,7 @@ function createRoomImpulseBuffer(ctx: AudioContext, durationSec = 1.4): AudioBuf
 }
 
 export class AudioEngine {
+  private static activeInstance: AudioEngine | null = null;
   private ctx: AudioContext | null = null;
   private settings: AudioSettings;
 
@@ -237,6 +238,13 @@ export class AudioEngine {
 
   constructor() {
     this.settings = this.loadSettings();
+    AudioEngine.activeInstance = this;
+  }
+
+  public static dispatchCue(fn: (engine: AudioEngine) => void): void {
+    if (AudioEngine.activeInstance) {
+      fn(AudioEngine.activeInstance);
+    }
   }
 
   public getSettings(): AudioSettings {
@@ -500,6 +508,9 @@ export class AudioEngine {
       noah: 340,
       lucas: 430,
       chloe: 460,
+      leo: 405,
+      clara: 455,
+      arthur: 315,
       aura: 235,
       narrator: 430,
     };
@@ -1332,10 +1343,306 @@ export class AudioEngine {
     });
   }
 
+  public playDoorKnock(): void {
+    const ctx = this.getReadyContext();
+    if (!ctx || !this.sfxBus) return;
+
+    const now = ctx.currentTime;
+    const knockOffsets = [0, 0.36];
+
+    knockOffsets.forEach((offset, idx) => {
+      const t = now + offset + (idx === 1 ? randRange(-0.008, 0.01) : 0);
+      const pitchMul = randRange(0.96, 1.04) * (idx === 1 ? 0.985 : 1.0);
+      const gainMul = (idx === 0 ? 1.0 : 0.88) * randRange(0.94, 1.06);
+
+      // Hollow closed-door wooden resonance (~125Hz -> 70Hz)
+      const bodyOsc = ctx.createOscillator();
+      const bodySub = ctx.createOscillator();
+      const bodySubGain = ctx.createGain();
+      const bodyFilter = ctx.createBiquadFilter();
+      const bodyGain = ctx.createGain();
+
+      bodyOsc.type = 'sine';
+      bodySub.type = 'triangle';
+      bodyOsc.frequency.setValueAtTime(125 * pitchMul, t);
+      bodyOsc.frequency.exponentialRampToValueAtTime(70 * pitchMul, t + 0.095);
+      bodySub.frequency.setValueAtTime(188 * pitchMul, t);
+      bodySub.frequency.exponentialRampToValueAtTime(98 * pitchMul, t + 0.07);
+      bodySubGain.gain.setValueAtTime(0.24, t);
+
+      bodyFilter.type = 'lowpass';
+      bodyFilter.frequency.setValueAtTime(340, t);
+      bodyFilter.Q.setValueAtTime(0.85, t);
+
+      bodyGain.gain.setValueAtTime(0.0001, t);
+      bodyGain.gain.linearRampToValueAtTime(0.16 * gainMul, t + 0.004);
+      bodyGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.115);
+
+      bodyOsc.connect(bodyFilter);
+      bodySub.connect(bodySubGain);
+      bodySubGain.connect(bodyFilter);
+      bodyFilter.connect(bodyGain);
+      bodyGain.connect(this.sfxBus!);
+
+      if (this.sfxReverb) {
+        const wetSend = ctx.createGain();
+        wetSend.gain.setValueAtTime(0.26, t);
+        bodyGain.connect(wetSend);
+        wetSend.connect(this.sfxReverb);
+      }
+
+      bodyOsc.start(t);
+      bodySub.start(t);
+      bodyOsc.stop(t + 0.13);
+      bodySub.stop(t + 0.13);
+
+      // Short wooden knuckle-impact transient (bandpass ~520Hz)
+      if (this.pinkNoiseBuffer) {
+        const tap = ctx.createBufferSource();
+        tap.buffer = this.pinkNoiseBuffer;
+
+        const tapFilter = ctx.createBiquadFilter();
+        tapFilter.type = 'bandpass';
+        tapFilter.frequency.setValueAtTime(520 * pitchMul, t);
+        tapFilter.Q.setValueAtTime(2.4, t);
+
+        const tapGain = ctx.createGain();
+        tapGain.gain.setValueAtTime(0.0001, t);
+        tapGain.gain.linearRampToValueAtTime(0.11 * gainMul, t + 0.002);
+        tapGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.036);
+
+        tap.connect(tapFilter);
+        tapFilter.connect(tapGain);
+        tapGain.connect(this.sfxBus!);
+
+        if (this.sfxReverb) {
+          const wetTapSend = ctx.createGain();
+          wetTapSend.gain.setValueAtTime(0.22, t);
+          tapGain.connect(wetTapSend);
+          wetTapSend.connect(this.sfxReverb);
+        }
+
+        tap.start(t, randRange(0, 2.5), 0.05);
+      }
+    });
+  }
+
+  public playCutsceneSwell(): void {
+    const ctx = this.getReadyContext();
+    if (!ctx || !this.sfxBus) return;
+
+    const now = ctx.currentTime;
+    const dur = 1.8;
+    const attackSec = 0.45;
+    const pitchMul = randRange(0.996, 1.004);
+    // Warm, melancholic open Dm9 voicing aligned with the autumn palette
+    const chord = [146.83, 220.0, 261.63, 329.63];
+
+    const swellFilter = ctx.createBiquadFilter();
+    swellFilter.type = 'lowpass';
+    swellFilter.frequency.setValueAtTime(420, now);
+    swellFilter.Q.setValueAtTime(0.65, now);
+
+    const masterSwellGain = ctx.createGain();
+    masterSwellGain.gain.setValueAtTime(0.0001, now);
+    masterSwellGain.gain.linearRampToValueAtTime(1.0, now + attackSec);
+    masterSwellGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    swellFilter.connect(masterSwellGain);
+    masterSwellGain.connect(this.sfxBus);
+
+    if (this.sfxReverb) {
+      const wetSend = ctx.createGain();
+      wetSend.gain.setValueAtTime(0.28, now);
+      masterSwellGain.connect(wetSend);
+      wetSend.connect(this.sfxReverb);
+    }
+
+    chord.forEach((rawFreq, idx) => {
+      const freq = rawFreq * pitchMul;
+      const sineOsc = ctx.createOscillator();
+      const triOsc = ctx.createOscillator();
+      const sineGain = ctx.createGain();
+      const triGain = ctx.createGain();
+
+      sineOsc.type = 'sine';
+      triOsc.type = 'triangle';
+      sineOsc.frequency.setValueAtTime(freq, now);
+      triOsc.frequency.setValueAtTime(freq, now);
+
+      const detune = randRange(-2.5, 2.5);
+      sineOsc.detune.setValueAtTime(detune, now);
+      triOsc.detune.setValueAtTime(detune + randRange(-1.5, 1.5), now);
+
+      const voiceAmp = Math.max(0.016, 0.026 - idx * 0.0025);
+      sineGain.gain.setValueAtTime(voiceAmp, now);
+      triGain.gain.setValueAtTime(voiceAmp * 0.32, now);
+
+      sineOsc.connect(sineGain);
+      triOsc.connect(triGain);
+      sineGain.connect(swellFilter);
+      triGain.connect(swellFilter);
+
+      sineOsc.start(now);
+      triOsc.start(now);
+      sineOsc.stop(now + dur + 0.05);
+      triOsc.stop(now + dur + 0.05);
+    });
+  }
+
+  /**
+   * Slow, warm, intimate felt-piano arpeggio (~2.8s) for emotional breakthroughs.
+   */
+  public playEmotionalCatharsis(): void {
+    if (this.settings.muted) return;
+    const ctx = this.getReadyContext();
+    if (!ctx || !this.sfxBus) return;
+
+    const now = ctx.currentTime;
+    const pitchMul = randRange(0.997, 1.003);
+    // Tender open Fmaj9 -> A4 felt-piano arpeggio
+    const notes = [174.61, 220.0, 261.63, 329.63, 392.0, 440.0];
+
+    notes.forEach((rawFreq, idx) => {
+      const freq = rawFreq * pitchMul;
+      const start = now + idx * 0.165 + randRange(-0.006, 0.008);
+      const dur = Math.max(1.8, 2.8 - idx * 0.15);
+      const peak = Math.max(0.024, 0.048 - idx * 0.004);
+
+      this.triggerFeltSfxNote(ctx, freq, start, dur, peak, {
+        attackSec: 0.058,
+        cutoffMul: 4.1,
+        reverbSend: 0.42,
+      });
+    });
+  }
+
+  /**
+   * Subtle, tight low-mid dissonant pulse + muted metallic tick (~1.1s) for jealousy / caught lies.
+   */
+  public playJealousyTension(): void {
+    if (this.settings.muted) return;
+    const ctx = this.getReadyContext();
+    if (!ctx || !this.sfxBus) return;
+
+    const now = ctx.currentTime;
+    const pitchMul = randRange(0.992, 1.008);
+
+    // 1. Tight low-mid minor-2nd beating pulse (D3 + Eb3 through tight low-mid filter)
+    const oscA = ctx.createOscillator();
+    const oscB = ctx.createOscillator();
+    const pulseFilter = ctx.createBiquadFilter();
+    const pulseGain = ctx.createGain();
+
+    oscA.type = 'triangle';
+    oscB.type = 'sine';
+    oscA.frequency.setValueAtTime(146.83 * pitchMul, now);
+    oscB.frequency.setValueAtTime(155.56 * pitchMul, now);
+
+    pulseFilter.type = 'lowpass';
+    pulseFilter.frequency.setValueAtTime(420, now);
+    pulseFilter.frequency.exponentialRampToValueAtTime(210, now + 1.06);
+    pulseFilter.Q.setValueAtTime(1.35, now);
+
+    pulseGain.gain.setValueAtTime(0.0001, now);
+    pulseGain.gain.linearRampToValueAtTime(0.052, now + 0.038);
+    pulseGain.gain.exponentialRampToValueAtTime(0.022, now + 0.34);
+    pulseGain.gain.linearRampToValueAtTime(0.042, now + 0.44);
+    pulseGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.08);
+
+    oscA.connect(pulseFilter);
+    oscB.connect(pulseFilter);
+    pulseFilter.connect(pulseGain);
+    pulseGain.connect(this.sfxBus);
+
+    if (this.sfxReverb) {
+      const wetSend = ctx.createGain();
+      wetSend.gain.setValueAtTime(0.18, now);
+      pulseGain.connect(wetSend);
+      wetSend.connect(this.sfxReverb);
+    }
+
+    oscA.start(now);
+    oscB.start(now);
+    oscA.stop(now + 1.12);
+    oscB.stop(now + 1.12);
+
+    // 2. Muted metallic tick (inharmonic damped partials + tight noise click)
+    const tickStart = now + 0.014;
+    const tickA = ctx.createOscillator();
+    const tickB = ctx.createOscillator();
+    const tickBand = ctx.createBiquadFilter();
+    const tickGain = ctx.createGain();
+
+    tickA.type = 'sine';
+    tickB.type = 'triangle';
+    tickA.frequency.setValueAtTime(2180 * pitchMul, tickStart);
+    tickB.frequency.setValueAtTime(3340 * pitchMul, tickStart);
+
+    tickBand.type = 'bandpass';
+    tickBand.frequency.setValueAtTime(2420 * pitchMul, tickStart);
+    tickBand.Q.setValueAtTime(4.2, tickStart);
+
+    tickGain.gain.setValueAtTime(0.0001, tickStart);
+    tickGain.gain.linearRampToValueAtTime(0.026, tickStart + 0.002);
+    tickGain.gain.exponentialRampToValueAtTime(0.0001, tickStart + 0.058);
+
+    tickA.connect(tickBand);
+    tickB.connect(tickBand);
+    tickBand.connect(tickGain);
+    tickGain.connect(this.sfxBus);
+
+    if (this.sfxReverb) {
+      const tickWet = ctx.createGain();
+      tickWet.gain.setValueAtTime(0.15, tickStart);
+      tickGain.connect(tickWet);
+      tickWet.connect(this.sfxReverb);
+    }
+
+    tickA.start(tickStart);
+    tickB.start(tickStart);
+    tickA.stop(tickStart + 0.075);
+    tickB.stop(tickStart + 0.075);
+
+    this.playPaperTap(tickStart, 0.02, 2750 * pitchMul, 0.014);
+  }
+
+  /**
+   * Sparse minor-9th suspended piano chord with soft downward pitch bend (~2.4s) for heartbreak reveals.
+   */
+  public playHeartbreakChord(): void {
+    if (this.settings.muted) return;
+    const ctx = this.getReadyContext();
+    if (!ctx || !this.sfxBus) return;
+
+    const now = ctx.currentTime;
+    const pitchMul = randRange(0.996, 1.004);
+    // Sparse Dm9sus4 voicing: D3 - G3 - C4 - E4
+    const chord = [146.83, 196.0, 261.63, 329.63];
+
+    chord.forEach((rawFreq, idx) => {
+      const freq = rawFreq * pitchMul;
+      const start = now + idx * 0.068 + randRange(-0.005, 0.006);
+      const dur = Math.max(1.9, 2.4 - idx * 0.08);
+      const peak = Math.max(0.026, 0.05 - idx * 0.0055);
+
+      this.triggerFeltSfxNote(ctx, freq, start, dur, peak, {
+        attackSec: 0.046,
+        cutoffMul: 3.9,
+        reverbSend: 0.36,
+        pitchBendCents: -34 - idx * 2,
+        pitchBendDelaySec: 0.18,
+      });
+    });
+  }
+
   public dispose(): void {
     if (this.disposed) return;
     this.stopVoiceLine();
     this.disposed = true;
+    if (AudioEngine.activeInstance === this) {
+      AudioEngine.activeInstance = null;
+    }
 
     if (this.musicTimerId !== null) {
       window.clearInterval(this.musicTimerId);
@@ -1358,6 +1665,99 @@ export class AudioEngine {
       void this.ctx.close().catch(() => {});
       this.ctx = null;
     }
+  }
+
+  private triggerFeltSfxNote(
+    ctx: AudioContext,
+    freq: number,
+    startTime: number,
+    durationSec: number,
+    peakGain: number,
+    opts?: {
+      attackSec?: number;
+      cutoffMul?: number;
+      reverbSend?: number;
+      pitchBendCents?: number;
+      pitchBendDelaySec?: number;
+    },
+  ): void {
+    if (!this.sfxBus) return;
+    const start = Math.max(ctx.currentTime + 0.004, startTime);
+    const attackSec = opts?.attackSec ?? 0.045;
+    const cutoffMul = opts?.cutoffMul ?? 4.4;
+    const reverbSend = opts?.reverbSend ?? 0.34;
+
+    const fundamental = ctx.createOscillator();
+    const overtone = ctx.createOscillator();
+    const overtoneGain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+
+    fundamental.type = 'sine';
+    overtone.type = 'triangle';
+    fundamental.frequency.setValueAtTime(freq, start);
+    overtone.frequency.setValueAtTime(freq * 2, start);
+
+    const detune = randRange(-2.2, 2.2);
+    fundamental.detune.setValueAtTime(detune, start);
+    overtone.detune.setValueAtTime(detune, start);
+
+    if (typeof opts?.pitchBendCents === 'number' && opts.pitchBendCents !== 0) {
+      const bendStart = start + Math.min(durationSec * 0.4, opts.pitchBendDelaySec ?? 0.16);
+      const bendEnd = start + Math.max(bendStart - start + 0.1, durationSec * 0.92);
+      fundamental.detune.setValueAtTime(detune, bendStart);
+      fundamental.detune.linearRampToValueAtTime(detune + opts.pitchBendCents, bendEnd);
+      overtone.detune.setValueAtTime(detune, bendStart);
+      overtone.detune.linearRampToValueAtTime(detune + opts.pitchBendCents, bendEnd);
+    }
+
+    overtoneGain.gain.setValueAtTime(0.18, start);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(Math.min(2000, freq * cutoffMul), start);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 1.7), start + durationSec);
+
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(peakGain, start + attackSec);
+    gain.gain.exponentialRampToValueAtTime(peakGain * 0.42, start + durationSec * 0.38);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + durationSec);
+
+    fundamental.connect(filter);
+    overtone.connect(overtoneGain);
+    overtoneGain.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.sfxBus);
+
+    if (this.sfxReverb && reverbSend > 0) {
+      const wetSend = ctx.createGain();
+      wetSend.gain.setValueAtTime(reverbSend, start);
+      gain.connect(wetSend);
+      wetSend.connect(this.sfxReverb);
+    }
+
+    if (this.pinkNoiseBuffer) {
+      const puff = ctx.createBufferSource();
+      puff.buffer = this.pinkNoiseBuffer;
+      const puffFilter = ctx.createBiquadFilter();
+      puffFilter.type = 'bandpass';
+      puffFilter.frequency.setValueAtTime(Math.min(1450, Math.max(380, freq * 2.2)), start);
+      puffFilter.Q.setValueAtTime(1.05, start);
+
+      const puffGain = ctx.createGain();
+      puffGain.gain.setValueAtTime(0.0001, start);
+      puffGain.gain.linearRampToValueAtTime(peakGain * 0.18, start + 0.004);
+      puffGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.02);
+
+      puff.connect(puffFilter);
+      puffFilter.connect(puffGain);
+      puffGain.connect(this.sfxBus);
+      puff.start(start, randRange(0, 2.5), 0.028);
+    }
+
+    fundamental.start(start);
+    overtone.start(start);
+    fundamental.stop(start + durationSec + 0.05);
+    overtone.stop(start + durationSec + 0.05);
   }
 
   private playPaperTap(startTime: number, gainPeak: number, centerFreq: number, durSec: number): void {
@@ -1762,7 +2162,10 @@ export class AudioEngine {
       musicCutoff = 185;
       musicAtmoLevel = 0.36;
       ambCutoff = 460;
-      rainLevel = this.currentEnv === 'westbridge_street' ? 0.08 : 0.014;
+      rainLevel =
+        this.currentEnv === 'westbridge_street' || this.currentEnv === 'westbridge_street_night'
+          ? 0.08
+          : 0.014;
       rainCenter = 420;
       windLevel = 0.022;
     } else if (this.currentAtmosphere === 'quiet-offscreen') {
@@ -1785,6 +2188,20 @@ export class AudioEngine {
       rainLevel = 0.11;
       rainCenter = 880;
       windLevel = 0.04;
+    } else if (this.currentEnv === 'bedroom_night' || this.currentEnv === 'kitchen_grief_night') {
+      // Muffled rain on window, hushed nocturnal silence
+      musicCutoff = 1650;
+      ambCutoff = 820;
+      rainLevel = 0.095;
+      rainCenter = 660;
+      windLevel = 0.024;
+    } else if (this.currentEnv === 'corner_coffee_interior') {
+      // Soft rain on cafe glass + warm cozy interior, no strong street wind
+      musicCutoff = 3000;
+      ambCutoff = 1300;
+      rainLevel = 0.125;
+      rainCenter = 920;
+      windLevel = 0.032;
     } else if (this.currentEnv === 'college_corridor') {
       // Muffled distant hall, faint rain
       musicCutoff = 2400;
@@ -1792,14 +2209,19 @@ export class AudioEngine {
       rainLevel = 0.07;
       rainCenter = 900;
       windLevel = 0.05;
-    } else if (this.currentEnv === 'riverside_park') {
+    } else if (this.currentEnv === 'riverside_park' || this.currentEnv === 'riverside_park_dusk') {
       // Gentle outdoor river breeze/wind, light drizzle
       musicCutoff = 3400;
       ambCutoff = 3400;
       rainLevel = 0.12;
       rainCenter = 1600;
       windLevel = 0.18;
-    } else if (this.currentAtmosphere === 'overcast-street' || this.currentEnv === 'westbridge_street') {
+    } else if (
+      this.currentAtmosphere === 'overcast-street' ||
+      this.currentEnv === 'westbridge_street' ||
+      this.currentEnv === 'westbridge_street_night' ||
+      this.currentEnv === 'corner_coffee_mourning'
+    ) {
       musicCutoff = 2250;
       ambCutoff = 3800;
       rainLevel = 0.24;
@@ -1811,8 +2233,18 @@ export class AudioEngine {
       rainLevel = 0.08;
       rainCenter = 1550;
       windLevel = 0.16;
+    } else if (
+      this.currentEnv === 'living_room' ||
+      this.currentEnv === 'living_room_settled' ||
+      this.currentEnv === 'living_room_night'
+    ) {
+      // warm-morning / indoor living room (same mix for settled living room)
+      musicCutoff = 3100;
+      ambCutoff = 1350;
+      rainLevel = 0.14;
+      rainCenter = 980;
+      windLevel = 0.05;
     } else {
-      // warm-morning / indoor living room
       musicCutoff = 3100;
       ambCutoff = 1350;
       rainLevel = 0.14;
@@ -2151,6 +2583,18 @@ export class AudioEngine {
       // Ignore storage quota / privacy mode errors
     }
   }
+}
+
+export function playEmotionalCatharsis(): void {
+  AudioEngine.dispatchCue((engine) => engine.playEmotionalCatharsis());
+}
+
+export function playJealousyTension(): void {
+  AudioEngine.dispatchCue((engine) => engine.playJealousyTension());
+}
+
+export function playHeartbreakChord(): void {
+  AudioEngine.dispatchCue((engine) => engine.playHeartbreakChord());
 }
 
 function ctxOsc(ctx: AudioContext, type: OscillatorType, freq: number): OscillatorNode {

@@ -1,8 +1,10 @@
 {
-  "name": "ENTRE LINHAS — Demo",
+  "name": "ENTRE LINHAS — Demo (MARGEM STUDIO)",
   "short_name": "Entre Linhas",
+  "description": "Drama psicológico interativo em 2D HD Pixel Art da MARGEM STUDIO.",
   "start_url": "./",
-  "display": "fullscreen",
+  "scope": "./",
+  "display": "standalone",
   "orientation": "any",
   "background_color": "#14110f",
   "theme_color": "#14110f"

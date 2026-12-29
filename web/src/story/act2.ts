@@ -521,7 +521,7 @@ export const ACT2_NODES: Record<string, StoryNode> = {
   a2_04g_tuesday_night_bedroom: {
     id: 'a2_04g_tuesday_night_bedroom',
     sceneId: 'scene_09c_tuesday_night_bedroom',
-    background: 'bg_bedroom.png',
+    background: 'bg_bedroom_night.png',
     locationLabel: 'Casa em Westbridge · Quarto',
     timeLabel: 'Semana 2 · Terça, 21:40',
     period: 'evening',
@@ -739,7 +739,7 @@ export const ACT2_NODES: Record<string, StoryNode> = {
   a2_09_evening_rain_edge: {
     id: 'a2_09_evening_rain_edge',
     sceneId: 'scene_12_evening_rain_edge',
-    background: 'bg_living_room.png',
+    background: 'bg_living_room_night.png',
     locationLabel: 'Casa em Westbridge · Sala',
     timeLabel: 'Semana 2 · Quinta, 22:05',
     period: 'evening',
@@ -784,7 +784,7 @@ export const ACT2_NODES: Record<string, StoryNode> = {
   a2_10_ep2_aura_finale: {
     id: 'a2_10_ep2_aura_finale',
     sceneId: 'scene_12_evening_rain_edge',
-    background: 'bg_living_room.png',
+    background: 'bg_living_room_night.png',
     locationLabel: 'Casa em Westbridge · Sala',
     timeLabel: 'Semana 2 · Quinta, 22:08',
     period: 'evening',

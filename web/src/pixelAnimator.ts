@@ -17,8 +17,8 @@ interface EyeSpot {
   a: number;
 }
 
-const PAD_X = 7; // +14px total horizontal margin for ±5px stride and ±1px lean
-const PAD_TOP = 4; // +4px top margin so -2px passing lift never clips hair
+const BASE_PAD_X = 7; // +14px total horizontal margin at 1x (~112px tall)
+const BASE_PAD_TOP = 4; // +4px top margin at 1x so passing lift never clips hair
 const HIP_RATIO = 0.54;
 
 const frameCache = new Map<string, Promise<SpriteAnimFrames>>();
@@ -138,8 +138,10 @@ function detectEyeBlinkSpots(src: Uint8ClampedArray, w: number, h: number): EyeS
     }
   }
 
-  // Sanity guard: a blink only touches 2..14 eye pixels
-  if (spots.length < 2 || spots.length > 14) {
+  // Sanity guard: a blink touches ~2..14 eye pixels at 1x, scaling with resolution²
+  const scale = Math.max(1, h / 112);
+  const maxSpots = Math.round(16 * scale * scale);
+  if (spots.length < 2 || spots.length > maxSpots) {
     return [];
   }
   return spots;
@@ -202,6 +204,8 @@ function drawRegion(
   dst: Uint8ClampedArray,
   outW: number,
   outH: number,
+  padX: number,
+  padTop: number,
   yMin: number,
   yMax: number,
   xMin: number,
@@ -223,8 +227,8 @@ function drawRegion(
         dst,
         outW,
         outH,
-        x + PAD_X + dx,
-        y + PAD_TOP + dy,
+        x + padX + dx,
+        y + padTop + dy,
         src[idx],
         src[idx + 1],
         src[idx + 2],
@@ -268,8 +272,11 @@ function synthesizeFrames(img: HTMLImageElement, srcUrl: string): SpriteAnimFram
   srcCtx.drawImage(img, 0, 0, w, h);
   const src = srcCtx.getImageData(0, 0, w, h).data;
 
-  const outW = w + PAD_X * 2;
-  const outH = h + PAD_TOP;
+  const s = Math.max(1, Math.round(h / 112));
+  const padX = BASE_PAD_X * s;
+  const padTop = BASE_PAD_TOP * s;
+  const outW = w + padX * 2;
+  const outH = h + padTop;
   const hipY = Math.round(h * HIP_RATIO);
   const splitX = findLegSplitX(src, w, h);
   const eyeSpots = detectEyeBlinkSpots(src, w, h);
@@ -278,21 +285,30 @@ function synthesizeFrames(img: HTMLImageElement, srcUrl: string): SpriteAnimFram
   const armLeftMaxX = Math.floor(w * 0.25);
   const armRightMinX = Math.ceil(w * 0.75);
 
+  const draw = (
+    dst: Uint8ClampedArray,
+    yMin: number,
+    yMax: number,
+    xMin: number,
+    xMax: number,
+    offsetFn: (x: number, y: number) => { dx: number; dy: number },
+  ) => drawRegion(src, w, h, dst, outW, outH, padX, padTop, yMin, yMax, xMin, xMax, offsetFn);
+
   // idle0: base sprite centered and grounded
   const idle0Buf = new Uint8ClampedArray(outW * outH * 4);
-  drawRegion(src, w, h, idle0Buf, outW, outH, 0, h, 0, w, () => ({ dx: 0, dy: 0 }));
+  draw(idle0Buf, 0, h, 0, w, () => ({ dx: 0, dy: 0 }));
 
-  // idle1: breathing settle — upper body shifted down 1px cleanly onto the legs
+  // idle1: breathing settle — upper body shifted down 1*s cleanly onto the legs
   const idle1Buf = new Uint8ClampedArray(outW * outH * 4);
-  drawRegion(src, w, h, idle1Buf, outW, outH, hipY, h, 0, w, () => ({ dx: 0, dy: 0 }));
-  drawRegion(src, w, h, idle1Buf, outW, outH, 0, hipY, 0, w, () => ({ dx: 0, dy: 1 }));
+  draw(idle1Buf, hipY, h, 0, w, () => ({ dx: 0, dy: 0 }));
+  draw(idle1Buf, 0, hipY, 0, w, () => ({ dx: 0, dy: s }));
 
-  // idleBlink: natural eye-blink (or subtle 1px head settle if no eye pixels matched)
+  // idleBlink: natural eye-blink (or subtle head settle if no eye pixels matched)
   const blinkBuf = new Uint8ClampedArray(idle0Buf);
   if (eyeSpots.length >= 2) {
     for (const spot of eyeSpots) {
-      const ix = spot.x + PAD_X;
-      const iy = spot.y + PAD_TOP;
+      const ix = spot.x + padX;
+      const iy = spot.y + padTop;
       const idx = (iy * outW + ix) * 4;
       blinkBuf[idx] = spot.r;
       blinkBuf[idx + 1] = spot.g;
@@ -302,96 +318,93 @@ function synthesizeFrames(img: HTMLImageElement, srcUrl: string): SpriteAnimFram
   } else {
     const headCutoff = Math.round(h * 0.22);
     blinkBuf.fill(0);
-    drawRegion(src, w, h, blinkBuf, outW, outH, headCutoff, h, 0, w, () => ({ dx: 0, dy: 0 }));
-    drawRegion(src, w, h, blinkBuf, outW, outH, 0, headCutoff, 0, w, () => ({ dx: 0, dy: 1 }));
+    draw(blinkBuf, headCutoff, h, 0, w, () => ({ dx: 0, dy: 0 }));
+    draw(blinkBuf, 0, headCutoff, 0, w, () => ({ dx: 0, dy: s }));
   }
 
-  // walk0: Contact A — left leg forward (+5px), right leg back (-5px, heel lifted 1px)
+  // walk0: Contact A — left leg forward (+5*s), right leg back (-5*s, heel lifted 1*s)
   const walk0Buf = new Uint8ClampedArray(outW * outH * 4);
-  drawRegion(src, w, h, walk0Buf, outW, outH, hipY, h, splitX, w, (_x, y) => {
+  draw(walk0Buf, hipY, h, splitX, w, (_x, y) => {
     const t = Math.min(1, Math.max(0, (y - hipY) / legSpan));
     return {
-      dx: -Math.round(t * 5),
-      dy: -Math.round(t),
+      dx: -Math.round(t * 5 * s),
+      dy: -Math.round(t * s),
     };
   });
-  drawRegion(src, w, h, walk0Buf, outW, outH, hipY, h, 0, splitX, (_x, y) => {
+  draw(walk0Buf, hipY, h, 0, splitX, (_x, y) => {
     const t = Math.min(1, Math.max(0, (y - hipY) / legSpan));
     return {
-      dx: Math.round(t * 5),
+      dx: Math.round(t * 5 * s),
       dy: 0,
     };
   });
-  drawRegion(src, w, h, walk0Buf, outW, outH, 0, hipY, 0, w, () => ({ dx: 1, dy: 1 }));
-  // Subtle opposite arm sway on contact A
-  drawRegion(src, w, h, walk0Buf, outW, outH, armTopY, hipY, 0, armLeftMaxX + 1, () => ({
+  draw(walk0Buf, 0, hipY, 0, w, () => ({ dx: s, dy: s }));
+  draw(walk0Buf, armTopY, hipY, 0, armLeftMaxX + 1, () => ({
     dx: 0,
-    dy: 1,
+    dy: s,
   }));
-  drawRegion(src, w, h, walk0Buf, outW, outH, armTopY, hipY, armRightMinX, w, () => ({
-    dx: 2,
-    dy: 1,
+  draw(walk0Buf, armTopY, hipY, armRightMinX, w, () => ({
+    dx: 2 * s,
+    dy: s,
   }));
 
-  // walk1: Passing A — body up -2px, left leg grounded, right leg tucked inward (-1px) & lifted -2px
+  // walk1: Passing A — body up -2*s, left leg grounded, right leg tucked inward & lifted
   const walk1Buf = new Uint8ClampedArray(outW * outH * 4);
-  // Hip bridge prevents any transparent slit when upper body lifts -2px
-  drawRegion(src, w, h, walk1Buf, outW, outH, Math.max(0, hipY - 3), hipY + 1, 0, w, () => ({
+  draw(walk1Buf, Math.max(0, hipY - 3 * s), hipY + s, 0, w, () => ({
     dx: 0,
     dy: 0,
   }));
-  drawRegion(src, w, h, walk1Buf, outW, outH, hipY, h, 0, splitX, () => ({ dx: 0, dy: 0 }));
-  drawRegion(src, w, h, walk1Buf, outW, outH, hipY, h, splitX, w, (_x, y) => {
+  draw(walk1Buf, hipY, h, 0, splitX, () => ({ dx: 0, dy: 0 }));
+  draw(walk1Buf, hipY, h, splitX, w, (_x, y) => {
     const t = Math.min(1, Math.max(0, (y - hipY) / legSpan));
     return {
-      dx: -1,
-      dy: -Math.round(t * 2),
+      dx: -s,
+      dy: -Math.round(t * 2 * s),
     };
   });
-  drawRegion(src, w, h, walk1Buf, outW, outH, 0, hipY, 0, w, () => ({ dx: 0, dy: -2 }));
+  draw(walk1Buf, 0, hipY, 0, w, () => ({ dx: 0, dy: -2 * s }));
 
-  // walk2: Contact B — right leg forward (+5px), left leg back (-5px, heel lifted 1px)
+  // walk2: Contact B — right leg forward (+5*s), left leg back (-5*s, heel lifted 1*s)
   const walk2Buf = new Uint8ClampedArray(outW * outH * 4);
-  drawRegion(src, w, h, walk2Buf, outW, outH, hipY, h, 0, splitX, (_x, y) => {
+  draw(walk2Buf, hipY, h, 0, splitX, (_x, y) => {
     const t = Math.min(1, Math.max(0, (y - hipY) / legSpan));
     return {
-      dx: -Math.round(t * 5),
-      dy: -Math.round(t),
+      dx: -Math.round(t * 5 * s),
+      dy: -Math.round(t * s),
     };
   });
-  drawRegion(src, w, h, walk2Buf, outW, outH, hipY, h, splitX, w, (_x, y) => {
+  draw(walk2Buf, hipY, h, splitX, w, (_x, y) => {
     const t = Math.min(1, Math.max(0, (y - hipY) / legSpan));
     return {
-      dx: Math.round(t * 5),
+      dx: Math.round(t * 5 * s),
       dy: 0,
     };
   });
-  drawRegion(src, w, h, walk2Buf, outW, outH, 0, hipY, 0, w, () => ({ dx: 1, dy: 1 }));
-  // Opposite arm/shoulder settle on contact B
-  drawRegion(src, w, h, walk2Buf, outW, outH, armTopY, hipY, 0, armLeftMaxX + 1, () => ({
-    dx: 1,
+  draw(walk2Buf, 0, hipY, 0, w, () => ({ dx: s, dy: s }));
+  draw(walk2Buf, armTopY, hipY, 0, armLeftMaxX + 1, () => ({
+    dx: s,
     dy: 0,
   }));
-  drawRegion(src, w, h, walk2Buf, outW, outH, armTopY, hipY, armRightMinX, w, () => ({
-    dx: 1,
-    dy: 2,
+  draw(walk2Buf, armTopY, hipY, armRightMinX, w, () => ({
+    dx: s,
+    dy: 2 * s,
   }));
 
-  // walk3: Passing B — body up -2px, right leg grounded, left leg tucked inward (+1px) & lifted -2px
+  // walk3: Passing B — body up -2*s, right leg grounded, left leg tucked inward & lifted
   const walk3Buf = new Uint8ClampedArray(outW * outH * 4);
-  drawRegion(src, w, h, walk3Buf, outW, outH, Math.max(0, hipY - 3), hipY + 1, 0, w, () => ({
+  draw(walk3Buf, Math.max(0, hipY - 3 * s), hipY + s, 0, w, () => ({
     dx: 0,
     dy: 0,
   }));
-  drawRegion(src, w, h, walk3Buf, outW, outH, hipY, h, splitX, w, () => ({ dx: 0, dy: 0 }));
-  drawRegion(src, w, h, walk3Buf, outW, outH, hipY, h, 0, splitX, (_x, y) => {
+  draw(walk3Buf, hipY, h, splitX, w, () => ({ dx: 0, dy: 0 }));
+  draw(walk3Buf, hipY, h, 0, splitX, (_x, y) => {
     const t = Math.min(1, Math.max(0, (y - hipY) / legSpan));
     return {
-      dx: 1,
-      dy: -Math.round(t * 2),
+      dx: s,
+      dy: -Math.round(t * 2 * s),
     };
   });
-  drawRegion(src, w, h, walk3Buf, outW, outH, 0, hipY, 0, w, () => ({ dx: 0, dy: -2 }));
+  draw(walk3Buf, 0, hipY, 0, w, () => ({ dx: 0, dy: -2 * s }));
 
   return {
     idle0: createFrameDataUrl(outW, outH, idle0Buf),

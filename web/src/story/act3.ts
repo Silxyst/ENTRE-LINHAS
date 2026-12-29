@@ -265,7 +265,7 @@ export const ACT3_NODES: Record<string, StoryNode> = {
   a3_01_sunday_bedroom: {
     id: 'a3_01_sunday_bedroom',
     sceneId: 'scene_13_sunday_bedroom',
-    background: 'bg_bedroom.png',
+    background: 'bg_bedroom_night.png',
     locationLabel: 'Casa em Westbridge · Quarto',
     timeLabel: 'Semana 4 · Domingo, 22:15',
     period: 'evening',
@@ -281,7 +281,7 @@ export const ACT3_NODES: Record<string, StoryNode> = {
   a3_01b_leo_message: {
     id: 'a3_01b_leo_message',
     sceneId: 'scene_13_sunday_bedroom',
-    background: 'bg_bedroom.png',
+    background: 'bg_bedroom_night.png',
     locationLabel: 'Casa em Westbridge · Quarto',
     timeLabel: 'Semana 4 · Domingo, 22:17',
     period: 'evening',
@@ -297,7 +297,7 @@ export const ACT3_NODES: Record<string, StoryNode> = {
   a3_01c_after_message: {
     id: 'a3_01c_after_message',
     sceneId: 'scene_13_sunday_bedroom',
-    background: 'bg_bedroom.png',
+    background: 'bg_bedroom_night.png',
     locationLabel: 'Casa em Westbridge · Quarto',
     timeLabel: 'Semana 4 · Domingo, 22:21',
     period: 'evening',
@@ -647,7 +647,7 @@ export const ACT3_NODES: Record<string, StoryNode> = {
   a3_08_father_evening: {
     id: 'a3_08_father_evening',
     sceneId: 'scene_17_thursday_father',
-    background: 'bg_living_room.png',
+    background: 'bg_living_room_night.png',
     locationLabel: 'Casa em Westbridge · Sala',
     timeLabel: 'Semana 4 · Quinta, 20:30',
     period: 'evening',
@@ -676,7 +676,7 @@ export const ACT3_NODES: Record<string, StoryNode> = {
   a3_08b_father_choice: {
     id: 'a3_08b_father_choice',
     sceneId: 'scene_17_thursday_father',
-    background: 'bg_living_room.png',
+    background: 'bg_living_room_night.png',
     locationLabel: 'Casa em Westbridge · Sala',
     timeLabel: 'Semana 4 · Quinta, 20:33',
     period: 'evening',
@@ -693,7 +693,7 @@ export const ACT3_NODES: Record<string, StoryNode> = {
   a3_08c_father_reply: {
     id: 'a3_08c_father_reply',
     sceneId: 'scene_17_thursday_father',
-    background: 'bg_living_room.png',
+    background: 'bg_living_room_night.png',
     locationLabel: 'Casa em Westbridge · Sala',
     timeLabel: 'Semana 4 · Quinta, 20:36',
     period: 'evening',
@@ -761,7 +761,7 @@ export const ACT3_NODES: Record<string, StoryNode> = {
   a3_10_pre_dream_bedroom: {
     id: 'a3_10_pre_dream_bedroom',
     sceneId: 'scene_19_friday_night_bedroom',
-    background: 'bg_bedroom.png',
+    background: 'bg_bedroom_night.png',
     locationLabel: 'Casa em Westbridge · Quarto',
     timeLabel: 'Semana 4 · Sexta, 23:12',
     period: 'evening',
@@ -788,7 +788,7 @@ export const ACT3_NODES: Record<string, StoryNode> = {
   a3_11a_dream_street: {
     id: 'a3_11a_dream_street',
     sceneId: 'scene_20_dream_street',
-    background: 'bg_westbridge_street.png',
+    background: 'bg_westbridge_street_night.png',
     locationLabel: 'Westbridge · Rua Vazia',
     timeLabel: 'Sem hora',
     period: 'evening',

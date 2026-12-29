@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 600" width="1600" height="600">
+  <defs>
+    <clipPath id="upper-linhas">
+      <rect x="0" y="0" width="1600" height="354"/>
+    </clipPath>
+    <clipPath id="lower-linhas">
+      <rect x="0" y="360" width="1600" height="240"/>
+    </clipPath>
+  </defs>
+
+  <rect width="1600" height="600" fill="#0B0C0F"/>
+
+  <!-- Editorial notebook margin rule on the left -->
+  <line x1="210" y1="102" x2="210" y2="478" stroke="#8A3842" stroke-width="4" stroke-opacity="0.9"/>
+  <line x1="224" y1="102" x2="224" y2="478" stroke="#D98C4A" stroke-width="2" stroke-opacity="0.75"/>
+
+  <!-- Monumental ENTRE -->
+  <text x="278" y="256" fill="#F2ECE1" font-family="Georgia, 'Times New Roman', serif" font-size="150" font-weight="bold" letter-spacing="18">ENTRE</text>
+
+  <!-- Physically sliced & horizontally shifted LINHAS -->
+  <text x="412" y="428" fill="#F2ECE1" font-family="Georgia, 'Times New Roman', serif" font-size="150" font-weight="bold" letter-spacing="18" clip-path="url(#upper-linhas)">LINHAS</text>
+  <text x="424" y="428" fill="#F2ECE1" font-family="Georgia, 'Times New Roman', serif" font-size="150" font-weight="bold" letter-spacing="18" clip-path="url(#lower-linhas)">LINHAS</text>
+
+  <!-- Precision amber hairline across the fracture -->
+  <line x1="276" y1="357" x2="1386" y2="357" stroke="#D98C4A" stroke-width="2.5" stroke-opacity="0.9"/>
+</svg>

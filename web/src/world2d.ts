@@ -1,6 +1,11 @@
 import type { Gender, StoryNode } from './types';
 import type { GraphicsPreset } from './settings';
 import { buildPixelAnimFrames, type SpriteAnimFrames } from './pixelAnimator';
+import {
+  getCharacterEra,
+  getEraHeightBonusPct,
+  resolveCharacterSprite,
+} from './characterEvolution';
 
 export interface WorldGraphicsOptions {
   preset: GraphicsPreset;
@@ -12,11 +17,25 @@ export type SceneAtmosphere = NonNullable<StoryNode['atmosphere']>;
 
 export type WorldEnvironment =
   | 'living_room'
-  | 'westbridge_street'
-  | 'college'
+  | 'living_room_settled'
+  | 'living_room_night'
   | 'bedroom'
+  | 'bedroom_night'
+  | 'corner_coffee_interior'
+  | 'westbridge_street'
+  | 'westbridge_street_night'
+  | 'corner_coffee_mourning'
+  | 'college'
   | 'college_corridor'
-  | 'riverside_park';
+  | 'riverside_park'
+  | 'riverside_park_dusk'
+  | 'train_station_0402'
+  | 'old_city_street'
+  | 'library_westbridge'
+  | 'kitchen_home'
+  | 'kitchen_grief_night'
+  | 'art_studio_maya'
+  | 'rooftop_overlook';
 
 export type NpcId =
   | 'mother'
@@ -27,7 +46,10 @@ export type NpcId =
   | 'father'
   | 'noah'
   | 'lucas'
-  | 'chloe';
+  | 'chloe'
+  | 'leo'
+  | 'clara'
+  | 'arthur';
 
 export interface WorldNpcSpec {
   id: NpcId;
@@ -68,6 +90,7 @@ interface NpcRuntime {
   heightPct: number;
   phaseOffset: number;
   frames: SpriteAnimFrames | null;
+  frameToken: number;
   currentFrameUrl: string;
   visualScaleX: number;
   targetScaleX: 1 | -1;
@@ -177,13 +200,13 @@ const PLAYER_RUN_SPEED = 2.9;
 const INTERACT_RANGE_X = 1.35;
 const AURA_ECHO_LAG_SEC = 0.4;
 
-const STAGE_WIDTH_RATIO = 1.35; // 135% wide virtual stage
-const BG_WIDTH_RATIO = 1.18; // Default fallback width ratio
-const CROWD_WIDTH_RATIO = 1.26; // Covers 0.62x parallax pan without edge gaps
-const FG_WIDTH_RATIO = 1.54; // Covers 1.45x parallax pan without edge gaps
-const STAGE_MARGIN_RATIO = 0.08;
-const FLOOR_LINE_RATIO = 0.92; // Default fallback floor line
-const PROTAGONIST_HEIGHT_PCT = 47; // Base viewport height scaled per environment
+const STAGE_WIDTH_RATIO = 1.0; // 100% full-frame side-view stage (zero background zoom/crop)
+const BG_WIDTH_RATIO = 1.0;
+const CROWD_WIDTH_RATIO = 1.0;
+const FG_WIDTH_RATIO = 1.08;
+const STAGE_MARGIN_RATIO = 0.06;
+const FLOOR_LINE_RATIO = 0.94; // Default fallback floor line
+const PROTAGONIST_HEIGHT_PCT = 45; // Balanced HD pixel-art character height scaled per environment
 
 interface EnvScaleProfile {
   charScaleMul: number;
@@ -194,58 +217,171 @@ interface EnvScaleProfile {
   walkMaxX: number;
 }
 
-// Per-environment calibration measured directly against all 6 bg_*.png artworks:
-// - charScaleMul scales characters to match doors, sofas, benches, lockers & storefronts
+// Per-environment calibration measured directly against all 20 bg_*.png artworks:
+// - bgParallax = 1.0 & bgWidthRatio = STAGE_WIDTH_RATIO (1.0) lock feet 1:1 to the floor plane (zero sliding/floating)
+// - charScaleMul scales characters to match real doors, sofas, benches, lockers & storefronts
 // - floorLineRatio anchors feet onto the real floor/sidewalk/path of each background
 // - walkMinX / walkMaxX keep characters on walkable ground (never on river water, beds, or inside lockers)
 const ENV_SCALE_PROFILES: Record<WorldEnvironment, EnvScaleProfile> = {
   living_room: {
-    charScaleMul: 1.04,
-    floorLineRatio: 0.905,
-    bgParallax: 0.72,
-    bgWidthRatio: 1.28,
-    walkMinX: -3.6,
-    walkMaxX: 3.8,
+    charScaleMul: 1.12,
+    floorLineRatio: 0.955,
+    bgParallax: 1.0,
+    bgWidthRatio: STAGE_WIDTH_RATIO,
+    walkMinX: -4.4,
+    walkMaxX: 4.4,
+  },
+  living_room_settled: {
+    charScaleMul: 1.12,
+    floorLineRatio: 0.95,
+    bgParallax: 1.0,
+    bgWidthRatio: STAGE_WIDTH_RATIO,
+    walkMinX: -4.4,
+    walkMaxX: 4.4,
+  },
+  living_room_night: {
+    charScaleMul: 1.12,
+    floorLineRatio: 0.95,
+    bgParallax: 1.0,
+    bgWidthRatio: STAGE_WIDTH_RATIO,
+    walkMinX: -4.4,
+    walkMaxX: 4.4,
   },
   bedroom: {
-    charScaleMul: 1.06,
-    floorLineRatio: 0.915,
-    bgParallax: 0.74,
-    bgWidthRatio: 1.28,
-    walkMinX: -2.4,
-    walkMaxX: 3.4,
+    charScaleMul: 1.08,
+    floorLineRatio: 0.945,
+    bgParallax: 1.0,
+    bgWidthRatio: STAGE_WIDTH_RATIO,
+    walkMinX: -4.4,
+    walkMaxX: 4.4,
+  },
+  bedroom_night: {
+    charScaleMul: 1.10,
+    floorLineRatio: 0.95,
+    bgParallax: 1.0,
+    bgWidthRatio: STAGE_WIDTH_RATIO,
+    walkMinX: -4.4,
+    walkMaxX: 4.4,
+  },
+  corner_coffee_interior: {
+    charScaleMul: 1.10,
+    floorLineRatio: 0.945,
+    bgParallax: 1.0,
+    bgWidthRatio: STAGE_WIDTH_RATIO,
+    walkMinX: -4.4,
+    walkMaxX: 4.4,
   },
   college_corridor: {
     charScaleMul: 1.08,
-    floorLineRatio: 0.93,
-    bgParallax: 0.68,
-    bgWidthRatio: 1.26,
-    walkMinX: -2.5,
-    walkMaxX: 2.5,
+    floorLineRatio: 0.945,
+    bgParallax: 1.0,
+    bgWidthRatio: STAGE_WIDTH_RATIO,
+    walkMinX: -4.5,
+    walkMaxX: 4.5,
   },
   westbridge_street: {
-    charScaleMul: 0.74,
-    floorLineRatio: 0.855,
-    bgParallax: 0.56,
-    bgWidthRatio: 1.22,
-    walkMinX: -4.2,
-    walkMaxX: 4.2,
+    charScaleMul: 0.88,
+    floorLineRatio: 0.92,
+    bgParallax: 1.0,
+    bgWidthRatio: STAGE_WIDTH_RATIO,
+    walkMinX: -4.6,
+    walkMaxX: 4.6,
+  },
+  westbridge_street_night: {
+    charScaleMul: 0.90,
+    floorLineRatio: 0.925,
+    bgParallax: 1.0,
+    bgWidthRatio: STAGE_WIDTH_RATIO,
+    walkMinX: -4.6,
+    walkMaxX: 4.6,
+  },
+  corner_coffee_mourning: {
+    charScaleMul: 0.90,
+    floorLineRatio: 0.925,
+    bgParallax: 1.0,
+    bgWidthRatio: STAGE_WIDTH_RATIO,
+    walkMinX: -4.6,
+    walkMaxX: 4.6,
   },
   college: {
-    charScaleMul: 0.76,
-    floorLineRatio: 0.885,
-    bgParallax: 0.52,
-    bgWidthRatio: 1.20,
-    walkMinX: -3.6,
-    walkMaxX: 3.6,
+    charScaleMul: 0.92,
+    floorLineRatio: 0.935,
+    bgParallax: 1.0,
+    bgWidthRatio: STAGE_WIDTH_RATIO,
+    walkMinX: -4.6,
+    walkMaxX: 4.6,
   },
   riverside_park: {
-    charScaleMul: 0.84,
-    floorLineRatio: 0.90,
-    bgParallax: 0.54,
-    bgWidthRatio: 1.22,
-    walkMinX: -3.6,
-    walkMaxX: 1.35,
+    charScaleMul: 0.96,
+    floorLineRatio: 0.94,
+    bgParallax: 1.0,
+    bgWidthRatio: STAGE_WIDTH_RATIO,
+    walkMinX: -4.6,
+    walkMaxX: 4.6,
+  },
+  riverside_park_dusk: {
+    charScaleMul: 0.96,
+    floorLineRatio: 0.94,
+    bgParallax: 1.0,
+    bgWidthRatio: STAGE_WIDTH_RATIO,
+    walkMinX: -4.6,
+    walkMaxX: 4.6,
+  },
+  kitchen_home: {
+    charScaleMul: 1.08,
+    floorLineRatio: 0.945,
+    bgParallax: 1.0,
+    bgWidthRatio: STAGE_WIDTH_RATIO,
+    walkMinX: -4.4,
+    walkMaxX: 4.4,
+  },
+  kitchen_grief_night: {
+    charScaleMul: 1.08,
+    floorLineRatio: 0.945,
+    bgParallax: 1.0,
+    bgWidthRatio: STAGE_WIDTH_RATIO,
+    walkMinX: -4.4,
+    walkMaxX: 4.4,
+  },
+  library_westbridge: {
+    charScaleMul: 1.08,
+    floorLineRatio: 0.945,
+    bgParallax: 1.0,
+    bgWidthRatio: STAGE_WIDTH_RATIO,
+    walkMinX: -4.4,
+    walkMaxX: 4.4,
+  },
+  art_studio_maya: {
+    charScaleMul: 1.08,
+    floorLineRatio: 0.945,
+    bgParallax: 1.0,
+    bgWidthRatio: STAGE_WIDTH_RATIO,
+    walkMinX: -4.4,
+    walkMaxX: 4.4,
+  },
+  train_station_0402: {
+    charScaleMul: 0.92,
+    floorLineRatio: 0.93,
+    bgParallax: 1.0,
+    bgWidthRatio: STAGE_WIDTH_RATIO,
+    walkMinX: -4.5,
+    walkMaxX: 4.5,
+  },
+  old_city_street: {
+    charScaleMul: 0.92,
+    floorLineRatio: 0.93,
+    bgParallax: 1.0,
+    bgWidthRatio: STAGE_WIDTH_RATIO,
+    walkMinX: -4.5,
+    walkMaxX: 4.5,
+  },
+  rooftop_overlook: {
+    charScaleMul: 0.92,
+    floorLineRatio: 0.93,
+    bgParallax: 1.0,
+    bgWidthRatio: STAGE_WIDTH_RATIO,
+    walkMinX: -4.5,
+    walkMaxX: 4.5,
   },
 };
 
@@ -255,23 +391,25 @@ const FG_PARALLAX_FACTOR = 1.45;
 
 const ENV_BG_PATHS: Record<WorldEnvironment, string> = {
   living_room: './art/bg_living_room.png',
-  westbridge_street: './art/bg_westbridge_street.png',
-  college: './art/bg_college.png',
+  living_room_settled: './art/bg_living_room_settled.png',
+  living_room_night: './art/bg_living_room_night.png',
   bedroom: './art/bg_bedroom.png',
+  bedroom_night: './art/bg_bedroom_night.png',
+  corner_coffee_interior: './art/bg_corner_coffee_interior.png',
+  westbridge_street: './art/bg_westbridge_street.png',
+  westbridge_street_night: './art/bg_westbridge_street_night.png',
+  corner_coffee_mourning: './art/bg_corner_coffee_mourning.png',
+  college: './art/bg_college.png',
   college_corridor: './art/bg_college_corridor.png',
   riverside_park: './art/bg_riverside_park.png',
-};
-
-const NPC_SPRITE_PATHS: Record<NpcId, string> = {
-  mother: './art/pixel_mother.png',
-  sister: './art/pixel_sister.png',
-  olivia: './art/pixel_olivia.png',
-  ethan: './art/pixel_ethan.png',
-  maya: './art/pixel_maya.png',
-  father: './art/pixel_father.png',
-  noah: './art/pixel_noah.png',
-  lucas: './art/pixel_lucas.png',
-  chloe: './art/pixel_chloe.png',
+  riverside_park_dusk: './art/bg_riverside_park_dusk.png',
+  train_station_0402: './art/bg_train_station_0402.png',
+  old_city_street: './art/bg_old_city_street.png',
+  library_westbridge: './art/bg_library_westbridge.png',
+  kitchen_home: './art/bg_kitchen_home.png',
+  kitchen_grief_night: './art/bg_kitchen_grief_night.png',
+  art_studio_maya: './art/bg_art_studio_maya.png',
+  rooftop_overlook: './art/bg_rooftop_overlook.png',
 };
 
 const NPC_HEIGHT_PCTS: Record<NpcId, number> = {
@@ -284,15 +422,51 @@ const NPC_HEIGHT_PCTS: Record<NpcId, number> = {
   noah: 47,
   lucas: 45,
   chloe: 47,
+  leo: 46,
+  clara: 48,
+  arthur: 49,
 };
 
 function isOutdoorEnvironment(env: WorldEnvironment): boolean {
-  return env === 'westbridge_street' || env === 'college' || env === 'riverside_park';
+  return (
+    env === 'westbridge_street' ||
+    env === 'westbridge_street_night' ||
+    env === 'corner_coffee_mourning' ||
+    env === 'college' ||
+    env === 'riverside_park' ||
+    env === 'riverside_park_dusk' ||
+    env === 'train_station_0402' ||
+    env === 'old_city_street' ||
+    env === 'rooftop_overlook'
+  );
 }
 
 function getFootstepSurface(env: WorldEnvironment): 'wood' | 'street' | 'stone' {
-  if (env === 'living_room' || env === 'bedroom') return 'wood';
-  if (env === 'westbridge_street' || env === 'riverside_park') return 'street';
+  if (
+    env === 'living_room' ||
+    env === 'living_room_settled' ||
+    env === 'living_room_night' ||
+    env === 'bedroom' ||
+    env === 'bedroom_night' ||
+    env === 'corner_coffee_interior' ||
+    env === 'kitchen_home' ||
+    env === 'kitchen_grief_night' ||
+    env === 'library_westbridge' ||
+    env === 'art_studio_maya'
+  ) {
+    return 'wood';
+  }
+  if (
+    env === 'westbridge_street' ||
+    env === 'westbridge_street_night' ||
+    env === 'corner_coffee_mourning' ||
+    env === 'riverside_park' ||
+    env === 'train_station_0402' ||
+    env === 'old_city_street' ||
+    env === 'rooftop_overlook'
+  ) {
+    return 'street';
+  }
   return 'stone';
 }
 
@@ -440,7 +614,7 @@ function ensureStageStyles(): void {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 58%;
+      object-position: center bottom;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
       opacity: 0;
@@ -526,7 +700,9 @@ function ensureStageStyles(): void {
     .w2d-stage[data-atmosphere="dream-night"] .w2d-dream-pools {
       opacity: 1;
     }
-    .w2d-stage[data-atmosphere="dream-night"][data-env="westbridge_street"] .w2d-dream-pools {
+    .w2d-stage[data-atmosphere="dream-night"][data-env="westbridge_street"] .w2d-dream-pools,
+    .w2d-stage[data-atmosphere="dream-night"][data-env="westbridge_street_night"] .w2d-dream-pools,
+    .w2d-stage[data-atmosphere="dream-night"][data-env="corner_coffee_mourning"] .w2d-dream-pools {
       background:
         radial-gradient(ellipse 14% 48% at 22% 58%, rgba(120, 140, 158, 0.24) 0%, rgba(25, 27, 36, 0.08) 55%, rgba(8, 9, 13, 0) 100%),
         radial-gradient(ellipse 16% 52% at 54% 60%, rgba(120, 140, 158, 0.20) 0%, rgba(25, 27, 36, 0.06) 58%, rgba(8, 9, 13, 0) 100%),
@@ -624,16 +800,42 @@ function ensureStageStyles(): void {
 
     /* Per-environment lighting integration so sprites belong in the room/street */
     .w2d-stage[data-env="living_room"] .w2d-sprite,
-    .w2d-stage[data-env="bedroom"] .w2d-sprite {
+    .w2d-stage[data-env="bedroom"] .w2d-sprite,
+    .w2d-stage[data-env="kitchen_home"] .w2d-sprite {
       filter: sepia(0.08) saturate(0.95) brightness(0.97) drop-shadow(0 7px 14px rgba(14, 10, 8, 0.44));
+    }
+    .w2d-stage[data-env="kitchen_grief_night"] .w2d-sprite {
+      filter: brightness(0.84) contrast(1.06) saturate(0.85) drop-shadow(0 7px 14px rgba(4, 6, 12, 0.56));
+    }
+    .w2d-stage[data-env="living_room_settled"] .w2d-sprite,
+    .w2d-stage[data-env="corner_coffee_interior"] .w2d-sprite,
+    .w2d-stage[data-env="library_westbridge"] .w2d-sprite,
+    .w2d-stage[data-env="art_studio_maya"] .w2d-sprite {
+      filter: sepia(0.08) saturate(0.95) brightness(0.96) drop-shadow(0 7px 14px rgba(14, 10, 8, 0.44));
+    }
+    .w2d-stage[data-env="living_room_night"] .w2d-sprite {
+      filter: sepia(0.08) saturate(0.92) brightness(0.92) drop-shadow(0 7px 14px rgba(10, 8, 8, 0.48));
+    }
+    .w2d-stage[data-env="bedroom_night"] .w2d-sprite {
+      filter: saturate(0.74) brightness(0.84) contrast(1.06) drop-shadow(0 7px 14px rgba(6, 8, 16, 0.56));
     }
     .w2d-stage[data-env="college_corridor"] .w2d-sprite {
       filter: saturate(0.92) contrast(1.03) brightness(0.96) drop-shadow(0 7px 13px rgba(8, 10, 14, 0.42));
     }
     .w2d-stage[data-env="westbridge_street"] .w2d-sprite,
     .w2d-stage[data-env="college"] .w2d-sprite,
-    .w2d-stage[data-env="riverside_park"] .w2d-sprite {
+    .w2d-stage[data-env="riverside_park"] .w2d-sprite,
+    .w2d-stage[data-env="old_city_street"] .w2d-sprite {
       filter: saturate(0.90) brightness(0.95) drop-shadow(0 6px 12px rgba(6, 9, 14, 0.40));
+    }
+    .w2d-stage[data-env="westbridge_street_night"] .w2d-sprite,
+    .w2d-stage[data-env="corner_coffee_mourning"] .w2d-sprite,
+    .w2d-stage[data-env="train_station_0402"] .w2d-sprite {
+      filter: saturate(0.82) brightness(0.84) contrast(1.06) drop-shadow(0 7px 14px rgba(4, 6, 12, 0.56));
+    }
+    .w2d-stage[data-env="riverside_park_dusk"] .w2d-sprite,
+    .w2d-stage[data-env="rooftop_overlook"] .w2d-sprite {
+      filter: sepia(0.06) saturate(0.88) brightness(0.88) drop-shadow(0 6px 12px rgba(8, 8, 14, 0.46));
     }
 
     .w2d-npc.is-active .w2d-sprite {
@@ -730,10 +932,28 @@ function ensureStageStyles(): void {
 
     /* Atmospheric edge framing per palette — warm interior vs cool street/park (no SVG, no blur) */
     .w2d-stage[data-env="living_room"] .w2d-fg-layer,
-    .w2d-stage[data-env="bedroom"] .w2d-fg-layer {
+    .w2d-stage[data-env="living_room_settled"] .w2d-fg-layer,
+    .w2d-stage[data-env="bedroom"] .w2d-fg-layer,
+    .w2d-stage[data-env="corner_coffee_interior"] .w2d-fg-layer,
+    .w2d-stage[data-env="kitchen_home"] .w2d-fg-layer,
+    .w2d-stage[data-env="library_westbridge"] .w2d-fg-layer,
+    .w2d-stage[data-env="art_studio_maya"] .w2d-fg-layer {
       background:
         linear-gradient(90deg, rgba(16, 11, 8, 0.56) 0%, rgba(22, 15, 11, 0.24) 16%, rgba(22, 15, 11, 0) 27%),
         linear-gradient(270deg, rgba(16, 11, 8, 0.56) 0%, rgba(22, 15, 11, 0.24) 16%, rgba(22, 15, 11, 0) 27%);
+    }
+
+    .w2d-stage[data-env="living_room_night"] .w2d-fg-layer {
+      background:
+        linear-gradient(90deg, rgba(11, 8, 7, 0.66) 0%, rgba(16, 12, 9, 0.30) 17%, rgba(16, 12, 9, 0) 28%),
+        linear-gradient(270deg, rgba(11, 8, 7, 0.66) 0%, rgba(16, 12, 9, 0.30) 17%, rgba(16, 12, 9, 0) 28%);
+    }
+
+    .w2d-stage[data-env="bedroom_night"] .w2d-fg-layer,
+    .w2d-stage[data-env="kitchen_grief_night"] .w2d-fg-layer {
+      background:
+        linear-gradient(90deg, rgba(6, 9, 17, 0.70) 0%, rgba(9, 13, 24, 0.34) 18%, rgba(9, 13, 24, 0) 30%),
+        linear-gradient(270deg, rgba(6, 9, 17, 0.70) 0%, rgba(9, 13, 24, 0.34) 18%, rgba(9, 13, 24, 0) 30%);
     }
 
     .w2d-stage[data-env="college_corridor"] .w2d-fg-layer {
@@ -744,10 +964,26 @@ function ensureStageStyles(): void {
 
     .w2d-stage[data-env="westbridge_street"] .w2d-fg-layer,
     .w2d-stage[data-env="riverside_park"] .w2d-fg-layer,
-    .w2d-stage[data-env="college"] .w2d-fg-layer {
+    .w2d-stage[data-env="college"] .w2d-fg-layer,
+    .w2d-stage[data-env="old_city_street"] .w2d-fg-layer {
       background:
         linear-gradient(90deg, rgba(7, 11, 18, 0.58) 0%, rgba(11, 16, 26, 0.25) 16%, rgba(11, 16, 26, 0) 27%),
         linear-gradient(270deg, rgba(7, 11, 18, 0.58) 0%, rgba(11, 16, 26, 0.25) 16%, rgba(11, 16, 26, 0) 27%);
+    }
+
+    .w2d-stage[data-env="westbridge_street_night"] .w2d-fg-layer,
+    .w2d-stage[data-env="corner_coffee_mourning"] .w2d-fg-layer,
+    .w2d-stage[data-env="train_station_0402"] .w2d-fg-layer {
+      background:
+        linear-gradient(90deg, rgba(5, 8, 15, 0.72) 0%, rgba(9, 13, 23, 0.34) 18%, rgba(9, 13, 23, 0) 29%),
+        linear-gradient(270deg, rgba(5, 8, 15, 0.72) 0%, rgba(9, 13, 23, 0.34) 18%, rgba(9, 13, 23, 0) 29%);
+    }
+
+    .w2d-stage[data-env="riverside_park_dusk"] .w2d-fg-layer,
+    .w2d-stage[data-env="rooftop_overlook"] .w2d-fg-layer {
+      background:
+        linear-gradient(90deg, rgba(13, 10, 18, 0.62) 0%, rgba(20, 15, 24, 0.28) 17%, rgba(20, 15, 24, 0) 28%),
+        linear-gradient(270deg, rgba(13, 10, 18, 0.62) 0%, rgba(20, 15, 24, 0.28) 17%, rgba(20, 15, 24, 0) 28%);
     }
 
     /* Low-power PC mode overrides */
@@ -802,6 +1038,7 @@ export class World2D {
   private readonly playerSpriteEl: HTMLImageElement;
   private readonly playerShadowEl: HTMLDivElement;
   private playerGender: Gender = 'fem';
+  private currentChapter = 1;
   private playerFrames: SpriteAnimFrames | null = null;
   private playerFrameToken = 0;
   private playerCurrentFrameUrl = '';
@@ -1001,13 +1238,33 @@ export class World2D {
   }
 
   public setGender(gender: Gender): void {
-    const targetPath =
-      gender === 'fem' ? './art/pixel_protagonist_fem.png' : './art/pixel_protagonist_masc.png';
+    const targetPath = resolveCharacterSprite('protagonist', gender, this.currentChapter);
     if (this.playerGender === gender && (this.playerFrames !== null || this.playerCurrentFrameUrl === targetPath)) {
       return;
     }
 
     this.playerGender = gender;
+    this.refreshPlayerSprite();
+  }
+
+  public setChapter(chapter: number): void {
+    const prevEra = getCharacterEra(this.currentChapter);
+    const nextEra = getCharacterEra(chapter);
+    this.currentChapter = chapter;
+
+    if (prevEra === nextEra) {
+      return;
+    }
+
+    this.refreshPlayerSprite();
+    for (const runtime of this.npcRuntimes.values()) {
+      this.refreshNpcSprite(runtime, nextEra);
+    }
+    this.applyEnvironmentScale();
+  }
+
+  private refreshPlayerSprite(): void {
+    const targetPath = resolveCharacterSprite('protagonist', this.playerGender, this.currentChapter);
     this.playerFrames = null;
     const token = ++this.playerFrameToken;
 
@@ -1020,6 +1277,25 @@ export class World2D {
       if (this.disposed || token !== this.playerFrameToken) return;
       this.playerFrames = frames;
       this.applyPlayerSpriteFrame(frames.idle0);
+    });
+  }
+
+  private refreshNpcSprite(runtime: NpcRuntime, era = getCharacterEra(this.currentChapter)): void {
+    runtime.heightPct = NPC_HEIGHT_PCTS[runtime.id] + getEraHeightBonusPct(runtime.id, era);
+    const spritePath = resolveCharacterSprite(runtime.id, this.playerGender, this.currentChapter);
+    const token = ++runtime.frameToken;
+    runtime.frames = null;
+
+    if (runtime.currentFrameUrl !== spritePath) {
+      runtime.currentFrameUrl = spritePath;
+      runtime.imgEl.src = spritePath;
+    }
+
+    void buildPixelAnimFrames(spritePath).then((frames) => {
+      if (this.disposed || this.npcRuntimes.get(runtime.id) !== runtime || token !== runtime.frameToken) {
+        return;
+      }
+      runtime.frames = frames;
     });
   }
 
@@ -1153,7 +1429,9 @@ export class World2D {
     const bottomPct = (1 - profile.floorLineRatio) * 100;
     this.stageEl.style.setProperty('--w2d-floor-bottom', `${bottomPct.toFixed(2)}%`);
 
-    const playerHeightVh = (PROTAGONIST_HEIGHT_PCT * profile.charScaleMul).toFixed(2);
+    const era = getCharacterEra(this.currentChapter);
+    const playerHeightPct = PROTAGONIST_HEIGHT_PCT + getEraHeightBonusPct('protagonist', era);
+    const playerHeightVh = (playerHeightPct * profile.charScaleMul).toFixed(2);
     this.playerEl.style.height = `${playerHeightVh}vh`;
     this.auraSilhouetteEl.style.height = `${playerHeightVh}vh`;
 
@@ -1239,9 +1517,10 @@ export class World2D {
       let runtime = this.npcRuntimes.get(spec.id);
 
       if (!runtime) {
+        const era = getCharacterEra(this.currentChapter);
         const el = document.createElement('div');
         el.className = 'w2d-actor w2d-npc';
-        const heightPct = NPC_HEIGHT_PCTS[spec.id];
+        const heightPct = NPC_HEIGHT_PCTS[spec.id] + getEraHeightBonusPct(spec.id, era);
         el.style.height = `${(heightPct * profile.charScaleMul).toFixed(2)}vh`;
 
         const shadowEl = document.createElement('div');
@@ -1250,7 +1529,7 @@ export class World2D {
         const auraEl = document.createElement('div');
         auraEl.className = 'w2d-npc-aura-echo';
 
-        const spritePath = NPC_SPRITE_PATHS[spec.id];
+        const spritePath = resolveCharacterSprite(spec.id, this.playerGender, this.currentChapter);
         const imgEl = document.createElement('img');
         imgEl.className = 'w2d-sprite';
         imgEl.src = spritePath;
@@ -1278,6 +1557,7 @@ export class World2D {
           heightPct,
           phaseOffset,
           frames: null,
+          frameToken: 1,
           currentFrameUrl: spritePath,
           visualScaleX: initialScaleX,
           targetScaleX: initialScaleX,
@@ -1293,7 +1573,13 @@ export class World2D {
         this.npcRuntimes.set(spec.id, createdRuntime);
 
         void buildPixelAnimFrames(spritePath).then((frames) => {
-          if (this.disposed || this.npcRuntimes.get(spec.id) !== createdRuntime) return;
+          if (
+            this.disposed ||
+            this.npcRuntimes.get(spec.id) !== createdRuntime ||
+            createdRuntime.frameToken !== 1
+          ) {
+            return;
+          }
           createdRuntime.frames = frames;
         });
       } else {
@@ -1448,12 +1734,14 @@ export class World2D {
     const isOutdoor = isOutdoorEnvironment(env);
     const isDreamNight = atmosphere === 'dream-night';
     this.wantsRain =
-      isOutdoor &&
-      (atmosphere === 'warm-morning' ||
-        atmosphere === 'overcast-street' ||
-        atmosphere === 'subtle-aura' ||
-        isDreamNight);
+      env === 'corner_coffee_mourning' ||
+      (isOutdoor &&
+        (atmosphere === 'warm-morning' ||
+          atmosphere === 'overcast-street' ||
+          atmosphere === 'subtle-aura' ||
+          isDreamNight));
     this.wantsLeaves =
+      env !== 'corner_coffee_mourning' &&
       !isDreamNight &&
       isOutdoor &&
       (atmosphere === 'autumn-college' || atmosphere === 'overcast-street');
@@ -1482,7 +1770,8 @@ export class World2D {
     }
 
     if (this.wantsLeaves) {
-      const baseLeafCount = env === 'college' || env === 'riverside_park' ? 24 : 16;
+      const baseLeafCount =
+        env === 'college' || env === 'riverside_park' || env === 'riverside_park_dusk' ? 24 : 16;
       const leafCount = isMedium ? Math.round(baseLeafCount * 0.5) : baseLeafCount;
       const palette = ['#d67c2c', '#c25b24', '#e09f38', '#9e4222'];
       for (let i = 0; i < leafCount; i++) {
@@ -2055,11 +2344,26 @@ export class World2D {
       return;
     }
 
-    if (env === 'college' || env === 'college_corridor' || env === 'riverside_park') {
+    if (
+      env === 'college' ||
+      env === 'college_corridor' ||
+      env === 'riverside_park' ||
+      env === 'riverside_park_dusk' ||
+      env === 'westbridge_street_night' ||
+      env === 'corner_coffee_mourning' ||
+      env === 'bedroom_night' ||
+      env === 'train_station_0402' ||
+      env === 'old_city_street' ||
+      env === 'library_westbridge' ||
+      env === 'kitchen_home' ||
+      env === 'kitchen_grief_night' ||
+      env === 'art_studio_maya' ||
+      env === 'rooftop_overlook'
+    ) {
       return;
     }
 
-    // living_room & bedroom: subtle warm floor-lamp light flicker/breathe near the lamp
+    // living_room, living_room_settled, living_room_night, bedroom & corner_coffee_interior: subtle warm floor-lamp light flicker/breathe near the lamp
     const lampGlow = document.createElement('div');
     lampGlow.className = 'w2d-lamp-glow';
     this.crowdLayerEl.appendChild(lampGlow);

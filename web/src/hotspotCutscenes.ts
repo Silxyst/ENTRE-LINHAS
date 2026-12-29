@@ -449,9 +449,7 @@ function drawDiagonalRain(
 }
 
 function renderCanecasFx(ctx: CanvasRenderingContext2D, t: number): void {
-  // Rising steam wisps anchored directly on the two real mug rims (cream: 187,104; terracotta: 254,114)
-  drawSteamWisps(ctx, 187, 104, t, 26, 0.4, 0.92);
-  drawSteamWisps(ctx, 254, 114, t + 0.9, 24, 1.8, 0.86);
+  // Subtle warm sunlit dust motes over the coffee table (mugs already feature crisp pixel steam in the art)
   drawDustMotes(ctx, CANECAS_MOTES, t, 96, 22, 180, 122);
 }
 
@@ -529,9 +527,9 @@ interface SceneConfig {
 const SCENE_CONFIGS: Record<HotspotCutsceneId, SceneConfig> = {
   canecas: {
     imageSrc: './art/bg_living_room.png',
-    focalOrigin: '62% 76%',
-    zoomStart: 2.45,
-    zoomEnd: 2.85,
+    focalOrigin: '66% 80%',
+    zoomStart: 2.35,
+    zoomEnd: 2.7,
     vignetteClass: 'hc-vignette--warm',
     foleyTimeSec: 0.45,
     foleyKind: 'wood',
@@ -539,7 +537,7 @@ const SCENE_CONFIGS: Record<HotspotCutsceneId, SceneConfig> = {
   },
   caixas: {
     imageSrc: './art/bg_living_room.png',
-    focalOrigin: '10% 76%',
+    focalOrigin: '93% 78%',
     zoomStart: 2.15,
     zoomEnd: 2.5,
     vignetteClass: 'hc-vignette--warm',
@@ -549,7 +547,7 @@ const SCENE_CONFIGS: Record<HotspotCutsceneId, SceneConfig> = {
   },
   janela: {
     imageSrc: './art/bg_living_room.png',
-    focalOrigin: '16% 42%',
+    focalOrigin: '22% 42%',
     zoomStart: 2.05,
     zoomEnd: 2.4,
     vignetteClass: 'hc-vignette--window',
@@ -559,9 +557,9 @@ const SCENE_CONFIGS: Record<HotspotCutsceneId, SceneConfig> = {
   },
   quadro_parede: {
     imageSrc: './art/bg_living_room.png',
-    focalOrigin: '33% 62%',
-    zoomStart: 2.2,
-    zoomEnd: 2.55,
+    focalOrigin: '38% 72%',
+    zoomStart: 2.25,
+    zoomEnd: 2.6,
     vignetteClass: 'hc-vignette--warm',
     foleyTimeSec: 0.45,
     foleyKind: 'wood',
@@ -569,7 +567,7 @@ const SCENE_CONFIGS: Record<HotspotCutsceneId, SceneConfig> = {
   },
   corner_coffee: {
     imageSrc: './art/bg_westbridge_street.png',
-    focalOrigin: '34% 58%',
+    focalOrigin: '18% 66%',
     zoomStart: 2.15,
     zoomEnd: 2.5,
     vignetteClass: 'hc-vignette--street',
@@ -580,9 +578,9 @@ const SCENE_CONFIGS: Record<HotspotCutsceneId, SceneConfig> = {
   },
   estacao_placa: {
     imageSrc: './art/bg_westbridge_street.png',
-    focalOrigin: '76% 48%',
-    zoomStart: 2.05,
-    zoomEnd: 2.4,
+    focalOrigin: '94% 68%',
+    zoomStart: 2.15,
+    zoomEnd: 2.5,
     vignetteClass: 'hc-vignette--street',
     foleyTimeSec: 0.5,
     foleyKind: 'wood',
@@ -590,7 +588,7 @@ const SCENE_CONFIGS: Record<HotspotCutsceneId, SceneConfig> = {
   },
   mural_cafe: {
     imageSrc: './art/bg_westbridge_street.png',
-    focalOrigin: '24% 54%',
+    focalOrigin: '22% 64%',
     zoomStart: 2.25,
     zoomEnd: 2.6,
     vignetteClass: 'hc-vignette--street',
@@ -601,9 +599,9 @@ const SCENE_CONFIGS: Record<HotspotCutsceneId, SceneConfig> = {
   },
   vitrine_chuva: {
     imageSrc: './art/bg_westbridge_street.png',
-    focalOrigin: '42% 58%',
-    zoomStart: 2.3,
-    zoomEnd: 2.65,
+    focalOrigin: '74% 66%',
+    zoomStart: 2.25,
+    zoomEnd: 2.6,
     vignetteClass: 'hc-vignette--street',
     hasAmberGlow: true,
     foleyTimeSec: 0.45,
@@ -612,7 +610,7 @@ const SCENE_CONFIGS: Record<HotspotCutsceneId, SceneConfig> = {
   },
   banco_rua: {
     imageSrc: './art/bg_westbridge_street.png',
-    focalOrigin: '66% 72%',
+    focalOrigin: '60% 75%',
     zoomStart: 2.2,
     zoomEnd: 2.55,
     vignetteClass: 'hc-vignette--street',
@@ -622,9 +620,9 @@ const SCENE_CONFIGS: Record<HotspotCutsceneId, SceneConfig> = {
   },
   mala_aberta: {
     imageSrc: './art/bg_bedroom.png',
-    focalOrigin: '84% 86%',
-    zoomStart: 2.2,
-    zoomEnd: 2.55,
+    focalOrigin: '40% 80%',
+    zoomStart: 2.25,
+    zoomEnd: 2.6,
     vignetteClass: 'hc-vignette--warm',
     foleyTimeSec: 0.45,
     foleyKind: 'paper',
@@ -632,7 +630,7 @@ const SCENE_CONFIGS: Record<HotspotCutsceneId, SceneConfig> = {
   },
   espelho_quarto: {
     imageSrc: './art/bg_bedroom.png',
-    focalOrigin: '41% 46%',
+    focalOrigin: '52% 52%',
     zoomStart: 2.3,
     zoomEnd: 2.65,
     vignetteClass: 'hc-vignette--warm',
@@ -642,7 +640,7 @@ const SCENE_CONFIGS: Record<HotspotCutsceneId, SceneConfig> = {
   },
   escrivaninha_quarto: {
     imageSrc: './art/bg_bedroom.png',
-    focalOrigin: '86% 62%',
+    focalOrigin: '88% 66%',
     zoomStart: 2.2,
     zoomEnd: 2.55,
     vignetteClass: 'hc-vignette--warm',
@@ -652,7 +650,7 @@ const SCENE_CONFIGS: Record<HotspotCutsceneId, SceneConfig> = {
   },
   agua_rio: {
     imageSrc: './art/bg_riverside_park.png',
-    focalOrigin: '72% 68%',
+    focalOrigin: '54% 60%',
     zoomStart: 2.15,
     zoomEnd: 2.5,
     vignetteClass: 'hc-vignette--street',
@@ -662,7 +660,7 @@ const SCENE_CONFIGS: Record<HotspotCutsceneId, SceneConfig> = {
   },
   banco_iniciais: {
     imageSrc: './art/bg_riverside_park.png',
-    focalOrigin: '18% 76%',
+    focalOrigin: '30% 76%',
     zoomStart: 2.2,
     zoomEnd: 2.55,
     vignetteClass: 'hc-vignette--warm',
@@ -672,7 +670,7 @@ const SCENE_CONFIGS: Record<HotspotCutsceneId, SceneConfig> = {
   },
   ponte_pedra: {
     imageSrc: './art/bg_riverside_park.png',
-    focalOrigin: '48% 48%',
+    focalOrigin: '34% 50%',
     zoomStart: 2.1,
     zoomEnd: 2.45,
     vignetteClass: 'hc-vignette--street',

@@ -1,5 +1,12 @@
 import './styles.css';
-import { AudioEngine, type AudioBusName, type SceneAtmosphere } from './audio';
+import {
+  AudioEngine,
+  playEmotionalCatharsis,
+  playHeartbreakChord,
+  playJealousyTension,
+  type AudioBusName,
+  type SceneAtmosphere,
+} from './audio';
 import { CUTSCENES, type CutsceneDefinition, type CutsceneId } from './cutscenes';
 import { mountBreathingMiniGame, mountThroatWiresMiniGame } from './auraMinigames';
 import { mountMiniGame, type MiniGameId, type MiniGameResult } from './minigames';
@@ -22,13 +29,57 @@ import { ACT2_NODES, ACT2_START_NODE_ID } from './story/act2';
 import { ACT3_NODES, ACT3_START_NODE_ID, DREAM_START_NODE_ID } from './story/act3';
 import { ACT4_NODES, ACT4_START_NODE_ID, resolveAct4Partner } from './story/act4';
 import { ACT5_NODES, ACT5_START_NODE_ID } from './story/act5';
+import { ACT6_NODES, ACT6_START_NODE_ID } from './story/act6';
+import { ACT7_NODES, ACT7_START_NODE_ID } from './story/act7';
+import { ACT8_NODES, CAP8_START_NODE_ID } from './story/act8';
+import {
+  ACT9_10_NODES,
+  CAP9_START_NODE_ID,
+  CAP10_START_NODE_ID,
+  resolveSecondaryPartner,
+} from './story/act9_10';
+import {
+  ACT11_13_NODES,
+  CAP11_START_NODE_ID,
+  CAP12_START_NODE_ID,
+  CAP13_START_NODE_ID,
+} from './story/act11_13';
+import {
+  ACT14_15_NODES,
+  CAP14_START_NODE_ID,
+  CAP15_START_NODE_ID,
+} from './story/act14_15';
+import {
+  ACT16_18_NODES,
+  CAP16_START_NODE_ID,
+  CAP17_START_NODE_ID,
+  CAP18_START_NODE_ID,
+} from './story/act16_18';
+import {
+  ACT19_20_NODES,
+  CAP19_START_NODE_ID,
+  CAP20_START_NODE_ID,
+} from './story/act19_20';
+import {
+  ACT21_23_NODES,
+  CAP21_START_NODE_ID,
+  CAP22_START_NODE_ID,
+  CAP23_START_NODE_ID,
+} from './story/act21_23';
+import {
+  ACT24_25_NODES,
+  CAP24_START_NODE_ID,
+  CAP25_START_NODE_ID,
+} from './story/act24_25';
 import type {
   AuraInterferenceConfig,
   CharacterId,
   ChoiceOption,
+  EndingId,
   GameState,
   Gender,
   HotspotItem,
+  RomancePartnerId,
   StoryNode,
 } from './types';
 import {
@@ -42,10 +93,37 @@ import {
   exportSaveJson,
   getSaveSummary,
   hasSave,
+  importSaveJson,
   loadFromSlot,
   saveToSlot,
+  setValidNodeIds,
 } from './state';
+import {
+  ACHIEVEMENTS,
+  loadUnlockedAchievements,
+  unlockAchievement,
+  type AchievementId,
+} from './achievements';
+import { hapticPulse } from './gameFeel';
+import { startGamepadBridge } from './gamepad';
+import {
+  createActionRateLimiter,
+  gameStateGuard,
+  initRuntimeSecurity,
+  isTrustedInput,
+  readSecureStorage,
+  removeSecureStorage,
+  safeEscapeHtml,
+  secureNow,
+  writeSecureStorage,
+} from './security';
 import { loadPortraitDataUrl, resolveFirstValidArt } from './artProcessor';
+import {
+  EVOLVING_CHARACTERS,
+  getCharacterEra,
+  getEraLabel,
+  resolveCharacterSprite,
+} from './characterEvolution';
 import {
   World2D,
   type NpcId,
@@ -65,7 +143,7 @@ type ActiveModal =
   | 'chapters'
   | 'credits'
   | 'settings';
-type GalleryTab = 'backdrop' | 'portrait' | 'pixel';
+type GalleryTab = 'backdrop' | 'portrait' | 'pixel' | 'achievements' | 'jukebox';
 
 interface GalleryItem {
   title: string;
@@ -93,6 +171,9 @@ const PORTRAIT_PATHS: Record<Exclude<CharacterId, 'narrator'>, (g: Gender) => st
   noah: () => ['./art/pixel_noah.png'],
   lucas: () => ['./art/pixel_lucas.png'],
   chloe: () => ['./art/pixel_chloe.png'],
+  leo: () => ['./art/pixel_leo.png'],
+  clara: () => ['./art/pixel_clara.png'],
+  arthur: () => ['./art/pixel_arthur.png'],
   aura: () => [],
 };
 
@@ -112,6 +193,9 @@ const CONCEPT_ART_CANDIDATES: Record<Exclude<CharacterId, 'narrator'>, (g: Gende
   noah: () => ['./art/char_noah.png', './art/noah.png', './art/pixel_noah.png'],
   lucas: () => ['./art/char_lucas.png', './art/lucas.png', './art/pixel_lucas.png'],
   chloe: () => ['./art/char_chloe.png', './art/chloe.png', './art/pixel_chloe.png'],
+  leo: () => ['./art/pixel_leo.png'],
+  clara: () => ['./art/pixel_clara.png'],
+  arthur: () => ['./art/pixel_arthur.png'],
   aura: () => [],
 };
 
@@ -126,6 +210,9 @@ const DEFAULT_SPEAKER_NAMES: Record<CharacterId, (g: Gender) => string> = {
   noah: () => 'Noah Williams',
   lucas: () => 'Lucas Reed',
   chloe: () => 'Chloe Martin',
+  leo: () => 'Leo',
+  clara: () => 'Profa. Clara',
+  arthur: () => 'Arthur',
   aura: () => 'Voz Interior',
   narrator: () => '',
 };
@@ -163,6 +250,58 @@ const INTERACTABLE_WORLD_COORDS: Record<string, { x: number; y: number; z: numbe
   relogio_cap5: { x: -1.5, y: 2.25, z: -2.0 },
   armario_cap5: { x: 0.4, y: 1.9, z: -1.8 },
   exit_a5_courtyard: { x: 2.2, y: 1.85, z: -0.25 },
+  mural_cap6: { x: -1.45, y: 2.05, z: -2.0 },
+  janela_corredor_cap6: { x: 0.65, y: 2.1, z: -2.0 },
+  exit_a6_paranoia: { x: 2.15, y: 1.85, z: -0.25 },
+  banco_cap7: { x: -3.1, y: 1.25, z: -0.8 },
+  agua_cap7: { x: -1.35, y: 1.2, z: -1.0 },
+  exit_a7_partner: { x: -0.45, y: 1.65, z: -0.3 },
+  // Cap 8
+  botas_molhadas: { x: -2.6, y: 1.15, z: -0.9 },
+  quadro_no_escuro: { x: -1.05, y: 1.65, z: -1.6 },
+  caixa_documentos_0402: { x: 1.35, y: 1.2, z: -1.2 },
+  exit_a8_living_room: { x: 3.1, y: 1.9, z: -0.3 },
+  vitrine_madrugada: { x: -1.4, y: 1.95, z: -2.2 },
+  ponto_onibus_vazio: { x: 1.4, y: 1.65, z: -1.4 },
+  exit_a8_street_rain: { x: 3.4, y: 1.85, z: -0.25 },
+  armario_aberto_cap8: { x: -1.6, y: 1.9, z: -1.8 },
+  mural_limpo_cap8: { x: 0.7, y: 2.05, z: -2.0 },
+  exit_a8_chloe_noah: { x: 2.6, y: 1.85, z: -0.25 },
+  // Caps 16-25 hotspots
+  portao_a16: { x: -1.8, y: 1.75, z: -1.8 },
+  poca_a16: { x: 1.4, y: 1.1, z: -0.9 },
+  relogio_a16: { x: -1.2, y: 2.25, z: -2.0 },
+  armario_a16: { x: 1.5, y: 1.85, z: -1.7 },
+  caixa_lacrada_a17: { x: -2.1, y: 1.2, z: -1.2 },
+  quadro_a17: { x: 1.2, y: 1.65, z: -1.6 },
+  xicara_a18: { x: -1.1, y: 1.2, z: -0.7 },
+  vidro_cafe_a18: { x: 1.4, y: 1.95, z: -2.2 },
+  ponte_pedra_c19: { x: -1.5, y: 1.7, z: -1.4 },
+  agua_escura_c19: { x: 1.3, y: 1.2, z: -1.0 },
+  vitrine_sonho_c20: { x: -1.5, y: 1.95, z: -2.2 },
+  relogio_rua_c20: { x: 1.3, y: 2.2, z: -1.8 },
+  celular_cap21: { x: 1.8, y: 1.55, z: -1.1 },
+  espelho_cap21: { x: -1.4, y: 2.05, z: -1.6 },
+  caderno_cap21: { x: 0.2, y: 1.4, z: -1.2 },
+  armario_half_term: { x: -1.5, y: 1.85, z: -1.7 },
+  quadro_avisos_cap22: { x: 1.3, y: 2.05, z: -2.0 },
+  caixas_abertas_cap23: { x: -2.4, y: 1.15, z: -1.3 },
+  mesa_jantar_cap23: { x: 1.1, y: 1.2, z: -0.8 },
+  quadro_parede_cap23: { x: -0.8, y: 1.7, z: -1.6 },
+  janela_manha_cap25: { x: -1.7, y: 2.15, z: -2.1 },
+  caderno_escrivaninha_cap25: { x: 1.1, y: 1.55, z: -1.1 },
+  macaneta_quarto_cap25: { x: 2.7, y: 1.75, z: -0.7 },
+  // Caps 16-23 exploration exits
+  exit_a16_courtyard: { x: 3.1, y: 1.85, z: -0.25 },
+  exit_a16_corridor: { x: 3.0, y: 1.85, z: -0.25 },
+  exit_a17_box: { x: 2.8, y: 1.75, z: -0.3 },
+  exit_a18_booth: { x: 2.65, y: 1.85, z: -0.25 },
+  exit_a19_bridge: { x: 2.8, y: 1.75, z: -0.3 },
+  exit_a20_corridor: { x: 3.2, y: 1.85, z: -0.25 },
+  exit_a21_bedroom: { x: 3.0, y: 1.85, z: -0.3 },
+  exit_a22_courtyard: { x: 3.0, y: 1.85, z: -0.25 },
+  exit_a23_family: { x: 2.0, y: 2.02, z: -0.25 },
+  exit_a25_morning: { x: 3.4, y: 1.55, z: -1.2 },
 };
 
 const EXPLORATION_NODES: Record<string, ExplorationConfig> = {
@@ -229,6 +368,114 @@ const EXPLORATION_NODES: Record<string, ExplorationConfig> = {
     exitKind: 'exit',
     npcs: [],
   },
+  a6_03_corridor_whispers: {
+    hotspots: ACT6_NODES.a6_03_corridor_whispers?.hotspots ?? [],
+    exitId: 'exit_a6_paranoia',
+    exitLabel: 'Aproximar-se da roda no corredor',
+    exitKind: 'exit',
+    npcs: [],
+  },
+  a7_03_park_escape: {
+    hotspots: ACT7_NODES.a7_03_park_escape?.hotspots ?? [],
+    exitId: 'exit_a7_partner',
+    exitLabel: 'Sentar perto da ponte',
+    exitKind: 'exit',
+    npcs: [],
+  },
+  a8_03_living_room_dark_explore: {
+    hotspots: ACT8_NODES.a8_03_living_room_dark_explore?.hotspots ?? [],
+    exitId: 'exit_a8_living_room',
+    exitLabel: 'Ouvir a escada',
+    exitKind: 'exit',
+    npcs: [],
+  },
+  a8_10_midnight_street_explore: {
+    hotspots: ACT8_NODES.a8_10_midnight_street_explore?.hotspots ?? [],
+    exitId: 'exit_a8_street_rain',
+    exitLabel: 'Seguir pela chuva',
+    exitKind: 'exit',
+    npcs: [],
+  },
+  a8_18_thursday_college_explore: {
+    hotspots: ACT8_NODES.a8_18_thursday_college_explore?.hotspots ?? [],
+    exitId: 'exit_a8_chloe_noah',
+    exitLabel: 'Falar com Chloe e Noah',
+    exitKind: 'exit',
+    npcs: [],
+  },
+  a16_02_courtyard_echo: {
+    hotspots: ACT16_18_NODES.a16_02_courtyard_echo?.hotspots ?? [],
+    exitId: 'exit_a16_courtyard',
+    exitLabel: 'Entrar no corredor',
+    exitKind: 'exit',
+    npcs: [],
+  },
+  a16_03_corridor_clock: {
+    hotspots: ACT16_18_NODES.a16_03_corridor_clock?.hotspots ?? [],
+    exitId: 'exit_a16_corridor',
+    exitLabel: 'Seguir até os armários',
+    exitKind: 'exit',
+    npcs: [],
+  },
+  a17_01_old_boxes: {
+    hotspots: ACT16_18_NODES.a17_01_old_boxes?.hotspots ?? [],
+    exitId: 'exit_a17_box',
+    exitLabel: 'Aproximar-se da caixa',
+    exitKind: 'exit',
+    npcs: [],
+  },
+  a18_04_coffee_booth: {
+    hotspots: ACT16_18_NODES.a18_04_coffee_booth?.hotspots ?? [],
+    exitId: 'exit_a18_booth',
+    exitLabel: 'Tentar responder',
+    exitKind: 'exit',
+    npcs: [],
+  },
+  a19_01_river_night: {
+    hotspots: ACT19_20_NODES.a19_01_river_night?.hotspots ?? [],
+    exitId: 'exit_a19_bridge',
+    exitLabel: 'Subir para a ponte',
+    exitKind: 'exit',
+    npcs: [],
+  },
+  a20_02_street_threshold: {
+    hotspots: ACT19_20_NODES.a20_02_street_threshold?.hotspots ?? [],
+    exitId: 'exit_a20_corridor',
+    exitLabel: 'Entrar no corredor',
+    exitKind: 'exit',
+    npcs: [],
+  },
+  a21_02_bedroom_objects: {
+    hotspots: ACT21_23_NODES.a21_02_bedroom_objects?.hotspots ?? [],
+    exitId: 'exit_a21_bedroom',
+    exitLabel: 'Olhar o espelho',
+    exitKind: 'exit',
+    npcs: [],
+  },
+  a22_02_corridor_lockers: {
+    hotspots: ACT21_23_NODES.a22_02_corridor_lockers?.hotspots ?? [],
+    exitId: 'exit_a22_courtyard',
+    exitLabel: 'Encontrar Chloe e Noah',
+    exitKind: 'exit',
+    npcs: [],
+  },
+  a23_02_living_room_hotspots: {
+    hotspots: ACT21_23_NODES.a23_02_living_room_hotspots?.hotspots ?? [],
+    exitId: 'exit_a23_family',
+    exitLabel: 'Sentar com a família',
+    exitKind: 'exit',
+    npcs: [
+      { id: 'mother', x: 1.05, z: -0.25, active: false },
+      { id: 'father', x: 2.75, z: -0.25, active: false },
+    ],
+  },
+  a25_01_dawn_crossroads: {
+    hotspots: ACT24_25_NODES.a25_01_dawn_crossroads?.hotspots ?? [],
+    exitId: 'exit_a25_morning',
+    exitLabel: 'Seguir para o corredor',
+    exitKind: 'exit',
+    npcs: [],
+  },
 };
 
 const PSYCH_DREAD_NODES = new Set([
@@ -239,6 +486,13 @@ const PSYCH_DREAD_NODES = new Set([
   'a5_01_monday_clock',
   'a5_06_evening_mirror',
   'a5_07_act1_finale_aura',
+  'a6_01_tuesday_noise',
+  'a6_04_chloe_noah_misread',
+  'a6_07_tuesday_night_steps',
+  'a6_08_act6_aura_finale',
+  'a7_01_wednesday_dawn',
+  'a7_06_night_door',
+  'a7_07_act7_aura_finale',
 ]);
 
 const ACT4_PARTNER_NODES = new Set([
@@ -252,8 +506,243 @@ const ACT4_PARTNER_NODES = new Set([
   'a4_05e_stay_close',
 ]);
 
-// Controle de capítulos liberados na Demo pública (mude para 5 para liberar Caps 4 e 5)
+// Controle de capítulos liberados (mude para 3 para publicar uma demo pública até a Parte 3)
 const DEMO_MAX_CHAPTER = 3;
+
+interface ChapterMetaEntry {
+  startNodeId: string;
+  title: string;
+  actLabel: string;
+  period: string;
+  synopsis: string;
+  day: number;
+}
+
+const CHAPTER_META: Record<number, ChapterMetaEntry> = {
+  8: {
+    startNodeId: CAP8_START_NODE_ID,
+    title: 'A Verdade de 04:02',
+    actLabel: 'Ato II · O Ruído Sob a Pele',
+    period: 'Semana 5 · Quinta, Madrugada',
+    synopsis:
+      'A porta aberta à meia-noite, o confronto na sala escura, a vigília das 04:02 e a memória exata do trem da mudança.',
+    day: 32,
+  },
+  9: {
+    startNodeId: CAP9_START_NODE_ID,
+    title: 'O Peso do Ciúme',
+    actLabel: 'Ato II · O Ruído Sob a Pele',
+    period: 'Semana 5 · Sexta-feira',
+    synopsis:
+      'Um café reservado no Corner Coffee, mensagens silenciadas e a primeira rachadura de ciúme na High Street.',
+    day: 35,
+  },
+  10: {
+    startNodeId: CAP10_START_NODE_ID,
+    title: 'Ruído Sob a Pele',
+    actLabel: 'Ato II · Clímax do Ato II',
+    period: 'Semana 6 · Segunda-feira',
+    synopsis:
+      'A pressão no corredor do College, o rascunho fantasma no celular e o reflexo que atrasa na janela do quarto.',
+    day: 38,
+  },
+  11: {
+    startNodeId: CAP11_START_NODE_ID,
+    title: 'A Segunda Chave',
+    actLabel: 'Ato III · A Fissura',
+    period: 'Inverno · Meses Depois · Sexta, Entardecer',
+    synopsis:
+      'Abrigo da chuva no Corner Coffee e uma confissão inesperada que testa até onde você protege quem ama.',
+    day: 47,
+  },
+  12: {
+    startNodeId: CAP12_START_NODE_ID,
+    title: 'Mensagens Apagadas',
+    actLabel: 'Ato III · A Fissura',
+    period: 'Inverno · Meses Depois · Sábado',
+    synopsis:
+      'Olhares no pátio de revisão, cadernos com tinta das três da manhã e a cobrança direta perto do portão.',
+    day: 48,
+  },
+  13: {
+    startNodeId: CAP13_START_NODE_ID,
+    title: 'Espelho Rachado',
+    actLabel: 'Ato III · A Fissura',
+    period: 'Inverno · Meses Depois · Segunda-feira',
+    synopsis:
+      'O corredor sem ar entre os armários e uma rachadura nova dividindo o reflexo do quarto antes da meia-noite.',
+    day: 50,
+  },
+  14: {
+    startNodeId: CAP14_START_NODE_ID,
+    title: 'Tempestade na High Street',
+    actLabel: 'Ato III · A Fissura',
+    period: 'Inverno · Meses Depois · Sexta-feira',
+    synopsis:
+      'O acerto sob o temporal na High Street, a casa que parece escutar atrás das paredes e o quadro fora do prumo.',
+    day: 54,
+  },
+  15: {
+    startNodeId: CAP15_START_NODE_ID,
+    title: 'A Fissura Aberta',
+    actLabel: 'Ato III · Clímax do Ato III',
+    period: 'Inverno · Meses Depois · Madrugada',
+    synopsis:
+      'Caixas antigas na sala, o confronto aberto no quarto e a decisão entre pedir ajuda real ou selar as portas.',
+    day: 55,
+  },
+  16: {
+    startNodeId: CAP16_START_NODE_ID,
+    title: '04:02 de Novo',
+    actLabel: 'Ato IV · O Peso da Verdade',
+    period: 'Inverno · Meses Depois · Manhã Travada',
+    synopsis:
+      'Um pátio imóvel sob o relógio parado em 04:02 e falas repetidas como roteiro no corredor do College.',
+    day: 56,
+  },
+  17: {
+    startNodeId: CAP17_START_NODE_ID,
+    title: 'O Que Ficou no Trem',
+    actLabel: 'Ato IV · O Peso da Verdade',
+    period: 'Inverno · Meses Depois · Fim de Tarde',
+    synopsis:
+      'A última caixa lacrada com seu pai e sua irmã, uma fotografia antiga e o luto real pela despedida interrompida.',
+    day: 57,
+  },
+  18: {
+    startNodeId: CAP18_START_NODE_ID,
+    title: 'Duas Vozes na Mesma Sala',
+    actLabel: 'Ato IV · O Peso da Verdade',
+    period: 'Inverno · Meses Depois · Manhã no Café',
+    synopsis:
+      'Quando outra voz tenta responder pela sua boca diante de quem espera você falar de verdade.',
+    day: 58,
+  },
+  19: {
+    startNodeId: CAP19_START_NODE_ID,
+    title: 'Ponte Sem Margem',
+    actLabel: 'Ato IV · O Peso da Verdade',
+    period: 'Primavera · 1 Ano Depois · Noite no Rio',
+    synopsis:
+      'O encontro noturno sobre a ponte de pedra do Riverside Park onde perdão, promessa ou silêncio cobram seu peso.',
+    day: 59,
+  },
+  20: {
+    startNodeId: CAP20_START_NODE_ID,
+    title: 'O Lugar Onde Ninguém Está',
+    actLabel: 'Ato IV · Clímax do Ato IV',
+    period: 'Primavera · 1 Ano Depois · Madrugada',
+    synopsis:
+      'O retorno ao corredor do sonho cara a cara com a silhueta até o relógio finalmente virar para 04:03.',
+    day: 60,
+  },
+  21: {
+    startNodeId: CAP21_START_NODE_ID,
+    title: 'Manhã de Vidro',
+    actLabel: 'Ato V · Depois da Chuva',
+    period: 'Primavera · 1 Ano Depois · Sexta, Manhã',
+    synopsis:
+      'O dia seguinte à travessia do corredor, o espelho em tempo real e a saída para o último dia antes do recesso.',
+    day: 61,
+  },
+  22: {
+    startNodeId: CAP22_START_NODE_ID,
+    title: 'Última Chuva no College',
+    actLabel: 'Ato V · Depois da Chuva',
+    period: 'Primavera · 1 Ano Depois · Sexta, Tarde',
+    synopsis:
+      'Armários esvaziados para o half-term, despedida com Chloe e Noah e a conversa decisiva no portão.',
+    day: 62,
+  },
+  23: {
+    startNodeId: CAP23_START_NODE_ID,
+    title: 'As Caixas Abertas',
+    actLabel: 'Ato V · Depois da Chuva',
+    period: 'Primavera · 1 Ano Depois · Noite em Casa',
+    synopsis:
+      'A sala finalmente desempacotada em família e o gesto de endireitar — ou deixar torto — o quadro na parede.',
+    day: 63,
+  },
+  24: {
+    startNodeId: CAP24_START_NODE_ID,
+    title: 'Entre Linhas',
+    actLabel: 'Ato V · O Confronto Final',
+    period: 'Primavera · 1 Ano Depois · Meia-Noite',
+    synopsis:
+      'O último confronto com a própria voz interior diante de tudo o que você enfrentou ou ocultou em Westbridge.',
+    day: 64,
+  },
+  25: {
+    startNodeId: CAP25_START_NODE_ID,
+    title: 'Depois da Chuva',
+    actLabel: 'Ato V · Epílogo Final',
+    period: 'Primavera · 1 Ano Depois · Amanhecer',
+    synopsis:
+      'A manhã limpa depois da tempestade: seis caminhos possíveis conforme a história que você construiu.',
+    day: 65,
+  },
+};
+
+const ACTIVE_PARTNER_NODES_CAP8_25 = new Set([
+  'a8_11a_partner_in_rain',
+  'a8_12_partner_sabotaged_choice',
+  'a8_13a_anchor_vow',
+  'a9_06_street_encounter',
+  'a9_07a_warm_reassurance',
+  'a9_07b_jealousy_confrontation',
+  'a10_04_partner_fallout',
+  'a10_05a_fragile_truce',
+  'a10_05b_cold_distance',
+  'a12_05a_jealousy_ask',
+  'a13_03_wires_choke',
+  'a13_04a_voice_broken_through',
+  'a14_02a_betrayal_discovery',
+  'a14_03a_betrayal_confrontation',
+  'a14_04a_betrayal_confess',
+  'a14_04b_betrayal_breakup',
+  'a14_02b_loyal_shelter',
+  'a14_03b_loyal_moment',
+  'a18_02_corridor_intercept',
+  'a18_03a_walk_coffee',
+  'a18_03b_pulled_coffee',
+  'a18_04_coffee_booth',
+  'a18_05_two_voices_hijack',
+  'a18_06a_broke_static',
+  'a18_06b_ceded_noise',
+  'a19_03a_reckoning_meet',
+  'a19_04a_reckoning_choice',
+  'a19_05a_reckoning_aftermath',
+  'a19_03b_loyal_meet',
+  'a19_04b_loyal_promise',
+  'a19_05b_loyal_aftermath',
+  'a22_05_partner_courtyard',
+  'a22_06a_partner_held',
+  'a22_06b_partner_distance',
+  'a22_06c_painful_nod',
+  'a25_end_ancora_1',
+  'a25_end_ancora_2',
+  'a25_end_ancora_3',
+  'a25_end_ancora_4',
+  'a25_end_cinzas_1',
+]);
+
+const SECONDARY_PARTNER_NODES_CAP8_25 = new Set([
+  'a9_01_friday_cafe',
+  'a9_02_close_booth',
+  'a9_03_phone_buzz',
+  'a9_04a_transparent_reply',
+  'a9_04b_silenced_phone',
+  'a9_04c_secret_flirt',
+  'a9_05_coffee_exit',
+  'a11_01_dusk_temptation',
+  'a11_02_coffee_shelter',
+  'a11_03_rain_confession',
+  'a11_04a_loyal_boundary',
+  'a11_04b_secret_kiss',
+  'a11_04c_single_start',
+  'a11_04d_single_guarded',
+  'a12_04_college_courtyard',
+]);
 
 const ACT5_PARTNER_NODES = new Set([
   'a5_03_partner_check',
@@ -265,10 +754,23 @@ const ACT5_PARTNER_NODES = new Set([
   'a5_05b_hid_truth',
 ]);
 
+const ACT6_PARTNER_NODES = new Set([
+  'a6_05_partner_tension',
+  'a6_06a_anchor_moment',
+  'a6_06b_crack_in_trust',
+]);
+
+const ACT7_PARTNER_NODES = new Set([
+  'a7_04_partner_crossroads',
+  'a7_05a_partner_stays',
+  'a7_05b_partner_leaves',
+]);
+
 type ExtraAudioMethods = {
   playPsychologicalDread?: (n?: number) => void;
   playMemoryGlitch?: () => void;
   playRomanceWarmth?: () => void;
+  playDoorKnock?: () => void;
 };
 
 const HUD_ICONS = {
@@ -358,6 +860,7 @@ function markIntroSeenInSession(): void {
 
 let screen: ScreenMode = hasSeenIntroInSession() ? 'title' : 'intro';
 let lastSyncedScreen: ScreenMode | null = null;
+let lastSyncedNodeId: string | null = null;
 let selectedGender: Gender = 'fem';
 let gameState: GameState | null = null;
 let activeModal: ActiveModal = 'none';
@@ -367,6 +870,23 @@ let gameSettings: GameSettings = loadGameSettings();
 let activeHotspotNote: { label: string; text: string } | null = null;
 let lastRecordedNodeKey = '';
 let activeVoiceForNode = false;
+const unlockedSabotagedChoices = new Set<string>();
+let sabotagedHoldRaf: number | null = null;
+
+function clearSabotagedHoldTimer(): void {
+  if (sabotagedHoldRaf !== null) {
+    window.cancelAnimationFrame(sabotagedHoldRaf);
+    sabotagedHoldRaf = null;
+  }
+}
+
+function getSabotagedKey(nodeId: string, choiceId: string): string {
+  return `${nodeId}:${choiceId}`;
+}
+
+function isSabotagedChoiceUnlocked(nodeId: string, choiceId: string): boolean {
+  return unlockedSabotagedChoices.has(getSabotagedKey(nodeId, choiceId));
+}
 
 function applyGameSettingsLive(): void {
   (
@@ -389,6 +909,8 @@ function applyGameSettingsLive(): void {
   );
   document.documentElement.dataset.reducedMotion = gameSettings.reducedMotion ? 'true' : 'false';
   document.documentElement.dataset.gfx = gameSettings.graphicsPreset;
+  document.documentElement.dataset.highContrast = gameSettings.highContrast ? 'true' : 'false';
+  document.documentElement.dataset.dyslexiaFont = gameSettings.dyslexiaFont ? 'true' : 'false';
 
   if (gameSettings.reducedMotion) {
     stageShellEl?.classList.remove('is-aura-shaking');
@@ -396,14 +918,112 @@ function applyGameSettingsLive(): void {
 }
 
 const SEEN_PHONE_STORAGE_KEY = 'entre_linhas_seen_phone_v1';
+const ENDINGS_STORAGE_KEY = 'entre_linhas_endings_v1';
+const MAX_CHAPTER_STORAGE_KEY = 'entre_linhas_max_chapter_v1';
+const DREAM_UNLOCKED_STORAGE_KEY = 'entre_linhas_dream_unlocked_v1';
+const ALL_ENDING_IDS: readonly EndingId[] = Object.freeze([
+  'ancora',
+  'eco_compartilhado',
+  'cinzas_no_bolso',
+  'vidro_fechado',
+  'corredor_sem_fim',
+  'mala_pronta',
+]);
+
+const choiceRateLimiter = createActionRateLimiter(55);
+let lastTamperToastAt = 0;
+
+function verifyGameStateIntegrity(): boolean {
+  if (!gameState) return true;
+  if (gameStateGuard.verify(gameState)) return true;
+  const restored = gameStateGuard.restoreLastClean();
+  if (restored) {
+    gameState = restored;
+    syncWorldToCurrentState();
+    renderStageOnlyPreserveText();
+  }
+  return false;
+}
+
+function loadUnlockedEndings(): EndingId[] {
+  try {
+    const parsed = readSecureStorage<unknown>(ENDINGS_STORAGE_KEY);
+    if (!Array.isArray(parsed)) return [];
+    const validSet = new Set<string>(ALL_ENDING_IDS);
+    return Array.from(
+      new Set(
+        parsed.filter((item): item is EndingId => typeof item === 'string' && validSet.has(item)),
+      ),
+    );
+  } catch {
+    return [];
+  }
+}
+
+function triggerAchievement(id: AchievementId): void {
+  const { newlyUnlocked, achievement } = unlockAchievement(id);
+  if (!newlyUnlocked) return;
+  audio.playMiniGameStepSuccess();
+  hapticPulse('unlock', gameSettings.reducedMotion);
+  triggerActivityToast(`Conquista: ${achievement.icon} ${achievement.title}`);
+}
+
+function recordUnlockedEnding(endingId: EndingId): void {
+  if (gameState && !verifyGameStateIntegrity()) return;
+  const unlocked = loadUnlockedEndings();
+  if (!unlocked.includes(endingId)) {
+    unlocked.push(endingId);
+    writeSecureStorage(ENDINGS_STORAGE_KEY, unlocked);
+  }
+  triggerAchievement('first_ending');
+  if (unlocked.length >= ALL_ENDING_IDS.length) {
+    triggerAchievement('all_endings');
+  }
+}
+
+function loadHighestChapter(): number {
+  let stored = 1;
+  try {
+    const parsed = readSecureStorage<unknown>(MAX_CHAPTER_STORAGE_KEY);
+    if (typeof parsed === 'number' && Number.isFinite(parsed) && parsed >= 1) {
+      stored = Math.min(DEMO_MAX_CHAPTER, Math.floor(parsed));
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return Math.min(DEMO_MAX_CHAPTER, Math.max(1, stored, gameState?.chapter ?? 1));
+}
+
+function recordHighestChapter(chapter: number): void {
+  const normalized = Math.max(1, Math.min(DEMO_MAX_CHAPTER, Math.floor(chapter)));
+  const currentMax = loadHighestChapter();
+  const nextMax = Math.max(currentMax, normalized);
+  writeSecureStorage(MAX_CHAPTER_STORAGE_KEY, nextMax);
+}
+
+function isChapterUnlocked(chapter: number): boolean {
+  return chapter <= DEMO_MAX_CHAPTER && (chapter <= 1 || chapter <= loadHighestChapter());
+}
+
+function isDreamUnlocked(): boolean {
+  if (loadHighestChapter() >= 4) return true;
+  return (
+    readSecureStorage<boolean>(DREAM_UNLOCKED_STORAGE_KEY, { suppressTamperReport: true }) ===
+    true
+  );
+}
+
+function recordDreamUnlocked(): void {
+  writeSecureStorage(DREAM_UNLOCKED_STORAGE_KEY, true);
+}
 
 function loadSeenPhoneMsgIds(): Set<string> {
   try {
-    const raw = window.localStorage.getItem(SEEN_PHONE_STORAGE_KEY);
-    if (!raw) return new Set<string>();
-    const parsed = JSON.parse(raw);
+    const parsed = readSecureStorage<unknown>(SEEN_PHONE_STORAGE_KEY);
     if (Array.isArray(parsed)) {
-      return new Set<string>(parsed.filter((item): item is string => typeof item === 'string'));
+      return new Set<string>(
+        parsed.filter((item): item is string => typeof item === 'string').slice(0, 1000),
+      );
     }
   } catch {
     // Ignore storage read errors
@@ -412,23 +1032,12 @@ function loadSeenPhoneMsgIds(): Set<string> {
 }
 
 function saveSeenPhoneMsgIds(): void {
-  try {
-    window.localStorage.setItem(
-      SEEN_PHONE_STORAGE_KEY,
-      JSON.stringify(Array.from(seenPhoneMsgIds)),
-    );
-  } catch {
-    // Ignore storage write errors
-  }
+  writeSecureStorage(SEEN_PHONE_STORAGE_KEY, Array.from(seenPhoneMsgIds).slice(0, 1000));
 }
 
 function clearSeenPhoneMsgIds(): void {
   seenPhoneMsgIds.clear();
-  try {
-    window.localStorage.removeItem(SEEN_PHONE_STORAGE_KEY);
-  } catch {
-    // Ignore storage remove errors
-  }
+  removeSecureStorage(SEEN_PHONE_STORAGE_KEY);
 }
 
 const seenPhoneMsgIds = loadSeenPhoneMsgIds();
@@ -701,6 +1310,7 @@ function triggerAutosaveIndicator(): void {
 }
 
 function autosaveGameState(state: GameState, label: string): void {
+  gameStateGuard.seal(state);
   saveToSlot(AUTOSAVE_SLOT, state, label);
   triggerAutosaveIndicator();
 }
@@ -724,26 +1334,68 @@ function findForcedNegativeChoice(
 }
 
 function mapBackgroundToEnvironment(background: string): WorldEnvironment {
+  if (background.includes('living_room_night')) return 'living_room_night';
+  if (background.includes('living_room_settled')) return 'living_room_settled';
+  if (background.includes('bedroom_night')) return 'bedroom_night';
+  if (background.includes('corner_coffee_mourning')) return 'corner_coffee_mourning';
+  if (background.includes('corner_coffee_interior')) return 'corner_coffee_interior';
+  if (background.includes('train_station_0402')) return 'train_station_0402';
+  if (background.includes('old_city_street')) return 'old_city_street';
+  if (background.includes('library_westbridge')) return 'library_westbridge';
+  if (background.includes('kitchen_grief_night')) return 'kitchen_grief_night';
+  if (background.includes('kitchen_home')) return 'kitchen_home';
+  if (background.includes('art_studio_maya')) return 'art_studio_maya';
+  if (background.includes('rooftop_overlook')) return 'rooftop_overlook';
   if (background.includes('bg_bedroom.png') || background.includes('bedroom')) return 'bedroom';
   if (background.includes('bg_college_corridor.png') || background.includes('college_corridor')) {
     return 'college_corridor';
   }
+  if (background.includes('riverside_park_dusk')) return 'riverside_park_dusk';
   if (background.includes('bg_riverside_park.png') || background.includes('riverside_park')) {
     return 'riverside_park';
   }
+  if (background.includes('westbridge_street_night')) return 'westbridge_street_night';
   if (background.includes('westbridge_street')) return 'westbridge_street';
   if (background.includes('college')) return 'college';
   return 'living_room';
 }
 
+const ALL_NODES: Record<string, StoryNode> = {
+  ...ACT1_NODES,
+  ...ACT2_NODES,
+  ...ACT3_NODES,
+  ...ACT4_NODES,
+  ...ACT5_NODES,
+  ...ACT6_NODES,
+  ...ACT7_NODES,
+  ...ACT8_NODES,
+  ...ACT9_10_NODES,
+  ...ACT11_13_NODES,
+  ...ACT14_15_NODES,
+  ...ACT16_18_NODES,
+  ...ACT19_20_NODES,
+  ...ACT21_23_NODES,
+  ...ACT24_25_NODES,
+};
+
+setValidNodeIds(new Set(Object.keys(ALL_NODES)));
+
+initRuntimeSecurity({
+  onTamper: (event) => {
+    const now = secureNow();
+    if (now - lastTamperToastAt < 3500) return;
+    lastTamperToastAt = now;
+    if (event.reason === 'storage_tamper') {
+      triggerAuraToast('Registro alterado detectado e descartado por segurança.');
+    } else if (event.reason === 'memory_tamper') {
+      triggerAuraToast('Alteração de estado em memória bloqueada.');
+    } else if (event.reason === 'speedhack_detected' || event.reason === 'clock_hook') {
+      triggerAuraToast('Anomalia de relógio detectada. Cronômetro protegido.');
+    }
+  },
+});
+
 function getNode(nodeId: string): StoryNode {
-  const ALL_NODES: Record<string, StoryNode> = {
-    ...ACT1_NODES,
-    ...ACT2_NODES,
-    ...ACT3_NODES,
-    ...ACT4_NODES,
-    ...ACT5_NODES,
-  };
   return ALL_NODES[nodeId] ?? ALL_NODES[START_NODE_ID];
 }
 
@@ -776,16 +1428,52 @@ function isNpcId(id: CharacterId): id is NpcId {
     id === 'father' ||
     id === 'noah' ||
     id === 'lucas' ||
-    id === 'chloe'
+    id === 'chloe' ||
+    id === 'leo' ||
+    id === 'clara' ||
+    id === 'arthur'
   );
 }
 
 function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+  return safeEscapeHtml(value);
+}
+
+let autoPlayEnabled = false;
+let autoPlayTimer: number | null = null;
+
+function clearAutoPlayTimer(): void {
+  if (autoPlayTimer !== null) {
+    window.clearTimeout(autoPlayTimer);
+    autoPlayTimer = null;
+  }
+}
+
+function scheduleAutoPlayIfEligible(): void {
+  clearAutoPlayTimer();
+  if (!autoPlayEnabled || screen !== 'game' || activeModal !== 'none' || !gameState) return;
+  if (isTyping || activeCutscene || activeMiniGameCleanup || activeHotspotCutsceneCleanup) return;
+  const node = getNode(gameState.currentNodeId);
+  const choices = getVisibleChoices(node, gameState);
+  if (choices.length > 0 || isExplorationNode(gameState.currentNodeId)) return;
+
+  const readWaitMs = Math.max(1800, Math.min(5500, 1400 + fullDialogueText.length * 22));
+  autoPlayTimer = window.setTimeout(() => {
+    autoPlayTimer = null;
+    if (autoPlayEnabled && screen === 'game' && activeModal === 'none' && !isTyping) {
+      handleAdvance();
+    }
+  }, readWaitMs);
+}
+
+function toggleAutoPlay(): void {
+  autoPlayEnabled = !autoPlayEnabled;
+  if (!autoPlayEnabled) {
+    clearAutoPlayTimer();
+  } else {
+    scheduleAutoPlayIfEligible();
+  }
+  renderStageOnlyPreserveText();
 }
 
 function stopTypewriter(): void {
@@ -793,6 +1481,7 @@ function stopTypewriter(): void {
     window.clearTimeout(typewriterTimer);
     typewriterTimer = null;
   }
+  clearAutoPlayTimer();
   isTyping = false;
 }
 
@@ -804,6 +1493,7 @@ function finishTypewriterImmediately(): void {
     textEl.textContent = fullDialogueText;
   }
   updatePostTypewriterControls();
+  scheduleAutoPlayIfEligible();
 }
 
 function updatePostTypewriterControls(): void {
@@ -814,6 +1504,9 @@ function updatePostTypewriterControls(): void {
   }
   if (hintEl) {
     hintEl.style.visibility = isTyping ? 'hidden' : 'visible';
+  }
+  if (!isTyping) {
+    scheduleAutoPlayIfEligible();
   }
 }
 
@@ -931,6 +1624,15 @@ function getLatestSaveSlot(): string | null {
 
 function buildNpcSpecsForNode(node: StoryNode, exploreConfig: ExplorationConfig | null): WorldNpcSpec[] {
   if (exploreConfig) {
+    if (ACTIVE_PARTNER_NODES_CAP8_25.has(node.id) && gameState) {
+      const partner: RomancePartnerId =
+        gameState.romance?.activePartner ??
+        gameState.romance?.brokenWith ??
+        resolveAct4Partner(gameState);
+      if (!exploreConfig.npcs.some((n) => n.id === partner)) {
+        return [...exploreConfig.npcs, { id: partner, x: 1.65, z: -0.25, active: true }];
+      }
+    }
     return exploreConfig.npcs;
   }
 
@@ -963,9 +1665,28 @@ function buildNpcSpecsForNode(node: StoryNode, exploreConfig: ExplorationConfig 
       if (id === 'noah') return -2.1;
       if (id === 'lucas') return 2.1;
     }
-    if (node.id === 'a1_14b_family_dinner') {
+    if (
+      node.id === 'a1_14b_family_dinner' ||
+      node.id === 'a6_02_parents_hush' ||
+      node.id === 'a6_02a_parents_honest' ||
+      node.id === 'a6_02b_parents_quiet' ||
+      node.id === 'a7_05d_quiet_dinner' ||
+      node.id === 'a7_05e_dinner_soft' ||
+      node.id === 'a7_05f_dinner_retreat'
+    ) {
       if (id === 'mother') return -1.85;
       if (id === 'father') return 1.95;
+    }
+    if (
+      node.id === 'a6_04_chloe_noah_misread' ||
+      node.id === 'a6_04a_chloe_shocked' ||
+      node.id === 'a6_04b_reality_check' ||
+      node.id === 'a7_02d_college_hall' ||
+      node.id === 'a7_02e_summary_proof' ||
+      node.id === 'a7_02f_summary_mask'
+    ) {
+      if (id === 'chloe') return -1.85;
+      if (id === 'noah') return 1.85;
     }
     if (node.isOffscreen) return isLeft ? -1.45 : 1.55;
     if (
@@ -1034,23 +1755,91 @@ function buildNpcSpecsForNode(node: StoryNode, exploreConfig: ExplorationConfig 
     });
   }
 
-  if (gameState && (ACT4_PARTNER_NODES.has(node.id) || ACT5_PARTNER_NODES.has(node.id))) {
+  if (
+    gameState &&
+    (ACT4_PARTNER_NODES.has(node.id) ||
+      ACT5_PARTNER_NODES.has(node.id) ||
+      ACT6_PARTNER_NODES.has(node.id) ||
+      ACT7_PARTNER_NODES.has(node.id))
+  ) {
     const partner = resolveAct4Partner(gameState);
-    const isAct5Partner = ACT5_PARTNER_NODES.has(node.id);
+    const isAct5Or6Partner =
+      ACT5_PARTNER_NODES.has(node.id) || ACT6_PARTNER_NODES.has(node.id);
+    const isAct7Partner = ACT7_PARTNER_NODES.has(node.id);
     const isLucasParkDate =
-      !isAct5Partner &&
+      !isAct5Or6Partner &&
+      !isAct7Partner &&
       partner === 'lucas' &&
       (node.id === 'a4_05b_date_scene' ||
         node.id === 'a4_05c_confession_choice' ||
         node.id === 'a4_05d_dating_accepted' ||
         node.id === 'a4_05e_stay_close' ||
         node.background === 'bg_riverside_park.png');
-    const partnerX = isAct5Partner ? 1.65 : isLucasParkDate ? 0.95 : 2.1;
+    const partnerX = isAct7Partner ? -0.45 : isAct5Or6Partner ? 1.65 : isLucasParkDate ? -0.45 : 2.1;
     const existingIdx = specs.findIndex((s) => s.id === partner);
     if (existingIdx >= 0) {
       specs[existingIdx] = { id: partner, x: partnerX, z: -0.25, active: true };
     } else {
       specs.push({ id: partner, x: partnerX, z: -0.25, active: true });
+    }
+  } else if (gameState) {
+    const activePartner: RomancePartnerId =
+      gameState.romance?.activePartner ??
+      gameState.romance?.brokenWith ??
+      resolveAct4Partner(gameState);
+    const hasMidnightCap8Partner = Boolean(
+      gameState.flags.romance_namorando || gameState.flags.a7_abriu_parque,
+    );
+    const isCap8RainPartner =
+      hasMidnightCap8Partner &&
+      (node.id === 'a8_11a_partner_in_rain' ||
+        node.id === 'a8_12_partner_sabotaged_choice' ||
+        node.id === 'a8_13a_anchor_vow' ||
+        (node.id === 'a8_13b_rain_distance' && Boolean(gameState.flags.a8_afastou_chuva)));
+    const isCap12DatingSupport =
+      node.id === 'a12_05b_loyal_support' &&
+      Boolean(gameState.flags.romance_namorando || gameState.romance?.activePartner);
+    const isCap19BridgePartner =
+      node.id === 'a19_02_bridge_threshold' &&
+      Boolean(
+        (gameState.flags.romance_namorando || gameState.romance?.activePartner) &&
+          !gameState.flags.romance_terminou,
+      );
+
+    // Replace placeholder 'olivia' speaker/npc on a8..a25 partner nodes (never on Olivia's dedicated backstory node!)
+    for (let i = 0; i < specs.length; i++) {
+      if (
+        specs[i].id === 'olivia' &&
+        node.id !== 'a10_03c2_library_olivia_past' &&
+        (node.id.startsWith('a8_') ||
+          node.id.startsWith('a9_') ||
+          /^a(1\d|2[0-5])_/.test(node.id))
+      ) {
+        specs[i] = { ...specs[i], id: activePartner };
+      }
+    }
+
+    if (SECONDARY_PARTNER_NODES_CAP8_25.has(node.id)) {
+      const secondary = resolveSecondaryPartner(gameState);
+      if (!specs.some((s) => s.id === secondary)) {
+        const secX = node.background.includes('corner_coffee') ? 1.55 : 1.75;
+        specs.push({ id: secondary, x: secX, z: -0.25, active: true });
+      }
+    } else if (
+      isCap8RainPartner ||
+      isCap12DatingSupport ||
+      isCap19BridgePartner ||
+      (ACTIVE_PARTNER_NODES_CAP8_25.has(node.id) &&
+        node.id !== 'a8_11a_partner_in_rain' &&
+        node.id !== 'a8_12_partner_sabotaged_choice' &&
+        node.id !== 'a8_13a_anchor_vow')
+    ) {
+      if (!specs.some((s) => s.id === activePartner)) {
+        const isRiver = node.background.includes('riverside_park');
+        const hasChloe = specs.some((s) => s.id === 'chloe');
+        const partnerX = hasChloe ? -1.85 : isRiver ? -0.45 : 1.65;
+        specs.push({ id: activePartner, x: partnerX, z: -0.25, active: true });
+      }
     }
   }
 
@@ -1079,6 +1868,10 @@ function setWorldPlayerVisible(visible: boolean): void {
   (world2d as unknown as { setPlayerVisible?: (v: boolean) => void }).setPlayerVisible?.(visible);
 }
 
+function setWorldChapter(chapter: number): void {
+  (world2d as unknown as { setChapter?: (chapter: number) => void }).setChapter?.(chapter);
+}
+
 function setWorldDreamSilhouette(mode: 'off' | 'present' | 'fading'): void {
   (
     world2d as unknown as {
@@ -1092,6 +1885,7 @@ function syncWorldToCurrentState(): void {
     stageShellEl?.classList.remove('is-aura-shaking');
     stageShellEl?.classList.remove('is-psych-dread');
     atmosphereOverlayEl?.setAttribute('data-atmosphere', 'warm-morning');
+    setWorldChapter(1);
     world2d.setGender(selectedGender);
     world2d.setEnvironment('living_room', 'warm-morning');
     setWorldPlayerVisible(true);
@@ -1103,6 +1897,7 @@ function syncWorldToCurrentState(): void {
       world2d.setPlayerPosition(-0.75, 1);
     }
     lastSyncedScreen = screen;
+    lastSyncedNodeId = null;
     world2d.setVisibleNpcs([]);
     world2d.setInteractables([]);
     world2d.setMovementEnabled(false);
@@ -1112,13 +1907,23 @@ function syncWorldToCurrentState(): void {
 
   const node = getNode(gameState.currentNodeId);
   const prevEnv = world2d.getEnvironment();
-  const isLucasParkDate =
-    resolveAct4Partner(gameState) === 'lucas' &&
-    (node.id === 'a4_05b_date_scene' ||
-      node.id === 'a4_05c_confession_choice' ||
-      node.id === 'a4_05d_dating_accepted' ||
-      node.id === 'a4_05e_stay_close');
-  const env = isLucasParkDate ? 'riverside_park' : mapBackgroundToEnvironment(node.background);
+  const isAct4DateNode =
+    node.id === 'a4_05b_date_scene' ||
+    node.id === 'a4_05c_confession_choice' ||
+    node.id === 'a4_05d_dating_accepted' ||
+    node.id === 'a4_05e_stay_close';
+  const act4Partner = isAct4DateNode ? resolveAct4Partner(gameState) : null;
+  const env: WorldEnvironment = node.id.startsWith('a17_grief_')
+    ? 'kitchen_grief_night'
+    : node.id.startsWith('a20_arthur_')
+      ? 'corner_coffee_mourning'
+      : isAct4DateNode
+        ? act4Partner === 'lucas'
+          ? 'riverside_park_dusk'
+          : act4Partner === 'maya'
+            ? 'corner_coffee_interior'
+            : 'westbridge_street'
+        : mapBackgroundToEnvironment(node.background);
   const interference = getActiveInterference(node);
   const atmosphere =
     interference?.mode === 'breathe' ? 'subtle-aura' : (node.atmosphere ?? 'warm-morning');
@@ -1127,8 +1932,14 @@ function syncWorldToCurrentState(): void {
     'is-aura-shaking',
     !gameSettings.reducedMotion && Boolean(interference) && activeModal === 'none',
   );
-  stageShellEl?.classList.toggle('is-psych-dread', PSYCH_DREAD_NODES.has(node.id));
+  stageShellEl?.classList.toggle(
+    'is-psych-dread',
+    PSYCH_DREAD_NODES.has(node.id) ||
+      node.audioCue === 'dread' ||
+      Boolean(node.sabotagedChoice),
+  );
 
+  setWorldChapter(gameState.chapter);
   world2d.setGender(gameState.gender);
   world2d.setEnvironment(env, atmosphere);
   setWorldPlayerVisible(
@@ -1176,19 +1987,33 @@ function syncWorldToCurrentState(): void {
                       ? -1.8
                       : node.id === 'a3_11b_dream_corridor'
                         ? -1.4
-                        : env === 'westbridge_street'
+                        : env === 'westbridge_street' || env === 'westbridge_street_night'
                           ? -2.2
                           : 0;
     world2d.setPlayerPosition(startX, 1);
     lastSyncedScreen = 'game';
   }
 
-  if (node.id === 'a1_14b_family_dinner') {
+  if (
+    node.id === 'a1_14b_family_dinner' ||
+    node.id === 'a6_02_parents_hush' ||
+    node.id === 'a6_02a_parents_honest' ||
+    node.id === 'a6_02b_parents_quiet' ||
+    node.id === 'a7_05d_quiet_dinner' ||
+    node.id === 'a7_05e_dinner_soft' ||
+    node.id === 'a7_05f_dinner_retreat'
+  ) {
     world2d.setPlayerPosition(-0.15, 1);
   } else if (
     node.id === 'a3_03_group_noah_lucas' ||
     node.id === 'a3_04_noah_conflict' ||
-    node.id === 'a3_05_study_session'
+    node.id === 'a3_05_study_session' ||
+    node.id === 'a6_04_chloe_noah_misread' ||
+    node.id === 'a6_04a_chloe_shocked' ||
+    node.id === 'a6_04b_reality_check' ||
+    node.id === 'a7_02d_college_hall' ||
+    node.id === 'a7_02e_summary_proof' ||
+    node.id === 'a7_02f_summary_mask'
   ) {
     world2d.setPlayerPosition(0.05, 1);
   }
@@ -1203,26 +2028,29 @@ function syncWorldToCurrentState(): void {
     node.id !== 'a3_09_offscreen_corridor' &&
     !node.isOffscreen;
 
-  if (!exploreConfig && isPlayerShown && npcSpecs.length > 0) {
+  if ((!exploreConfig || lastSyncedNodeId !== node.id) && isPlayerShown && npcSpecs.length > 0) {
     let px = world2d.getPlayerX();
     const minDist = 1.25;
     const maxDist = 2.25;
     const tooClose = npcSpecs.some((npc) => Math.abs(npc.x - px) < minDist);
     if (tooClose) {
       const avgNpcX = npcSpecs.reduce((sum, n) => sum + n.x, 0) / npcSpecs.length;
-      const candidateX = avgNpcX >= 0 ? avgNpcX - 1.55 : avgNpcX + 1.55;
+      const candidateX = env === 'riverside_park_dusk' ? avgNpcX - 1.55 : avgNpcX >= 0 ? avgNpcX - 1.55 : avgNpcX + 1.55;
       const candidateStillClose = npcSpecs.some((npc) => Math.abs(npc.x - candidateX) < minDist);
-      px = candidateStillClose ? 0 : candidateX;
+      const zeroCrowded = npcSpecs.some((npc) => Math.abs(npc.x - 0) < minDist);
+      const fallbackX = env === 'riverside_park_dusk' ? -2.2 : zeroCrowded ? -2.4 : 0;
+      px = candidateStillClose ? fallbackX : candidateX;
       world2d.setPlayerPosition(px, avgNpcX >= px ? 1 : -1);
-    } else if (npcSpecs.length === 1) {
+    } else if (!exploreConfig && npcSpecs.length === 1) {
       const targetNpc = npcSpecs[0];
       if (Math.abs(targetNpc.x - px) > maxDist) {
-        const approachDir = targetNpc.x >= -1.0 ? -1 : 1;
+        const approachDir = env === 'riverside_park_dusk' ? -1 : targetNpc.x >= -1.0 ? -1 : 1;
         px = targetNpc.x + approachDir * 1.55;
         world2d.setPlayerPosition(px, targetNpc.x >= px ? 1 : -1);
       }
     }
   }
+  lastSyncedNodeId = node.id;
 
   world2d.setVisibleNpcs(npcSpecs);
 
@@ -1466,6 +2294,34 @@ function applyCutsceneBeat(index: number): void {
     atmosphereOverlayEl?.setAttribute('data-atmosphere', nextAtmo);
     world2d.setEnvironment(nextEnv, nextAtmo);
     audio.setSceneAudio(nextEnv, nextAtmo);
+  }
+
+  const audioCue = (beat as { audioCue?: string }).audioCue;
+  if (audioCue) {
+    const cueAudio = audio as unknown as {
+      playPsychologicalDread?: (n?: number) => void;
+      playMemoryGlitch?: () => void;
+      playRomanceWarmth?: () => void;
+      playDoorKnock?: () => void;
+      playCutsceneSwell?: () => void;
+    };
+    switch (audioCue) {
+      case 'dread':
+        cueAudio.playPsychologicalDread?.(0.75);
+        break;
+      case 'glitch':
+        cueAudio.playMemoryGlitch?.();
+        break;
+      case 'warmth':
+        cueAudio.playRomanceWarmth?.();
+        break;
+      case 'knock':
+        cueAudio.playDoorKnock?.();
+        break;
+      case 'swell':
+        cueAudio.playCutsceneSwell?.();
+        break;
+    }
   }
 
   world2d.setGender(gender);
@@ -1830,6 +2686,11 @@ function playMiniGame(id: MiniGameId, onDone: () => void): void {
 
       if (!result.skipped) {
         audio.playMiniGameComplete();
+        hapticPulse('success', gameSettings.reducedMotion);
+        triggerAchievement('steady_hands');
+        if (result.perfect) {
+          triggerAchievement('flawless_focus');
+        }
       }
       triggerActivityToast(result.summaryText);
       onDone();
@@ -1898,6 +2759,8 @@ function startBreathingChallenge(node: StoryNode, interference: AuraInterference
 
       if (calmed) {
         audio.playMiniGameComplete();
+        hapticPulse('success', gameSettings.reducedMotion);
+        triggerAchievement('steady_breath');
         clearedAuraNodes.add(node.id);
         syncWorldToCurrentState();
         renderStageOnlyPreserveText();
@@ -1994,6 +2857,26 @@ function commitEnterNode(nodeId: string, resetHistoryRecording = false): void {
     nextFlags['__visited_a5_05a_told_truth'] = true;
   } else if (node.id === 'a5_05b_hid_truth') {
     nextFlags['__visited_a5_05b_hid_truth'] = true;
+  } else if (node.id === 'a6_02a_parents_honest') {
+    nextFlags['__visited_a6_02a_parents_honest'] = true;
+  } else if (node.id === 'a6_02b_parents_quiet') {
+    nextFlags['__visited_a6_02b_parents_quiet'] = true;
+  } else if (node.id === 'a6_04a_chloe_shocked') {
+    nextFlags['__visited_a6_04a_chloe_shocked'] = true;
+  } else if (node.id === 'a6_04b_reality_check') {
+    nextFlags['__visited_a6_04b_reality_check'] = true;
+  } else if (node.id === 'a6_06a_anchor_moment') {
+    nextFlags['__visited_a6_06a_anchor_moment'] = true;
+  } else if (node.id === 'a6_06b_crack_in_trust') {
+    nextFlags['__visited_a6_06b_crack_in_trust'] = true;
+  } else if (node.id === 'a7_02a_sister_ally') {
+    nextFlags['__visited_a7_02a_sister_ally'] = true;
+  } else if (node.id === 'a7_02b_sister_hurt') {
+    nextFlags['__visited_a7_02b_sister_hurt'] = true;
+  } else if (node.id === 'a7_05a_partner_stays') {
+    nextFlags['__visited_a7_05a_partner_stays'] = true;
+  } else if (node.id === 'a7_05b_partner_leaves') {
+    nextFlags['__visited_a7_05b_partner_leaves'] = true;
   }
 
   gameState = {
@@ -2006,26 +2889,75 @@ function commitEnterNode(nodeId: string, resetHistoryRecording = false): void {
   };
 
   activeHotspotNote = null;
+  recordHighestChapter(gameState.chapter);
+  if (node.id === DREAM_START_NODE_ID) {
+    recordDreamUnlocked();
+  }
+  if (node.endingId) {
+    recordUnlockedEnding(node.endingId);
+  }
+  setWorldChapter(gameState.chapter);
   autosaveGameState(gameState, `${node.locationLabel} · ${node.timeLabel}`);
   syncWorldToCurrentState();
   applyLiveNpcEntrances(node.id);
 
   const extraAudio = audio as unknown as ExtraAudioMethods;
-  if (node.id === 'a4_01_saturday_notebook' || node.id === 'a5_01_monday_clock') {
+  if (node.audioCue) {
+    switch (node.audioCue) {
+      case 'catharsis':
+        playEmotionalCatharsis();
+        break;
+      case 'jealousy':
+        playJealousyTension();
+        break;
+      case 'heartbreak':
+        playHeartbreakChord();
+        break;
+      case 'dread':
+        extraAudio.playPsychologicalDread?.(0.85);
+        break;
+      case 'glitch':
+        extraAudio.playMemoryGlitch?.();
+        break;
+      case 'warmth':
+        extraAudio.playRomanceWarmth?.();
+        break;
+      case 'knock':
+        extraAudio.playDoorKnock?.();
+        break;
+    }
+  } else if (
+    node.id === 'a4_01_saturday_notebook' ||
+    node.id === 'a5_01_monday_clock' ||
+    node.id === 'a6_01_tuesday_noise' ||
+    node.id === 'a7_01_wednesday_dawn' ||
+    node.id === 'a7_02e_summary_proof'
+  ) {
     extraAudio.playMemoryGlitch?.();
   } else if (
     node.id === 'a4_04_romance_moment' ||
     node.id === 'a4_05a_bond_held' ||
     node.id === 'a4_05d_dating_accepted' ||
-    node.id === 'a5_05a_told_truth'
+    node.id === 'a5_05a_told_truth' ||
+    node.id === 'a6_06a_anchor_moment' ||
+    node.id === 'a7_05a_partner_stays'
   ) {
     extraAudio.playRomanceWarmth?.();
+  } else if (node.id === 'a7_06_night_door' || node.id === 'a7_07_act7_aura_finale') {
+    extraAudio.playPsychologicalDread?.(0.95);
+  } else if (
+    node.id === 'a6_07_tuesday_night_steps' ||
+    node.id === 'a6_08_act6_aura_finale'
+  ) {
+    extraAudio.playPsychologicalDread?.(0.92);
   } else if (node.id === 'a5_06_evening_mirror' || node.id === 'a5_07_act1_finale_aura') {
     extraAudio.playPsychologicalDread?.(0.88);
   } else if (
     node.id === 'a3_10_pre_dream_bedroom' ||
     node.id === 'a4_06_evening_frame' ||
-    node.id === 'a4_07_ep4_aura_finale'
+    node.id === 'a4_07_ep4_aura_finale' ||
+    node.id === 'a6_02a_parents_honest' ||
+    node.id === 'a7_02_sister_witness'
   ) {
     extraAudio.playPsychologicalDread?.(0.75);
   }
@@ -2044,9 +2976,185 @@ function markSequencePlayed(flagKey: string): void {
       [flagKey]: true,
     },
   };
+  gameStateGuard.seal(gameState);
 }
 
-function enterNode(nodeId: string, resetHistoryRecording = false): void {
+interface TransitionCutsceneRule {
+  from?: readonly string[];
+  to: string;
+  flag: string;
+  cutsceneId: CutsceneId;
+}
+
+const TRANSITION_CUTSCENES: readonly TransitionCutsceneRule[] = [
+  // Cap 1
+  {
+    from: ['a1_05d_living_room_pause'],
+    to: 'a1_05e_father_arrival',
+    flag: '__seq_a1_05e_father_arrival',
+    cutsceneId: 'cs_father_arrival',
+  },
+  {
+    from: ['a1_14_offscreen_home'],
+    to: 'a1_14b_family_dinner',
+    flag: '__seq_a1_14b_family_dinner',
+    cutsceneId: 'cs_family_dinner',
+  },
+  // Cap 2
+  {
+    from: ['a2_05_high_street_afternoon'],
+    to: 'a2_06_maya_encounter',
+    flag: '__seq_a2_06_maya_encounter',
+    cutsceneId: 'cs_a2_maya_arrival',
+  },
+  // Cap 4
+  {
+    to: 'a4_01_saturday_notebook',
+    flag: '__seq_cs_a4_notebook_morning',
+    cutsceneId: 'cs_a4_notebook_morning',
+  },
+  {
+    from: ['a4_01b_house_departure'],
+    to: 'a4_02_high_street_echo',
+    flag: '__seq_a4_02_high_street_echo',
+    cutsceneId: 'cs_a4_street_echo',
+  },
+  {
+    from: ['a4_05c_dusk_return'],
+    to: 'a4_06_evening_frame',
+    flag: '__seq_a4_06_evening_frame',
+    cutsceneId: 'cs_a4_crooked_frame',
+  },
+  // Cap 5
+  {
+    from: ['a5_01a2_dawn_window'],
+    to: 'a5_01b_living_room_nail',
+    flag: '__seq_a5_01b_living_room_nail',
+    cutsceneId: 'cs_a5_nail_in_wall',
+  },
+  {
+    from: ['a5_01d_father_plaster_silence'],
+    to: 'a5_02_corridor_echo',
+    flag: '__seq_a5_02_corridor_echo',
+    cutsceneId: 'cs_a5_corridor_and_yard',
+  },
+  {
+    from: ['a5_05c_rain_walk_home'],
+    to: 'a5_06_evening_mirror',
+    flag: '__seq_a5_06_evening_mirror',
+    cutsceneId: 'cs_a5_mirror_dread',
+  },
+  // Cap 6
+  {
+    from: ['a6_01_tuesday_noise'],
+    to: 'a6_02_parents_hush',
+    flag: '__seq_a6_02_parents_hush',
+    cutsceneId: 'cs_a6_parents_hush',
+  },
+  {
+    from: ['a6_02e_college_gate_pause'],
+    to: 'a6_03_corridor_whispers',
+    flag: '__seq_a6_03_corridor_whispers',
+    cutsceneId: 'cs_a6_corridor_whispers',
+  },
+  {
+    from: ['a6_06e_bedroom_lock_ritual'],
+    to: 'a6_07_tuesday_night_steps',
+    flag: '__seq_a6_07_tuesday_night_steps',
+    cutsceneId: 'cs_a6_locked_door_steps',
+  },
+  // Cap 7
+  {
+    from: ['a7_01_wednesday_dawn'],
+    to: 'a7_02_sister_witness',
+    flag: '__seq_a7_02_sister_witness',
+    cutsceneId: 'cs_a7_sister_morning',
+  },
+  {
+    from: ['a7_02e_summary_proof', 'a7_02f_summary_mask'],
+    to: 'a7_03_park_escape',
+    flag: '__seq_a7_03_park_escape',
+    cutsceneId: 'cs_a7_park_dusk_walk',
+  },
+  {
+    from: ['a7_05c_dusk_street'],
+    to: 'a7_05d_quiet_dinner',
+    flag: '__seq_a7_05d_quiet_dinner',
+    cutsceneId: 'cs_a7_dusk_dinner',
+  },
+  {
+    from: ['a7_05e_dinner_soft', 'a7_05f_dinner_retreat'],
+    to: 'a7_06_night_door',
+    flag: '__seq_a7_06_night_door',
+    cutsceneId: 'cs_a7_midnight_knock',
+  },
+  // Cap 8
+  {
+    to: 'a8_01_open_the_door',
+    flag: '__seq_a8_01_open_the_door',
+    cutsceneId: 'cs_a8_midnight_door',
+  },
+  {
+    from: ['a8_10b_street_rain_crossroads'],
+    to: 'a8_11a_partner_in_rain',
+    flag: '__seq_a8_11a_partner_in_rain',
+    cutsceneId: 'cs_a8_rain_reunion',
+  },
+  // Cap 11
+  {
+    to: 'a11_01_dusk_temptation',
+    flag: '__seq_a11_01_dusk_temptation',
+    cutsceneId: 'cs_a11_dusk_temptation',
+  },
+  // Cap 14
+  {
+    from: ['a14_01_storm_afternoon'],
+    to: 'a14_02a_betrayal_discovery',
+    flag: '__seq_a14_02a_betrayal_discovery',
+    cutsceneId: 'cs_a14_betrayal_rain',
+  },
+  // Cap 16
+  {
+    to: 'a16_01_loop_morning',
+    flag: '__seq_a16_01_loop_morning',
+    cutsceneId: 'cs_a16_clock_loop',
+  },
+  // Cap 17
+  {
+    to: 'a17_grief_call_mother',
+    flag: '__seq_cs_a17_grandma_call',
+    cutsceneId: 'cs_a17_grandma_call',
+  },
+  // Cap 20
+  {
+    to: 'a20_01_return_corridor',
+    flag: '__seq_a20_01_return_corridor',
+    cutsceneId: 'cs_a20_corridor_return',
+  },
+  {
+    to: 'a20_arthur_closed_door',
+    flag: '__seq_cs_a20_arthur_closed_door',
+    cutsceneId: 'cs_a20_arthur_closed_door',
+  },
+  // Cap 24
+  {
+    to: 'a24_01_final_confrontation',
+    flag: '__seq_a24_01_final_confrontation',
+    cutsceneId: 'cs_a24_final_confrontation',
+  },
+  // Cap 25
+  {
+    to: 'a25_01_dawn_crossroads',
+    flag: '__seq_a25_01_dawn_crossroads',
+    cutsceneId: 'cs_a25_ending_dawn',
+  },
+];
+
+function enterNode(
+  nodeId: string,
+  resetHistoryRecording = false,
+  onEntered?: () => void,
+): void {
   if (!gameState) return;
   const fromNodeId = gameState.currentNodeId;
 
@@ -2318,7 +3426,77 @@ function enterNode(nodeId: string, resetHistoryRecording = false): void {
     return;
   }
 
+  if (
+    (nodeId === 'a8_15_alarm_0402_triggers' || nodeId === 'a16_03b_frozen_0402_study') &&
+    !gameState.flags[`__seq_${nodeId}`]
+  ) {
+    markSequencePlayed(`__seq_${nodeId}`);
+    playMiniGame('clock_0402', () => {
+      lastSyncedScreen = 'game';
+      commitEnterNode(nodeId, resetHistoryRecording);
+      onEntered?.();
+    });
+    return;
+  }
+
+  if (
+    nodeId === 'a12_02_living_room_table' &&
+    (gameState.flags['romance_traiu'] || gameState.romance?.betrayed) &&
+    !gameState.flags['__seq_a12_02_living_room_table']
+  ) {
+    markSequencePlayed('__seq_a12_02_living_room_table');
+    playMiniGame('delete_messages', () => {
+      lastSyncedScreen = 'game';
+      commitEnterNode('a12_02_living_room_table', resetHistoryRecording);
+      onEntered?.();
+    });
+    return;
+  }
+
+  if (
+    nodeId === 'a17_02b_childhood_mug' &&
+    !gameState.flags['__seq_a17_02b_childhood_mug']
+  ) {
+    markSequencePlayed('__seq_a17_02b_childhood_mug');
+    playMiniGame('unpack_memories', () => {
+      lastSyncedScreen = 'game';
+      commitEnterNode('a17_02b_childhood_mug', resetHistoryRecording);
+      onEntered?.();
+    });
+    return;
+  }
+
+  if (
+    (nodeId === 'a23_05_crooked_frame' || nodeId === 'a23_05_frame_choice') &&
+    !gameState.flags[`__seq_${nodeId}`]
+  ) {
+    markSequencePlayed(`__seq_${nodeId}`);
+    playMiniGame('frame_wall', () => {
+      lastSyncedScreen = 'game';
+      commitEnterNode(nodeId, resetHistoryRecording);
+      onEntered?.();
+    });
+    return;
+  }
+
+  const matchedCutscene = TRANSITION_CUTSCENES.find(
+    (rule) =>
+      rule.to === nodeId &&
+      (!rule.from || rule.from.includes(fromNodeId)) &&
+      !gameState?.flags[rule.flag],
+  );
+  if (matchedCutscene) {
+    markSequencePlayed(matchedCutscene.flag);
+    playCutscene(CUTSCENES[matchedCutscene.cutsceneId], () => {
+      lastSyncedScreen = 'game';
+      commitEnterNode(nodeId, resetHistoryRecording);
+      onEntered?.();
+    });
+    return;
+  }
+
   commitEnterNode(nodeId, resetHistoryRecording);
+  onEntered?.();
 }
 
 function handleChoiceSelect(choice: ChoiceOption): void {
@@ -2327,7 +3505,7 @@ function handleChoiceSelect(choice: ChoiceOption): void {
   const node = getNode(gameState.currentNodeId);
   gameState = applyChoiceEffects(gameState, choice, node.sceneId);
 
-  if (choice.flagToSet === 'romance_namorando' && gameState) {
+  if (choice.id === 'a4_date_accept' && choice.flagToSet === 'romance_namorando' && gameState) {
     const partner = resolveAct4Partner(gameState);
     const romance = gameState.romance ?? createInitialRomanceState();
     const prev = romance.routes[partner];
@@ -2374,7 +3552,21 @@ function handleChoiceSelect(choice: ChoiceOption): void {
 
 function attemptChoiceSelection(choice: ChoiceOption): void {
   if (!gameState) return;
+  if (!verifyGameStateIntegrity()) return;
+  if (!choiceRateLimiter.allow()) return;
   const node = getNode(gameState.currentNodeId);
+  const visible = getVisibleChoices(node, gameState);
+  if (!visible.some((c) => c.id === choice.id)) return;
+  const isSabotagedTarget = node.sabotagedChoice?.choiceId === choice.id;
+  if (isSabotagedTarget) {
+    if (!isSabotagedChoiceUnlocked(node.id, choice.id)) {
+      (audio as unknown as ExtraAudioMethods).playMemoryGlitch?.();
+      triggerAuraToast('Segure o botão para recuperar sua voz antes de escolher.');
+      return;
+    }
+    // Recovering a sabotaged choice already overcame the voice interference on this node
+    clearedAuraNodes.add(node.id);
+  }
   const interference = getActiveInterference(node);
   if (interference) {
     const isNegative = Boolean(
@@ -2397,6 +3589,7 @@ function attemptChoiceSelection(choice: ChoiceOption): void {
 
 function handleAdvance(): void {
   if (screen !== 'game' || activeModal !== 'none' || !gameState) return;
+  if (!verifyGameStateIntegrity()) return;
 
   if (isTyping) {
     finishTypewriterImmediately();
@@ -2412,8 +3605,28 @@ function handleAdvance(): void {
     node.isEndOfAct2 ||
     node.isEndOfAct3 ||
     node.isEndOfAct4 ||
-    node.isEndOfAct5
+    node.isEndOfAct5 ||
+    node.isEndOfAct6 ||
+    node.isEndOfAct7 ||
+    typeof node.endOfChapter === 'number' ||
+    Boolean(node.endingId)
   ) {
+    if (node.isEndOfAct1) recordHighestChapter(2);
+    if (node.isEndOfAct2) recordHighestChapter(3);
+    if (node.isEndOfAct3) {
+      recordDreamUnlocked();
+      recordHighestChapter(4);
+    }
+    if (node.isEndOfAct4) recordHighestChapter(5);
+    if (node.isEndOfAct5) recordHighestChapter(6);
+    if (node.isEndOfAct6) recordHighestChapter(7);
+    if (node.isEndOfAct7) recordHighestChapter(8);
+    if (typeof node.endOfChapter === 'number') {
+      recordHighestChapter(Math.min(DEMO_MAX_CHAPTER, node.endOfChapter + 1));
+    }
+    if (node.endingId) {
+      recordUnlockedEnding(node.endingId);
+    }
     activeModal = 'reflection';
     syncWorldToCurrentState();
     renderStageOnlyPreserveText();
@@ -2458,12 +3671,26 @@ function handleHotspotInspect(hotspot: HotspotItem): void {
     hotspot.id === 'vitrine_eco' ||
     hotspot.id === 'recado_mural' ||
     hotspot.id === 'relogio_cap5' ||
-    hotspot.id === 'armario_cap5'
+    hotspot.id === 'armario_cap5' ||
+    hotspot.id === 'mural_cap6' ||
+    hotspot.id === 'janela_corredor_cap6' ||
+    hotspot.id === 'banco_cap7' ||
+    hotspot.id === 'agua_cap7' ||
+    hotspot.id === 'quadro_no_escuro' ||
+    hotspot.id === 'caixa_documentos_0402' ||
+    hotspot.id === 'vitrine_madrugada' ||
+    hotspot.id === 'relogio_a16' ||
+    hotspot.id === 'vitrine_sonho_c20' ||
+    hotspot.id === 'espelho_cap21'
   ) {
     (audio as unknown as ExtraAudioMethods).playMemoryGlitch?.();
   }
   const observation = hotspot.description(gameState.gender, gameState);
   gameState = applyHotspotEffects(gameState, hotspot);
+  const inspectedCount = Object.values(gameState.inspectedHotspots).filter(Boolean).length;
+  if (inspectedCount >= 5) triggerAchievement('curious_eye');
+  if (inspectedCount >= 15) triggerAchievement('deep_observer');
+  hapticPulse('tap', gameSettings.reducedMotion);
   const node = getNode(gameState.currentNodeId);
   autosaveGameState(gameState, `${node.locationLabel} · ${node.timeLabel}`);
 
@@ -2526,7 +3753,10 @@ async function hydratePortraitCard(node: StoryNode, gender: Gender, gen: number)
     return;
   }
 
-  const candidates = PORTRAIT_PATHS[node.speaker](gender);
+  const chapter = gameState?.chapter ?? 1;
+  const evolvedSprite = resolveCharacterSprite(node.speaker, gender, chapter);
+  const fallbackCandidates = PORTRAIT_PATHS[node.speaker](gender);
+  const candidates = Array.from(new Set([evolvedSprite, ...fallbackCandidates]));
   const resolvedUrl = await resolveFirstValidArt(candidates, true);
   if (gen !== renderGeneration) return;
 
@@ -2550,9 +3780,33 @@ function buildGalleryItems(): GalleryItem[] {
       mode: 'backdrop',
     },
     {
+      title: 'Sala de Estar (Assentada) — Casa em Westbridge',
+      caption: 'A mesma sala semanas depois da mudança: caixas desfeitas, prateleiras ocupadas e luz de rotina.',
+      candidates: ['./art/bg_living_room_settled.png'],
+      mode: 'backdrop',
+    },
+    {
+      title: 'Sala de Estar — Noite',
+      caption: 'A sala de Westbridge ao cair da noite: abajur aceso, sombras longas no carpete e chuva calma lá fora.',
+      candidates: ['./art/bg_living_room_night.png'],
+      mode: 'backdrop',
+    },
+    {
       title: 'Westbridge High Street',
       caption: 'Rua comercial britânica sob céu nublado de outono: tijolos úmidos, Corner Coffee e placa da estação.',
       candidates: ['./art/bg_westbridge_street.png'],
+      mode: 'backdrop',
+    },
+    {
+      title: 'Westbridge High Street — Noite',
+      caption: 'A rua principal de Westbridge à noite: postes alaranjados no asfalto molhado e vitrines apagadas.',
+      candidates: ['./art/bg_westbridge_street_night.png'],
+      mode: 'backdrop',
+    },
+    {
+      title: 'Corner Coffee — Interior',
+      caption: 'Interior acolhedor do café de Westbridge: madeira quente, vapor de espresso e chuva na vitrine.',
+      candidates: ['./art/bg_corner_coffee_interior.png'],
       mode: 'backdrop',
     },
     {
@@ -2568,6 +3822,12 @@ function buildGalleryItems(): GalleryItem[] {
       mode: 'backdrop',
     },
     {
+      title: 'Quarto do Protagonista — Noite',
+      caption: 'Silêncio noturno no quarto em Westbridge: luz fria pela janela e sombras suaves antes do sono.',
+      candidates: ['./art/bg_bedroom_night.png'],
+      mode: 'backdrop',
+    },
+    {
       title: 'Corredor do College',
       caption: 'Corredor interno do Westbridge Sixth Form entre aulas, murais estudantis e armários metálicos.',
       candidates: ['./art/bg_college_corridor.png'],
@@ -2577,6 +3837,60 @@ function buildGalleryItems(): GalleryItem[] {
       title: 'Riverside Park',
       caption: 'Passeio arborizado à beira do rio em Westbridge, bancos úmidos e folhas de outono sob a brisa.',
       candidates: ['./art/bg_riverside_park.png'],
+      mode: 'backdrop',
+    },
+    {
+      title: 'Riverside Park — Entardecer',
+      caption: 'Ponte e margens do rio no crepúsculo em Westbridge: céu dourado-violáceo e reflexos calmos na água.',
+      candidates: ['./art/bg_riverside_park_dusk.png'],
+      mode: 'backdrop',
+    },
+    {
+      title: 'Estação de Trem (04:02)',
+      caption: 'Plataforma vazia da antiga estação sob lâmpadas frias no instante suspenso das quatro e dois.',
+      candidates: ['./art/bg_train_station_0402.png'],
+      mode: 'backdrop',
+    },
+    {
+      title: 'Rua da Cidade Antiga',
+      caption: 'Calçada e fachadas da antiga vizinhança onde os ecos da mudança ainda não fecharam.',
+      candidates: ['./art/bg_old_city_street.png'],
+      mode: 'backdrop',
+    },
+    {
+      title: 'Biblioteca de Westbridge',
+      caption: 'Estantes altas de madeira e luz amarela de mesa onde o silêncio pesa mais do que o estudo.',
+      candidates: ['./art/bg_library_westbridge.png'],
+      mode: 'backdrop',
+    },
+    {
+      title: 'Cozinha da Casa',
+      caption: 'Cozinha da casa em Westbridge: chaleira no balcão, canecas da manhã e conversas antes da saída.',
+      candidates: ['./art/bg_kitchen_home.png'],
+      mode: 'backdrop',
+    },
+    {
+      title: 'Ateliê de Arte da Maya',
+      caption: 'Espaço de trabalho de Maya entre telas, pincéis e luz oblíqua entrando pela janela do ateliê.',
+      candidates: ['./art/bg_art_studio_maya.png'],
+      mode: 'backdrop',
+    },
+    {
+      title: 'Mirante do Terraço',
+      caption: 'Terraço alto sobre Westbridge onde o vento noturno abre vista para os telhados e para o rio.',
+      candidates: ['./art/bg_rooftop_overlook.png'],
+      mode: 'backdrop',
+    },
+    {
+      title: 'Cozinha da Casa — Madrugada',
+      caption: 'A cozinha de Westbridge sob luz fria de madrugada: silêncio pesado e sombras longas sobre o balcão.',
+      candidates: ['./art/bg_kitchen_grief_night.png'],
+      mode: 'backdrop',
+    },
+    {
+      title: 'Corner Coffee — Manhã de Chuva',
+      caption: 'Calçada diante do Corner Coffee sob chuva fria e luz pálida após a perda.',
+      candidates: ['./art/bg_corner_coffee_mourning.png'],
       mode: 'backdrop',
     },
   ];
@@ -2673,6 +3987,24 @@ function buildGalleryItems(): GalleryItem[] {
       title: 'Chloe Martin — Pixel 2D',
       caption: 'Sprite de Chloe nos encontros de Westbridge.',
       candidates: ['./art/pixel_chloe.png'],
+      mode: 'pixel',
+    },
+    {
+      title: 'Leo — Pixel 2D',
+      caption: 'Sprite do melhor amigo deixado na plataforma às 04:02.',
+      candidates: ['./art/pixel_leo.png'],
+      mode: 'pixel',
+    },
+    {
+      title: 'Profa. Clara — Pixel 2D',
+      caption: 'Sprite da professora de literatura do Westbridge College.',
+      candidates: ['./art/pixel_clara.png'],
+      mode: 'pixel',
+    },
+    {
+      title: 'Arthur — Pixel 2D',
+      caption: 'Sprite do dono do Corner Coffee na High Street.',
+      candidates: ['./art/pixel_arthur.png'],
       mode: 'pixel',
     },
   ];
@@ -3141,7 +4473,7 @@ function buildAct5ReflectionProse(state: GameState): string[] {
     );
   } else if (hidTruth) {
     lines.push(
-      `Diante de ${partnerName}, você preferiu esconder tudo atrás de uma resposta ensaiada, guardando sozinho os cortes de memória para não deixar ninguém ver a rachadura.`,
+      `Diante de ${partnerName}, você preferiu esconder tudo atrás de uma resposta ensaiada, guardando ${state.gender === 'fem' ? 'sozinha' : 'sozinho'} os cortes de memória para não deixar ninguém ver a rachadura.`,
     );
   } else {
     lines.push(
@@ -3156,6 +4488,355 @@ function buildAct5ReflectionProse(state: GameState): string[] {
   return lines;
 }
 
+function buildAct6ReflectionProse(state: GameState): string[] {
+  const lines: string[] = [];
+  const partnerId = resolveAct4Partner(state);
+  const partnerNames: Record<ReturnType<typeof resolveAct4Partner>, string> = {
+    olivia: 'Olivia',
+    maya: 'Maya',
+    ethan: 'Ethan',
+    lucas: 'Lucas',
+  };
+  const partnerName = partnerNames[partnerId];
+
+  const parentsHonestFlag = ACT6_NODES.a6_02a_parents_honest?.flagToSet;
+  const parentsQuietFlag = ACT6_NODES.a6_02b_parents_quiet?.flagToSet;
+  const corridorShockedFlag = ACT6_NODES.a6_04a_chloe_shocked?.flagToSet;
+  const corridorRealityFlag = ACT6_NODES.a6_04b_reality_check?.flagToSet;
+  const anchorFlag = ACT6_NODES.a6_06a_anchor_moment?.flagToSet;
+  const crackFlag = ACT6_NODES.a6_06b_crack_in_trust?.flagToSet;
+
+  const parentsHonest = Boolean(
+    state.flags['__visited_a6_02a_parents_honest'] ||
+      (parentsHonestFlag && state.flags[parentsHonestFlag]),
+  );
+  const parentsQuiet = Boolean(
+    state.flags['__visited_a6_02b_parents_quiet'] ||
+      (parentsQuietFlag && state.flags[parentsQuietFlag]),
+  );
+  const corridorShocked = Boolean(
+    state.flags['__visited_a6_04a_chloe_shocked'] ||
+      (corridorShockedFlag && state.flags[corridorShockedFlag]),
+  );
+  const corridorReality = Boolean(
+    state.flags['__visited_a6_04b_reality_check'] ||
+      (corridorRealityFlag && state.flags[corridorRealityFlag]),
+  );
+  const anchorHeld = Boolean(
+    state.flags['__visited_a6_06a_anchor_moment'] ||
+      (anchorFlag && state.flags[anchorFlag]),
+  );
+  const trustCracked = Boolean(
+    state.flags['__visited_a6_06b_crack_in_trust'] ||
+      (crackFlag && state.flags[crackFlag]),
+  );
+
+  if (parentsHonest && !parentsQuiet) {
+    lines.push(
+      'Na manhã de terça-feira em casa, você quebrou a conversa interrompida dos seus pais e colocou na mesa o que ninguém estava dizendo — sentindo o ar da cozinha gelar antes mesmo de sair para a rua.',
+    );
+  } else if (parentsQuiet) {
+    lines.push(
+      'Na cozinha, quando seus pais cortaram a frase pela metade ao ouvir seus passos, você engoliu a pergunta e deixou o silêncio fechar o assunto antes que o nome da mudança voltasse.',
+    );
+  } else {
+    lines.push(
+      'Na abertura do Ato II, a conversa pela metade com seus pais na cozinha deixou claro que até dentro de casa existem coisas sendo ditas só quando você não está no cômodo.',
+    );
+  }
+
+  const corridorSpots: string[] = [];
+  if (state.inspectedHotspots['mural_cap6'] || state.flags['inspected_mural_cap6']) {
+    corridorSpots.push('o mural do corredor');
+  }
+  if (
+    state.inspectedHotspots['janela_corredor_cap6'] ||
+    state.flags['inspected_janela_corredor_cap6']
+  ) {
+    corridorSpots.push('a janela do corredor');
+  }
+  const corridorContext =
+    corridorSpots.length > 0 ? `Depois de reparar em ${corridorSpots.join(' e ')}, n` : 'N';
+
+  if (corridorShocked && !corridorReality) {
+    lines.push(
+      `${corridorContext}o corredor do College, você leu o riso baixo de Chloe e Noah como um ataque direto — deixando a paranoia falar mais alto e transformando uma roda comum num confronto que ninguém esperava.`,
+    );
+  } else if (corridorReality) {
+    lines.push(
+      `${corridorContext}o corredor do College, mesmo com o ruído apertando os ouvidos diante de Chloe e Noah, você respirou antes de reagir e checou o que realmente estava sendo dito.`,
+    );
+  } else {
+    lines.push(
+      `${corridorContext}o corredor do College, a roda entre Chloe e Noah testou até onde o ruído sob a pele consegue distorcer o olhar de quem passa perto.`,
+    );
+  }
+
+  if (anchorHeld && !trustCracked) {
+    lines.push(
+      `Mais tarde, diante de ${partnerName}, você segurou a confiança entre vocês sem deixar o medo ditar a resposta — mantendo uma âncora firme antes que os passos da noite de terça-feira começassem perto da janela.`,
+    );
+  } else if (trustCracked) {
+    lines.push(
+      `Diante de ${partnerName}, a desconfiança escapou antes que você pudesse segurar, abrindo uma rachadura visível entre vocês justo na noite em que passos estranhos voltaram a rondar o quarto.`,
+    );
+  } else {
+    lines.push(
+      `No encontro com ${partnerName}, a tensão do dia cobrou resposta antes de a noite de terça-feira fechar com passos e umidade junto à janela.`,
+    );
+  }
+
+  return lines;
+}
+
+function buildAct7ReflectionProse(state: GameState): string[] {
+  const lines: string[] = [];
+  const partnerId = resolveAct4Partner(state);
+  const partnerNames: Record<ReturnType<typeof resolveAct4Partner>, string> = {
+    olivia: 'Olivia',
+    maya: 'Maya',
+    ethan: 'Ethan',
+    lucas: 'Lucas',
+  };
+  const partnerName = partnerNames[partnerId];
+
+  const sisterDenied = Boolean(
+    state.flags['__visited_a7_02b_sister_hurt'] || state.flags['a7_negou_irma'],
+  );
+  const sisterAllied = Boolean(
+    !sisterDenied &&
+      (state.flags['__visited_a7_02a_sister_ally'] || state.flags['a7_admitiu_irma']),
+  );
+
+  if (sisterAllied) {
+    lines.push(
+      'Na madrugada de quarta-feira, quando sua irmã cruzou o corredor com os olhos presos nos seus, você parou de negar o que estava acontecendo — puxando-a para dentro do segredo antes que a casa inteira voltasse a fingir normalidade.',
+    );
+  } else if (sisterDenied) {
+    lines.push(
+      `Na madrugada de quarta-feira, diante da desconfiança da sua irmã, você negou até o último instante — fechando a porta entre vocês para carregar o peso ${state.gender === 'fem' ? 'sozinha' : 'sozinho'} mesmo sabendo que ela ouviu os passos.`,
+    );
+  } else {
+    lines.push(
+      'Na manhã de quarta-feira, o encontro com sua irmã no corredor testou o limite entre dividir o que ronda a casa ou sustentar o silêncio até que alguém percebesse sozinho.',
+    );
+  }
+
+  const parkSpots: string[] = [];
+  if (state.inspectedHotspots['banco_cap7'] || state.flags['inspected_banco_cap7']) {
+    parkSpots.push('o banco úmido do Riverside Park');
+  }
+  if (state.inspectedHotspots['agua_cap7'] || state.flags['inspected_agua_cap7']) {
+    parkSpots.push('a margem escura do rio');
+  }
+  const parkContext =
+    parkSpots.length > 0 ? `Depois de observar ${parkSpots.join(' e ')}, n` : 'N';
+
+  const partnerStayed = Boolean(
+    state.flags['__visited_a7_05a_partner_stays'] || state.flags['a7_abriu_parque'],
+  );
+  const partnerLeft = Boolean(
+    state.flags['__visited_a7_05b_partner_leaves'] ||
+      state.flags['a7_afastou_parque'] ||
+      state.romance?.brokenWith === partnerId,
+  );
+
+  if (partnerStayed && !partnerLeft) {
+    lines.push(
+      `${parkContext}a margem seca perto da ponte, ${partnerName} escolheu ficar apesar do desgaste — segurando o vínculo num momento em que qualquer palavra errada teria partido tudo ao meio.`,
+    );
+  } else if (partnerLeft) {
+    lines.push(
+      `${parkContext}a margem seca perto da ponte, a distância venceu e ${partnerName} deu as costas pelo caminho do parque — deixando o silêncio mais pesado do que a neblina do rio.`,
+    );
+  } else {
+    lines.push(
+      `${parkContext}o ponto de virada junto à ponte do Riverside Park, o diálogo com ${partnerName} definiu quanto ainda resta de chão firme fora da sua cabeça.`,
+    );
+  }
+
+  lines.push(
+    'À meia-noite, dois toques calmos bateram do outro lado da porta — lembrando que o que quer que esteja falando baixo não espera mais que você apague a luz para se aproximar.',
+  );
+
+  return lines;
+}
+
+const PARTNER_PROSE_NAMES: Record<RomancePartnerId, string> = {
+  olivia: 'Olivia',
+  maya: 'Maya',
+  ethan: 'Ethan',
+  lucas: 'Lucas',
+};
+
+function buildGenericChapterReflectionProse(state: GameState, chapterNum: number): string[] {
+  const lines: string[] = [];
+  const meta = CHAPTER_META[chapterNum];
+  const partnerId =
+    state.romance?.activePartner ?? state.romance?.brokenWith ?? resolveAct4Partner(state);
+  const partnerName = PARTNER_PROSE_NAMES[partnerId];
+  const route = state.romance?.routes?.[partnerId];
+
+  if (state.decisions.length > 0) {
+    const recent = state.decisions.slice(-3);
+    for (const dec of recent) {
+      if (dec.auditNote) {
+        lines.push(dec.auditNote);
+      }
+    }
+  }
+
+  if (lines.length === 0 && meta) {
+    lines.push(meta.synopsis);
+  }
+
+  if (state.romance?.betrayed) {
+    lines.push(
+      state.romance?.forgivenAfterBetrayal || state.flags.romance_perdoado
+        ? `No vínculo com ${partnerName}, a ferida da traição foi colocada às claras e ainda busca espaço para reconstrução.`
+        : `No vínculo com ${partnerName}, a traição marcou o caminho com um peso impossível de disfarçar.`,
+    );
+  } else if (state.romance?.brokenWith) {
+    lines.push(
+      `O laço com ${PARTNER_PROSE_NAMES[state.romance.brokenWith]} se partiu pelo caminho, deixando o eco do que não pôde ser sustentado.`,
+    );
+  } else if (state.romance?.activePartner) {
+    const jealousy = route?.jealousy ?? 0;
+    if (jealousy >= 35) {
+      lines.push(
+        `Com ${partnerName}, o namoro segue de pé, mas o ciúme acumulado e os silêncios pela metade ainda rondam cada conversa.`,
+      );
+    } else {
+      lines.push(
+        `Com ${partnerName}, você sustentou o vínculo aberto mesmo quando o ruído dentro de casa e no College apertou.`,
+      );
+    }
+  }
+
+  if (state.flags.a8_familia_aliada || state.flags.a23_endireitou_quadro) {
+    lines.push(
+      'Em casa, a barreira de silêncio com sua família cedeu espaço para que alguém finalmente enxergasse o que pesava em você.',
+    );
+  } else if (state.flags.a8_familia_fratura) {
+    lines.push(
+      'Em casa, as portas seguiram fechadas por dentro — mantendo o desgaste longe das perguntas da sala.',
+    );
+  }
+
+  return lines;
+}
+
+interface EndingCardMeta {
+  title: string;
+  lead: string;
+  summary: string;
+  toneClass: string;
+}
+
+const ENDING_META: Record<EndingId, EndingCardMeta> = {
+  ancora: {
+    title: 'Final 1/6 — Âncora (Integração & Namoro)',
+    lead: 'Você enfrentou a própria sombra sem se apagar e escolheu permanecer ao lado de quem caminhou com você através da tempestade.',
+    summary:
+      'O ruído das madrugadas deixou de comandar suas respostas. Com os pés firmes em Westbridge e a mão segurada no claro, o recomeço finalmente ganhou chão real.',
+    toneClass: 'is-ending-warm',
+  },
+  eco_compartilhado: {
+    title: 'Final 2/6 — Eco Compartilhado (Abertura Vulnerável)',
+    lead: 'Mesmo sem fechar um romance até o fim, você derrubou a parede de silêncio dentro de casa e aceitou ser ouvido de verdade.',
+    summary:
+      'O quadro voltou ao prumo e a casa deixou de ser um palco de frases ensaiadas. Pela primeira vez desde a mudança, não há ninguém fingindo que está tudo bem sozinho.',
+    toneClass: 'is-ending-warm',
+  },
+  cinzas_no_bolso: {
+    title: 'Final 3/6 — Cinzas no Bolso (O Preço da Traição)',
+    lead: 'Algumas perdas não permitem atalho: a confiança quebrada na chuva permaneceu como cinza fria impossível de devolver.',
+    summary:
+      'O College e as ruas de Westbridge seguem no mesmo ritmo, mas o encontro vazio no Corner Coffee selou o custo irreversível do que foi traído.',
+    toneClass: 'is-ending-cold',
+  },
+  vidro_fechado: {
+    title: 'Final 4/6 — Vidro Fechado (Sobrevivência Fria)',
+    lead: 'Você atravessou o ano sem trincar por fora, respondendo no horário certo atrás de uma armadura de vidro.',
+    summary:
+      'Não há mais sustos às 04:02 — apenas a disciplina rígida de quem sobreviveu mantendo o mundo inteiro do lado de fora da soleira.',
+    toneClass: 'is-ending-cold',
+  },
+  corredor_sem_fim: {
+    title: 'Final 5/6 — Corredor Sem Fim (Dissociação)',
+    lead: 'Sem integrar o que doía, o corpo seguiu pela rotina no piloto automático enquanto a voz por dentro continuou falando atrás do vidro.',
+    summary:
+      'Mesmo sob a luz da manhã de sábado, a distância entre o que você sente e o que você mostra manteve o corredor esticado dentro de casa.',
+    toneClass: 'is-ending-dark',
+  },
+  mala_pronta: {
+    title: 'Final 6/6 — Mala Pronta (Fuga e Repetição)',
+    lead: 'Quando Westbridge cobrou raízes e respostas que você não quis dar, partir de novo pareceu a única saída limpa.',
+    summary:
+      'Com a mala fechada junto à porta, o ciclo da partida se repete antes que qualquer vínculo tenha tempo de criar peso definitivo.',
+    toneClass: 'is-ending-dark',
+  },
+};
+
+function buildEndingRecapItems(state: GameState): string[] {
+  const items: string[] = [];
+  const activePartner = state.romance?.activePartner;
+  const brokenPartner = state.romance?.brokenWith;
+
+  if (activePartner) {
+    const name = PARTNER_PROSE_NAMES[activePartner];
+    const route = state.romance?.routes?.[activePartner];
+    const jealousy = route?.jealousy ?? 0;
+    if (state.romance?.betrayed && state.romance?.forgivenAfterBetrayal) {
+      items.push(`Romance: namoro reconstruído com ${name} após confissão e perdão marcado por cicatriz.`);
+    } else if (jealousy >= 35) {
+      items.push(`Romance: vínculo mantido com ${name}, atravessando episódios de ciúme e desconfiança.`);
+    } else {
+      items.push(`Romance: namoro e confiança sustentados com ${name} até depois da chuva.`);
+    }
+  } else if (brokenPartner) {
+    const name = PARTNER_PROSE_NAMES[brokenPartner];
+    if (state.romance?.betrayed) {
+      items.push(`Romance: rompimento definitivo com ${name} após a traição vir à tona.`);
+    } else {
+      items.push(`Romance: vínculo com ${name} encerrado ao longo da travessia em Westbridge.`);
+    }
+  } else {
+    items.push('Romance: você atravessou a reta final sem assumir um relacionamento fixo.');
+  }
+
+  if (state.romance?.betrayed) {
+    const affairName = state.romance.affairPartner
+      ? PARTNER_PROSE_NAMES[state.romance.affairPartner]
+      : null;
+    items.push(
+      affairName
+        ? `Desvio e ciúme: houve envolvimento oculto com ${affairName} e quebra de confiança registrada.`
+        : 'Desvio e ciúme: houve traição e quebra de confiança registrada durante a história.',
+    );
+  } else if (state.flags.a9_escondeu_encontro || state.flags.a9_flerte_secreto) {
+    items.push('Ciúme e tensão: encontros omitidos no Corner Coffee geraram atrito, sem chegar à ruptura total.');
+  } else {
+    items.push('Fidelidade e transparência: sem traição consumada ao longo dos capítulos.');
+  }
+
+  if (state.flags.a23_endireitou_quadro || state.flags.a8_familia_aliada) {
+    items.push('Família: a conversa dentro de casa abriu espaço real entre seus pais e sua irmã.');
+  } else if (state.flags.a8_familia_fratura || state.flags.a23_deixou_torto || state.flags.a23_deixou_quadro_torto) {
+    items.push('Família: a distância e o silêncio educado permaneceram entre os cômodos da casa.');
+  } else {
+    items.push('Família: a convivência em Westbridge terminou entre gestos contidos e rotina cautelosa.');
+  }
+
+  if (state.flags.a24_integrou_sombra) {
+    items.push('Voz Interior: você enfrentou e integrou o próprio medo no confronto final.');
+  } else if (state.flags.a24_cedeu_sombra) {
+    items.push('Voz Interior: você cedeu ao silenciamento na madrugada da última noite.');
+  }
+
+  return items;
+}
+
 function renderCreditsModal(): string {
   const isInGame = screen === 'game';
   const blocks: Array<{ label: string; value: string }> = [
@@ -3163,13 +4844,17 @@ function renderCreditsModal(): string {
     {
       label: 'Arco Narrativo & Psicologia',
       value:
-        DEMO_MAX_CHAPTER <= 3
-          ? 'Demo Jogável (Partes 1–3) · Jornada planejada em 25 Capítulos e 5 Finais'
-          : 'Ato I (Capítulos 1–5) · Jornada planejada em 25 Capítulos e 5 Finais',
+        DEMO_MAX_CHAPTER >= 25
+          ? 'Obra Completa (Capítulos 1–25 · Atos I–V) · 6 Finais Desbloqueáveis'
+          : DEMO_MAX_CHAPTER >= 7
+            ? 'Atos I–II (Capítulos 1–7) · Jornada planejada em 25 Capítulos e 6 Finais'
+            : DEMO_MAX_CHAPTER <= 3
+              ? 'Demo Jogável (Partes 1–3) · Jornada planejada em 25 Capítulos e 6 Finais'
+              : 'Ato I (Capítulos 1–5) · Jornada planejada em 25 Capítulos e 6 Finais',
     },
     {
       label: 'Direção Visual & Pixel-Art 2D',
-      value: 'Westbridge · 6 Cenários e 11 Personagens Originais',
+      value: 'Westbridge · 18 Cenários e 14 Personagens Originais',
     },
     {
       label: 'Trilha Sonora & Design Sonoro',
@@ -3210,7 +4895,7 @@ function renderCreditsModal(): string {
     >
       <div class="credits-cinema-scrim" aria-hidden="true"></div>
       <div class="credits-cinema-topbar">
-        <span class="credits-cinema-badge">WESTBRIDGE · ATO I</span>
+        <span class="credits-cinema-badge">WESTBRIDGE · ${DEMO_MAX_CHAPTER >= 25 ? 'ATO I–V' : DEMO_MAX_CHAPTER >= 6 ? 'ATO I–II' : 'ATO I'}</span>
       </div>
 
       <div class="credits-cinema-stage" data-credits-stage tabindex="0">
@@ -3220,7 +4905,7 @@ function renderCreditsModal(): string {
           style="animation-delay: -${creditsAnimationDelaySec.toFixed(2)}s"
         >
           <header class="credits-cinema-hero">
-            <span class="credits-cinema-kicker">OBRIGADO POR JOGAR</span>
+            <span class="credits-cinema-kicker">MARGEM STUDIO · OBRIGADO POR JOGAR</span>
             <h2 class="credits-cinema-title">ENTRE LINHAS</h2>
             <p class="credits-cinema-subtitle">O que fica dito nos intervalos.</p>
             <div class="credits-cinema-rule" aria-hidden="true"></div>
@@ -3230,7 +4915,11 @@ function renderCreditsModal(): string {
 
           <footer class="credits-cinema-ending">
             <div class="credits-cinema-rule" aria-hidden="true"></div>
-            <p class="credits-cinema-epilogue">A história continua no Ato II — O Ruído Sob a Pele.</p>
+            <p class="credits-cinema-epilogue">${
+              DEMO_MAX_CHAPTER >= 25
+                ? 'História completa — Capítulos 1 a 25 · 6 Finais'
+                : 'A história continua no Ato II — O Ruído Sob a Pele.'
+            }</p>
           </footer>
         </div>
       </div>
@@ -3442,6 +5131,32 @@ function renderSettingsModal(): string {
                 >Extra Grande</button>
               </div>
             </div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <span class="settings-label">Alto Contraste</span>
+                <span class="settings-desc">Aumenta o contraste da caixa de diálogo, bordas e botões.</span>
+              </div>
+              <button
+                class="settings-toggle-btn ${gameSettings.highContrast ? 'is-on' : ''}"
+                data-toggle-high-contrast
+                type="button"
+                aria-pressed="${gameSettings.highContrast ? 'true' : 'false'}"
+              >${gameSettings.highContrast ? 'Ligado' : 'Desligado'}</button>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <span class="settings-label">Fonte de Leitura Facilitada</span>
+                <span class="settings-desc">Aplica espaçamento ampliado e fonte sem serifa amigável à leitura.</span>
+              </div>
+              <button
+                class="settings-toggle-btn ${gameSettings.dyslexiaFont ? 'is-on' : ''}"
+                data-toggle-dyslexia-font
+                type="button"
+                aria-pressed="${gameSettings.dyslexiaFont ? 'true' : 'false'}"
+              >${gameSettings.dyslexiaFont ? 'Ligado' : 'Desligado'}</button>
+            </div>
           </section>
 
           <section class="settings-section" aria-labelledby="settings-audio-heading">
@@ -3508,6 +5223,8 @@ function renderModal(): string {
   }
 
   if (activeModal === 'chapters') {
+    const highestChapter = loadHighestChapter();
+    const dreamUnlocked = isDreamUnlocked();
     const chapters = [
       {
         part: 'Parte 1 — Chegada',
@@ -3516,6 +5233,8 @@ function renderModal(): string {
           'Os primeiros passos entre caixas por desfazer, a tensão silenciosa em família e o primeiro contato no pátio do College.',
         actionAttr: 'data-start-new',
         buttonLabel: 'Iniciar Parte 1',
+        unlocked: true,
+        lockHint: '',
       },
       {
         part: 'Parte 2 — Semana 2',
@@ -3524,6 +5243,8 @@ function renderModal(): string {
           'A casa começa a ganhar contorno enquanto o pátio traz novos nomes, encontros sob chuva e o que fica dito pelos cantos.',
         actionAttr: 'data-start-act2',
         buttonLabel: 'Iniciar Parte 2',
+        unlocked: isChapterUnlocked(2),
+        lockHint: 'Conclua a Parte 1 para desbloquear.',
       },
       {
         part: 'Parte 3 — Semanas 4–5',
@@ -3532,6 +5253,8 @@ function renderModal(): string {
           'Laços fixos, atritos no grupo de estudo e a voz baixa no quarto ficando cada vez mais difícil de ignorar.',
         actionAttr: 'data-start-act3',
         buttonLabel: 'Iniciar Parte 3',
+        unlocked: isChapterUnlocked(3),
+        lockHint: 'Conclua a Parte 2 para desbloquear.',
       },
       {
         part: 'O Lugar Onde Ninguém Está',
@@ -3540,6 +5263,8 @@ function renderModal(): string {
           'Uma rua vazia sob a chuva noturna e um corredor comprido demais onde ninguém se aproxima.',
         actionAttr: 'data-start-dream',
         buttonLabel: 'Iniciar Sonho',
+        unlocked: dreamUnlocked,
+        lockHint: 'Conclua a Parte 3 para desbloquear.',
       },
       ...(DEMO_MAX_CHAPTER >= 4
         ? [
@@ -3550,6 +5275,8 @@ function renderModal(): string {
                 'Rascunhos da madrugada, ecos pela High Street, um momento decisivo sob o toldo do café e o mistério do quadro na parede.',
               actionAttr: 'data-start-act4',
               buttonLabel: 'Iniciar Capítulo 4',
+              unlocked: isChapterUnlocked(4),
+              lockHint: 'Conclua a Parte 3 para desbloquear.',
             },
           ]
         : []),
@@ -3562,14 +5289,58 @@ function renderModal(): string {
                 'O alarme desligado na segunda-feira, o eco no corredor do College, a escolha entre confiar ou esconder tudo e o reflexo no espelho à noite.',
               actionAttr: 'data-start-act5',
               buttonLabel: 'Iniciar Capítulo 5',
+              unlocked: isChapterUnlocked(5),
+              lockHint: 'Conclua o Capítulo 4 para desbloquear.',
             },
           ]
         : []),
+      ...(DEMO_MAX_CHAPTER >= 6
+        ? [
+            {
+              part: 'Capítulo 6 — Conversa Pela Metade',
+              period: 'Ato II · O Ruído Sob a Pele',
+              synopsis:
+                'A conversa interrompida com seus pais, a paranoia no corredor do College com Chloe e Noah e a prova de confiança antes dos passos na noite de terça.',
+              actionAttr: 'data-start-act6',
+              buttonLabel: 'Iniciar Capítulo 6',
+              unlocked: isChapterUnlocked(6),
+              lockHint: 'Conclua o Capítulo 5 para desbloquear.',
+            },
+          ]
+        : []),
+      ...(DEMO_MAX_CHAPTER >= 7
+        ? [
+            {
+              part: 'Capítulo 7 — O Outro Lado da Porta',
+              period: 'Ato II · O Ruído Sob a Pele',
+              synopsis:
+                'O confronto com sua irmã na quarta-feira de madrugada, a fuga para o Riverside Park, a encruzilhada com quem caminha ao seu lado e os toques na porta à meia-noite.',
+              actionAttr: 'data-start-act7',
+              buttonLabel: 'Iniciar Capítulo 7',
+              unlocked: isChapterUnlocked(7),
+              lockHint: 'Conclua o Capítulo 6 para desbloquear.',
+            },
+          ]
+        : []),
+      ...Object.entries(CHAPTER_META)
+        .map(([numStr, meta]) => ({ num: Number(numStr), meta }))
+        .filter(({ num }) => num <= DEMO_MAX_CHAPTER)
+        .sort((a, b) => a.num - b.num)
+        .map(({ num, meta }) => ({
+          part: `Capítulo ${num} — ${meta.title}`,
+          period: `${meta.actLabel} · ${meta.period}`,
+          synopsis: meta.synopsis,
+          actionAttr: `data-start-chapter="${num}"`,
+          buttonLabel: `Iniciar Capítulo ${num}`,
+          unlocked: isChapterUnlocked(num),
+          lockHint: `Conclua o Capítulo ${num - 1} para desbloquear.`,
+        })),
     ];
 
     const chaptersHtml = chapters
-      .map(
-        (ch) => `
+      .map((ch) =>
+        ch.unlocked
+          ? `
         <article class="chapter-card">
           <div class="chapter-card-copy">
             <span class="chapter-period">${escapeHtml(ch.period)}</span>
@@ -3577,6 +5348,15 @@ function renderModal(): string {
             <p class="chapter-synopsis">${escapeHtml(ch.synopsis)}</p>
           </div>
           <button class="btn-secondary chapter-start-btn" ${ch.actionAttr} type="button">${escapeHtml(ch.buttonLabel)}</button>
+        </article>`
+          : `
+        <article class="chapter-card is-locked">
+          <div class="chapter-card-copy">
+            <span class="chapter-period">${escapeHtml(ch.period)}</span>
+            <h3 class="chapter-title">${escapeHtml(ch.part)}</h3>
+            <p class="chapter-synopsis">${escapeHtml(ch.lockHint)}</p>
+          </div>
+          <button class="btn-secondary chapter-start-btn is-locked" type="button" disabled aria-disabled="true">Bloqueado</button>
         </article>`,
       )
       .join('');
@@ -3589,6 +5369,7 @@ function renderModal(): string {
             <button class="modal-close" data-close-modal type="button">Fechar (Esc)</button>
           </div>
           <div class="modal-body">
+            <p class="chapters-progress-note">Progresso desbloqueado: ${Math.min(highestChapter, DEMO_MAX_CHAPTER)} / ${DEMO_MAX_CHAPTER} capítulos · Conclua cada capítulo para liberar o próximo.</p>
             <div class="chapters-list">${chaptersHtml}</div>
           </div>
         </div>
@@ -3632,6 +5413,8 @@ function renderModal(): string {
             <div class="slots-grid">${slotsHtml}</div>
             <div class="reflection-actions">
               <button class="btn-secondary" data-export-json type="button">Exportar Registro (.json)</button>
+              <button class="btn-secondary" data-import-json type="button">Importar Registro (.json)</button>
+              <input type="file" accept="application/json,.json" data-import-json-input hidden />
             </div>
           </div>
         </div>
@@ -3645,10 +5428,66 @@ function renderModal(): string {
     const portraitItems = items.filter((i) => i.mode === 'portrait');
     const pixelItems = items.filter((i) => i.mode === 'pixel');
 
+    const unlockedAchievements = loadUnlockedAchievements();
+    const unlockedAchSet = new Set<AchievementId>(unlockedAchievements);
+
+    const jukeboxTracks: Array<{
+      id: string;
+      title: string;
+      subtitle: string;
+      env: WorldEnvironment;
+      atmosphere: SceneAtmosphere;
+    }> = [
+      {
+        id: 'warm',
+        title: 'Manhã em Westbridge',
+        subtitle: 'Sala de estar · Piano leve e luz de outono',
+        env: 'living_room',
+        atmosphere: 'warm-morning',
+      },
+      {
+        id: 'rain',
+        title: 'High Street sob Chuva',
+        subtitle: 'Rua · Garoa constante e passos no asfalto',
+        env: 'westbridge_street',
+        atmosphere: 'overcast-street',
+      },
+      {
+        id: 'college',
+        title: 'Pátio do College',
+        subtitle: 'Outono · Conversas distantes e sino ao fundo',
+        env: 'college',
+        atmosphere: 'autumn-college',
+      },
+      {
+        id: 'quiet',
+        title: 'Sala Quieta (Off-Screen)',
+        subtitle: 'Silêncio doméstico e relógio de parede',
+        env: 'living_room_night',
+        atmosphere: 'quiet-offscreen',
+      },
+      {
+        id: 'aura',
+        title: 'O Ruído Sob a Pele',
+        subtitle: 'Tensão psicológica e eco abafado',
+        env: 'bedroom_night',
+        atmosphere: 'subtle-aura',
+      },
+      {
+        id: 'dream',
+        title: 'O Lugar Onde Ninguém Está',
+        subtitle: 'Sonho · Estação 04:02 e corredor sem fim',
+        env: 'train_station_0402',
+        atmosphere: 'dream-night',
+      },
+    ];
+
     const tabs: Array<{ id: GalleryTab; label: string; count: number }> = [
       { id: 'backdrop', label: 'Cenários', count: backdropItems.length },
       { id: 'portrait', label: 'Conceituais', count: portraitItems.length },
       { id: 'pixel', label: 'Pixel-Art', count: pixelItems.length },
+      { id: 'achievements', label: 'Conquistas', count: unlockedAchievements.length },
+      { id: 'jukebox', label: 'Trilha Sonora', count: jukeboxTracks.length },
     ];
 
     const renderCards = (mode: GalleryTab) =>
@@ -3688,6 +5527,100 @@ function renderModal(): string {
       )
       .join('');
 
+    const unlockedEndings = loadUnlockedEndings();
+    const unlockedEndingsSet = new Set<EndingId>(unlockedEndings);
+    const endingsTrackerHtml = ALL_ENDING_IDS.map((endingId, index) => {
+      const isUnlocked = unlockedEndingsSet.has(endingId);
+      const meta = ENDING_META[endingId];
+      const titleText = isUnlocked ? meta.title : `Final ${index + 1}/6 — ??? (Bloqueado)`;
+      return `
+        <article class="gallery-ending-item ${isUnlocked ? `is-unlocked ${meta.toneClass}` : 'is-locked'}">
+          <span class="gallery-ending-status">${isUnlocked ? 'Desbloqueado' : 'Bloqueado'}</span>
+          <span class="gallery-ending-title">${escapeHtml(titleText)}</span>
+        </article>`;
+    }).join('');
+
+    const highestChapter = loadHighestChapter();
+    const currentUnlockedEra = getCharacterEra(highestChapter);
+    const galleryGender = gameState?.gender ?? selectedGender;
+    const evolutionChars: Array<{
+      id: 'protagonist' | 'sister' | 'olivia' | 'lucas' | 'maya' | 'ethan';
+      label: string;
+    }> = [
+      { id: 'protagonist', label: 'Protagonista' },
+      { id: 'sister', label: 'Irmã' },
+      { id: 'olivia', label: 'Olivia' },
+      { id: 'lucas', label: 'Lucas' },
+      { id: 'maya', label: 'Maya' },
+      { id: 'ethan', label: 'Ethan' },
+    ];
+    const evolutionEras: Array<{
+      era: 1 | 2 | 3;
+      repChapter: number;
+      minChapter: number;
+      shortLabel: string;
+      lockedLabel: string;
+    }> = [
+      {
+        era: 1,
+        repChapter: 1,
+        minChapter: 1,
+        shortLabel: 'Outono',
+        lockedLabel: 'Outono',
+      },
+      {
+        era: 2,
+        repChapter: 11,
+        minChapter: 11,
+        shortLabel: 'Inverno',
+        lockedLabel: '??? (Cap. 11+)',
+      },
+      {
+        era: 3,
+        repChapter: 19,
+        minChapter: 19,
+        shortLabel: 'Primavera · 1 Ano Depois',
+        lockedLabel: '??? (Cap. 19+)',
+      },
+    ];
+
+    const evolutionRowsHtml = evolutionChars
+      .filter((char) => EVOLVING_CHARACTERS.has(char.id))
+      .map((char) => {
+        const slotsHtml = evolutionEras
+          .map((eraDef) => {
+            const unlocked = highestChapter >= eraDef.minChapter;
+            if (!unlocked) {
+              return `
+                <div class="gallery-evo-slot is-locked" title="${escapeHtml(eraDef.lockedLabel)}">
+                  <span class="gallery-evo-locked-badge" aria-hidden="true">?</span>
+                  <span class="gallery-evo-era">${escapeHtml(eraDef.lockedLabel)}</span>
+                </div>`;
+            }
+            const spritePath = resolveCharacterSprite(char.id, galleryGender, eraDef.repChapter);
+            const fullEraTitle = getEraLabel(eraDef.era);
+            return `
+              <div
+                class="gallery-evo-slot is-unlocked"
+                data-gallery-card
+                data-mode="pixel"
+                data-candidates='${escapeHtml(JSON.stringify([spritePath]))}'
+                title="${escapeHtml(`${char.label} — ${fullEraTitle}`)}"
+              >
+                <img class="gallery-evo-sprite" alt="${escapeHtml(`${char.label} — ${fullEraTitle}`)}" />
+                <span class="gallery-evo-era">${escapeHtml(eraDef.shortLabel)}</span>
+              </div>`;
+          })
+          .join('');
+
+        return `
+          <div class="gallery-evo-row">
+            <span class="gallery-evo-name">${escapeHtml(char.label)}</span>
+            <div class="gallery-evo-slots">${slotsHtml}</div>
+          </div>`;
+      })
+      .join('');
+
     return `
       <div class="modal-backdrop" data-modal-backdrop>
         <div class="modal-card wide" role="dialog" aria-modal="true" aria-label="Galeria de Arte">
@@ -3696,8 +5629,67 @@ function renderModal(): string {
             <button class="modal-close" data-close-modal type="button">Fechar (Esc)</button>
           </div>
           <div class="modal-body">
+            <section class="gallery-endings-section" aria-label="Finais Desbloqueados">
+              <div class="gallery-endings-head">
+                <h3 class="gallery-endings-heading">Finais Desbloqueados (${unlockedEndings.length}/6)</h3>
+              </div>
+              <div class="gallery-endings-grid">${endingsTrackerHtml}</div>
+            </section>
+            <section class="gallery-evolution-section" aria-label="Evolução dos Personagens (Eras)">
+              <div class="gallery-evolution-head">
+                <h3 class="gallery-endings-heading">Evolução dos Personagens (Eras)</h3>
+                <span class="gallery-evolution-status">${escapeHtml(getEraLabel(currentUnlockedEra))}</span>
+              </div>
+              <div class="gallery-evo-grid">${evolutionRowsHtml}</div>
+            </section>
             <div class="gallery-tabs" role="tablist" aria-label="Categorias da galeria">${tabsHtml}</div>
-            <div class="gallery-grid" role="tabpanel">${renderCards(activeGalleryTab)}</div>
+            ${
+              activeGalleryTab === 'achievements'
+                ? `<div class="achievements-panel" role="tabpanel">
+                    <p class="chapters-progress-note">Conquistas desbloqueadas: ${unlockedAchievements.length} / ${ACHIEVEMENTS.length}</p>
+                    <div class="achievements-grid">
+                      ${ACHIEVEMENTS.map((ach) => {
+                        const unlocked = unlockedAchSet.has(ach.id);
+                        return `
+                          <article class="achievement-card ${unlocked ? 'is-unlocked' : 'is-locked'}">
+                            <span class="achievement-icon" aria-hidden="true">${unlocked ? ach.icon : '🔒'}</span>
+                            <div class="achievement-copy">
+                              <h4 class="achievement-title">${escapeHtml(ach.title)}</h4>
+                              <p class="achievement-desc">${escapeHtml(ach.description)}</p>
+                            </div>
+                          </article>`;
+                      }).join('')}
+                    </div>
+                  </div>`
+                : activeGalleryTab === 'jukebox'
+                  ? `<div class="jukebox-panel" role="tabpanel">
+                      <div class="jukebox-head">
+                        <p class="chapters-progress-note">Ouça os temas e atmosferas sonoras de ENTRE LINHAS.</p>
+                        <button class="btn-mini neutral" data-jukebox-stop type="button">Restaurar Áudio da Cena</button>
+                      </div>
+                      <div class="jukebox-list">
+                        ${jukeboxTracks
+                          .map(
+                            (t) => `
+                          <div class="jukebox-row">
+                            <div class="jukebox-info">
+                              <span class="jukebox-title">${escapeHtml(t.title)}</span>
+                              <span class="jukebox-sub">${escapeHtml(t.subtitle)}</span>
+                            </div>
+                            <button
+                              class="btn-mini"
+                              data-jukebox-play="${t.id}"
+                              data-jukebox-env="${t.env}"
+                              data-jukebox-atmo="${t.atmosphere}"
+                              type="button"
+                            >Tocar</button>
+                          </div>`,
+                          )
+                          .join('')}
+                      </div>
+                    </div>`
+                  : `<div class="gallery-grid" role="tabpanel">${renderCards(activeGalleryTab)}</div>`
+            }
           </div>
         </div>
       </div>
@@ -3706,23 +5698,170 @@ function renderModal(): string {
 
   if (activeModal === 'reflection' && gameState) {
     const currentNode = getNode(gameState.currentNodeId);
+
+    if (currentNode.endingId) {
+      const endingMeta = ENDING_META[currentNode.endingId];
+      const recapItemsHtml = buildEndingRecapItems(gameState)
+        .map((line) => `<li>${escapeHtml(line)}</li>`)
+        .join('');
+
+      return `
+      <div class="modal-backdrop" data-modal-backdrop>
+        <div class="modal-card ending-epilogue-card ${endingMeta.toneClass}" role="dialog" aria-modal="true" aria-label="${escapeHtml(endingMeta.title)}">
+          <div class="modal-head">
+            <div>
+              <span class="ending-epilogue-kicker">FINAL DESBLOQUEADO · ATO V</span>
+              <h2 class="modal-title">${escapeHtml(endingMeta.title)}</h2>
+            </div>
+            <button class="modal-close" data-close-modal type="button">Fechar</button>
+          </div>
+          <div class="modal-body">
+            <p class="reflection-lead">${escapeHtml(endingMeta.lead)}</p>
+            <p class="ending-epilogue-summary">${escapeHtml(endingMeta.summary)}</p>
+            <div class="reflection-divider" aria-hidden="true"></div>
+            <ul class="reflection-list">${recapItemsHtml}</ul>
+            <div class="reflection-actions">
+              <button class="btn-primary" data-open-credits type="button">Ver Créditos Finais →</button>
+              <button class="btn-secondary" data-return-title type="button">Voltar ao Menu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    }
+
+    if (typeof currentNode.endOfChapter === 'number') {
+      const capNum = currentNode.endOfChapter;
+      const meta = CHAPTER_META[capNum];
+      const nextCap = capNum + 1;
+      const nextMeta = nextCap <= DEMO_MAX_CHAPTER ? CHAPTER_META[nextCap] : undefined;
+      const genericProseItems = buildGenericChapterReflectionProse(gameState, capNum)
+        .map((line) => `<li>${escapeHtml(line)}</li>`)
+        .join('');
+
+      return `
+      <div class="modal-backdrop" data-modal-backdrop>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-label="Reflexão do Capítulo ${capNum}">
+          <div class="modal-head">
+            <h2 class="modal-title">Capítulo ${capNum} concluído${meta ? ` — ${escapeHtml(meta.title)}` : ''}</h2>
+            <button class="modal-close" data-close-modal type="button">Fechar</button>
+          </div>
+          <div class="modal-body">
+            <p class="reflection-lead">
+              ${escapeHtml(meta?.synopsis ?? `O Capítulo ${capNum} se encerra com as escolhas e silêncios que você sustentou até aqui.`)}
+            </p>
+            <div class="reflection-divider" aria-hidden="true"></div>
+            <ul class="reflection-list">${genericProseItems}</ul>
+            ${meta ? `<p class="slot-meta">${escapeHtml(meta.actLabel)} · Capítulo ${capNum} concluído</p>` : ''}
+            <div class="reflection-actions">
+              ${
+                nextMeta
+                  ? `<button class="btn-primary" data-continue-chapter="${nextCap}" type="button">Continuar para o Capítulo ${nextCap} →</button>
+              <button class="btn-secondary" data-open-credits type="button">Ver Créditos →</button>`
+                  : `<button class="btn-primary" data-open-credits type="button">Ver Créditos →</button>`
+              }
+              <button class="btn-secondary" data-restart-chapter="${capNum}" type="button">Recomeçar Capítulo ${capNum}</button>
+              <button class="btn-secondary" data-return-title type="button">Voltar ao Menu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    }
+
+    const isAct7End = Boolean(currentNode.isEndOfAct7);
+    const isAct6End = Boolean(currentNode.isEndOfAct6);
     const isAct5End = Boolean(currentNode.isEndOfAct5);
     const isAct4End = Boolean(currentNode.isEndOfAct4);
     const isAct3End = Boolean(currentNode.isEndOfAct3);
     const isAct2End = Boolean(currentNode.isEndOfAct2);
     const proseItems = (
-      isAct5End
-        ? buildAct5ReflectionProse(gameState)
-        : isAct4End
-          ? buildAct4ReflectionProse(gameState)
-          : isAct3End
-            ? buildAct3ReflectionProse(gameState)
-            : isAct2End
-              ? buildAct2ReflectionProse(gameState)
-              : buildReflectionProse(gameState)
+      isAct7End
+        ? buildAct7ReflectionProse(gameState)
+        : isAct6End
+          ? buildAct6ReflectionProse(gameState)
+          : isAct5End
+            ? buildAct5ReflectionProse(gameState)
+            : isAct4End
+              ? buildAct4ReflectionProse(gameState)
+              : isAct3End
+                ? buildAct3ReflectionProse(gameState)
+                : isAct2End
+                  ? buildAct2ReflectionProse(gameState)
+                  : buildReflectionProse(gameState)
     )
       .map((line) => `<li>${escapeHtml(line)}</li>`)
       .join('');
+
+    if (isAct7End) {
+      return `
+      <div class="modal-backdrop" data-modal-backdrop>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-label="Reflexão do Capítulo 7">
+          <div class="modal-head">
+            <h2 class="modal-title">Fim do Capítulo 7 — O Outro Lado da Porta</h2>
+            <button class="modal-close" data-close-modal type="button">Fechar</button>
+          </div>
+          <div class="modal-body">
+            <p class="reflection-lead">
+              Entre a testemunha silenciosa dentro de casa, a encruzilhada à beira do rio e dois toques na madeira à meia-noite, o limite entre o que é medo seu e o que responde do lado de fora ficou fino demais.
+            </p>
+            <div class="reflection-divider" aria-hidden="true"></div>
+            <ul class="reflection-list">${proseItems}</ul>
+            <p class="slot-meta">${
+              DEMO_MAX_CHAPTER >= 8
+                ? 'Ato II · O Ruído Sob a Pele (Capítulo 7 concluído · Capítulo 8 disponível)'
+                : 'Ato II · O Ruído Sob a Pele (Capítulo 7 concluído)'
+            }</p>
+            <div class="reflection-actions">
+              ${
+                DEMO_MAX_CHAPTER >= 8
+                  ? `<button class="btn-primary" data-continue-chapter="8" type="button">Continuar para o Capítulo 8 →</button>
+              <button class="btn-secondary" data-open-credits type="button">Ver Créditos →</button>`
+                  : `<button class="btn-primary" data-open-credits type="button">Ver Créditos →</button>`
+              }
+              <button class="btn-secondary" data-restart-act7 type="button">Recomeçar Capítulo 7</button>
+              <button class="btn-secondary" data-return-title type="button">Voltar ao Menu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    }
+
+    if (isAct6End) {
+      return `
+      <div class="modal-backdrop" data-modal-backdrop>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-label="Reflexão do Capítulo 6">
+          <div class="modal-head">
+            <h2 class="modal-title">Fim do Capítulo 6 — Conversa Pela Metade</h2>
+            <button class="modal-close" data-close-modal type="button">Fechar</button>
+          </div>
+          <div class="modal-body">
+            <p class="reflection-lead">
+              Na abertura do Ato II, o ruído sob a pele deixou de ser apenas sussurro no quarto: atravessou a cozinha dos seus pais, o corredor do College e o vínculo que você tenta manter inteiro.
+            </p>
+            <div class="reflection-divider" aria-hidden="true"></div>
+            <ul class="reflection-list">${proseItems}</ul>
+            <p class="slot-meta">${
+              DEMO_MAX_CHAPTER >= 7
+                ? 'Ato II · O Ruído Sob a Pele (Capítulo 6 concluído · Capítulo 7 disponível)'
+                : 'Ato II · O Ruído Sob a Pele (Capítulo 6 concluído)'
+            }</p>
+            <div class="reflection-actions">
+              ${
+                DEMO_MAX_CHAPTER >= 7
+                  ? `<button class="btn-primary" data-continue-act7 type="button">Continuar para o Capítulo 7 →</button>
+              <button class="btn-secondary" data-open-credits type="button">Ver Créditos →</button>`
+                  : `<button class="btn-primary" data-open-credits type="button">Ver Créditos →</button>`
+              }
+              <button class="btn-secondary" data-restart-act6 type="button">Recomeçar Capítulo 6</button>
+              <button class="btn-secondary" data-return-title type="button">Voltar ao Menu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    }
 
     if (isAct5End) {
       return `
@@ -3738,9 +5877,18 @@ function renderModal(): string {
             </p>
             <div class="reflection-divider" aria-hidden="true"></div>
             <ul class="reflection-list">${proseItems}</ul>
-            <p class="slot-meta">Fim do Ato I (Capítulos 1–5) · Ato II — O Ruído Sob a Pele em produção</p>
+            <p class="slot-meta">${
+              DEMO_MAX_CHAPTER >= 6
+                ? 'Fim do Ato I (Capítulos 1–5) · Ato II — O Ruído Sob a Pele disponível'
+                : 'Fim do Ato I (Capítulos 1–5) · Ato II — O Ruído Sob a Pele em produção'
+            }</p>
             <div class="reflection-actions">
-              <button class="btn-primary" data-open-credits type="button">Ver Créditos →</button>
+              ${
+                DEMO_MAX_CHAPTER >= 6
+                  ? `<button class="btn-primary" data-continue-act6 type="button">Continuar para o Ato II (Capítulo 6) →</button>
+              <button class="btn-secondary" data-open-credits type="button">Ver Créditos →</button>`
+                  : `<button class="btn-primary" data-open-credits type="button">Ver Créditos →</button>`
+              }
               <button class="btn-secondary" data-restart-act5 type="button">Recomeçar Capítulo 5</button>
               <button class="btn-secondary" data-return-title type="button">Voltar ao Menu</button>
             </div>
@@ -3948,7 +6096,7 @@ function renderIntroBeatHtml(beatIndex: 0 | 1 | 2): string {
       <div class="intro-beat intro-beat-studio" data-intro-beat-card>
         <div class="intro-rule" aria-hidden="true"></div>
         <span class="intro-kicker">UM JOGO INDIE ORIGINAL</span>
-        <h1 class="intro-studio-title">SILXYST</h1>
+        <h1 class="intro-studio-title">MARGEM STUDIO</h1>
         <p class="intro-studio-sub">apresenta</p>
       </div>
     `;
@@ -4093,7 +6241,17 @@ function renderTitleScreen(): string {
       <div class="title-panel">
         <div class="title-kicker-row">
           <span class="title-kicker">WESTBRIDGE · OUTONO</span>
-          <span class="demo-badge">${DEMO_MAX_CHAPTER <= 3 ? 'DEMO · PARTES 1–3' : 'ATO I · CAPS 1–5'}</span>
+          <span class="demo-badge">${
+            DEMO_MAX_CHAPTER >= 25
+              ? 'COMPLETO · CAPS 1–25'
+              : DEMO_MAX_CHAPTER >= 7
+                ? 'ATO I–II · CAPS 1–7'
+                : DEMO_MAX_CHAPTER >= 6
+                  ? 'ATO I–II · CAPS 1–6'
+                  : DEMO_MAX_CHAPTER <= 3
+                    ? 'DEMO · PARTES 1–3'
+                    : 'ATO I · CAPS 1–5'
+          }</span>
         </div>
         <h1 class="title-heading">ENTRE LINHAS</h1>
         <div class="title-rule" aria-hidden="true"></div>
@@ -4185,17 +6343,45 @@ function renderGameStage(): string {
           choice.id === interference?.forcedNegativeChoiceId ||
           choice.flagToSet === interference?.forcedNegativeChoiceId,
       );
+      const isSabotageTarget = node.sabotagedChoice?.choiceId === choice.id;
+      const isSabotageLocked =
+        isSabotageTarget && !isSabotagedChoiceUnlocked(node.id, choice.id);
+      const isSabotageRecovered =
+        isSabotageTarget && isSabotagedChoiceUnlocked(node.id, choice.id);
       const choiceClass = [
         'choice-card',
-        isBreatheInterference ? (isNegative ? 'aura-pushed' : 'aura-obscured') : '',
+        isBreatheInterference && !isSabotageTarget
+          ? isNegative
+            ? 'aura-pushed'
+            : 'aura-obscured'
+          : '',
         isWiresInterference && isNegative ? 'aura-pushed' : '',
+        isSabotageLocked ? 'is-sabotaged-choice is-corrupted' : '',
+        isSabotageRecovered ? 'is-sabotage-recovered' : '',
       ]
         .filter(Boolean)
         .join(' ');
+      const honestCopy = choice.text(gameState!.gender);
+      const corruptedCopy = node.sabotagedChoice?.corruptedText ?? honestCopy;
       return `
-      <button class="${choiceClass}" data-choice-id="${escapeHtml(choice.id)}" type="button">
+      <button
+        class="${choiceClass}"
+        data-choice-id="${escapeHtml(choice.id)}"
+        ${isSabotageLocked ? `data-sabotaged-choice="true" data-honest-text="${escapeHtml(honestCopy)}" data-corrupted-text="${escapeHtml(corruptedCopy)}" data-hold-ms="${node.sabotagedChoice?.holdMs ?? 1200}"` : ''}
+        type="button"
+      >
+        ${isSabotageTarget ? '<span class="sabotaged-fill" aria-hidden="true"></span>' : ''}
         <span class="choice-key">${String(idx + 1).padStart(2, '0')}</span>
-        <span class="choice-copy">${escapeHtml(choice.text(gameState!.gender))}</span>
+        <span class="choice-content">
+          <span class="choice-copy">${escapeHtml(isSabotageLocked ? corruptedCopy : honestCopy)}</span>
+          ${
+            isSabotageLocked
+              ? '<span class="sabotaged-hint">Segure para recuperar sua voz</span>'
+              : isSabotageRecovered
+                ? '<span class="sabotaged-hint is-recovered">Voz recuperada — clique para confirmar</span>'
+                : ''
+          }
+        </span>
         <span class="choice-arrow" aria-hidden="true">→</span>
       </button>`;
     })
@@ -4222,22 +6408,34 @@ function renderGameStage(): string {
       node.isEndOfAct2 ||
       node.isEndOfAct3 ||
       node.isEndOfAct4 ||
-      node.isEndOfAct5,
+      node.isEndOfAct5 ||
+      node.isEndOfAct6 ||
+      node.isEndOfAct7 ||
+      typeof node.endOfChapter === 'number' ||
+      Boolean(node.endingId),
   );
   const showChevron =
     !exploring &&
     (isActEnd || (choices.length === 0 && Boolean(node.nextNodeId)));
-  const advanceHintLabel = node.isEndOfAct1
-    ? 'Ver Reflexão da Parte 1'
-    : node.isEndOfAct2
-      ? 'Ver Reflexão da Parte 2'
-      : node.isEndOfAct3
-        ? 'Ver Reflexão da Parte 3'
-        : node.isEndOfAct4
-          ? 'Ver Reflexão do Capítulo 4'
-          : node.isEndOfAct5
-            ? 'Ver Reflexão — Fim do Ato I'
-            : '';
+  const advanceHintLabel = node.endingId
+    ? 'Ver Desfecho Final'
+    : typeof node.endOfChapter === 'number'
+      ? `Ver Reflexão do Capítulo ${node.endOfChapter}`
+      : node.isEndOfAct1
+        ? 'Ver Reflexão da Parte 1'
+        : node.isEndOfAct2
+          ? 'Ver Reflexão da Parte 2'
+          : node.isEndOfAct3
+            ? 'Ver Reflexão da Parte 3'
+            : node.isEndOfAct4
+              ? 'Ver Reflexão do Capítulo 4'
+              : node.isEndOfAct5
+                ? 'Ver Reflexão — Fim do Ato I'
+                : node.isEndOfAct6
+                  ? 'Ver Reflexão do Capítulo 6'
+                  : node.isEndOfAct7
+                    ? 'Ver Reflexão do Capítulo 7'
+                    : '';
 
   return `
     <header class="top-hud">
@@ -4251,6 +6449,7 @@ function renderGameStage(): string {
 
       <div class="hud-right-stack">
         <nav class="toolbar" aria-label="Menu rápido">
+          <button class="tool-btn ${autoPlayEnabled ? 'is-active' : ''}" data-toggle-autoplay type="button" aria-pressed="${autoPlayEnabled ? 'true' : 'false'}" aria-label="Avanço Automático"><span>${autoPlayEnabled ? 'Auto ●' : 'Auto'}</span></button>
           <button class="tool-btn" data-open-modal="history" type="button" aria-label="Histórico">${HUD_ICONS.history}<span>Histórico</span></button>
           <button class="tool-btn" data-open-modal="save" type="button" aria-label="Salvar">${HUD_ICONS.save}<span>Salvar</span></button>
           ${renderAudioControl()}
@@ -4426,11 +6625,41 @@ function bindEvents(): void {
       audio.unlock();
       audio.playUiClick();
       const tab = btn.dataset.galleryTab as GalleryTab | undefined;
-      if (tab === 'backdrop' || tab === 'portrait' || tab === 'pixel') {
+      if (
+        tab === 'backdrop' ||
+        tab === 'portrait' ||
+        tab === 'pixel' ||
+        tab === 'achievements' ||
+        tab === 'jukebox'
+      ) {
         activeGalleryTab = tab;
         renderStageOnlyPreserveText();
       }
     });
+  });
+
+  uiLayerEl.querySelectorAll<HTMLElement>('[data-jukebox-play]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      audio.unlock();
+      audio.playUiClick();
+      const env = btn.dataset.jukeboxEnv as WorldEnvironment | undefined;
+      const atmo = btn.dataset.jukeboxAtmo as SceneAtmosphere | undefined;
+      if (env && atmo) {
+        audio.setSceneAudio(env, atmo);
+      }
+    });
+  });
+
+  uiLayerEl.querySelector('[data-jukebox-stop]')?.addEventListener('click', () => {
+    audio.unlock();
+    audio.playUiClick();
+    syncWorldToCurrentState();
+  });
+
+  uiLayerEl.querySelector('[data-toggle-autoplay]')?.addEventListener('click', () => {
+    audio.unlock();
+    audio.playUiClick();
+    toggleAutoPlay();
   });
 
   uiLayerEl.querySelectorAll('[data-toggle-mute]').forEach((btn) => {
@@ -4498,6 +6727,24 @@ function bindEvents(): void {
     audio.unlock();
     audio.playUiClick();
     gameSettings = { ...gameSettings, reducedMotion: !gameSettings.reducedMotion };
+    saveGameSettings(gameSettings);
+    applyGameSettingsLive();
+    renderStageOnlyPreserveText();
+  });
+
+  uiLayerEl.querySelector('[data-toggle-high-contrast]')?.addEventListener('click', () => {
+    audio.unlock();
+    audio.playUiClick();
+    gameSettings = { ...gameSettings, highContrast: !gameSettings.highContrast };
+    saveGameSettings(gameSettings);
+    applyGameSettingsLive();
+    renderStageOnlyPreserveText();
+  });
+
+  uiLayerEl.querySelector('[data-toggle-dyslexia-font]')?.addEventListener('click', () => {
+    audio.unlock();
+    audio.playUiClick();
+    gameSettings = { ...gameSettings, dyslexiaFont: !gameSettings.dyslexiaFont };
     saveGameSettings(gameSettings);
     applyGameSettingsLive();
     renderStageOnlyPreserveText();
@@ -4579,10 +6826,13 @@ function bindEvents(): void {
     clearChapterTitleCard();
     clearedAuraNodes.clear();
     exitNudgedNodes.clear();
+    unlockedSabotagedChoices.clear();
+    clearSabotagedHoldTimer();
     clearSeenPhoneMsgIds();
     gameState = createInitialState(gender, 'a1_00_bedroom_wake');
     screen = 'game';
     activeModal = 'none';
+    triggerAchievement('first_step');
     commitEnterNode('a1_00_bedroom_wake', true);
     showChapterTitleCard('ATO I · CAPÍTULO 01', 'Chegada', 'Dia 1 · Casa Nova & College');
   };
@@ -4607,9 +6857,12 @@ function bindEvents(): void {
     clearedAuraNodes.clear();
     exitNudgedNodes.clear();
     gameState = loaded;
+    gameStateGuard.seal(loaded);
     selectedGender = loaded.gender;
     screen = 'game';
     activeModal = 'none';
+    recordHighestChapter(loaded.chapter);
+    setWorldChapter(loaded.chapter);
     const node = getNode(loaded.currentNodeId);
     const text = node.text(loaded.gender, loaded);
     fullDialogueText = text;
@@ -4816,9 +7069,130 @@ function bindEvents(): void {
     }
   });
 
-  // Dispatch-style choice cards
+  // Dispatch-style choice cards + Sabotaged Choice hold-to-recover mechanic
+  clearSabotagedHoldTimer();
   uiLayerEl.querySelectorAll<HTMLElement>('[data-choice-id]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    const isSabotaged = btn.dataset.sabotagedChoice === 'true';
+    if (isSabotaged && gameState) {
+      const choiceId = btn.dataset.choiceId ?? '';
+      const node = getNode(gameState.currentNodeId);
+      const choice = getVisibleChoices(node, gameState).find((c) => c.id === choiceId);
+      const copyEl = btn.querySelector<HTMLElement>('.choice-copy');
+      const fillEl = btn.querySelector<HTMLElement>('.sabotaged-fill');
+      const hintEl = btn.querySelector<HTMLElement>('.sabotaged-hint');
+      const honestText = btn.dataset.honestText ?? '';
+      const corruptedText = btn.dataset.corruptedText ?? honestText;
+      const holdMs = Math.max(400, Number(btn.dataset.holdMs ?? '1200'));
+      let completedDuringThisHold = false;
+      let suppressNextClick = false;
+      let justUnlockedAt = 0;
+
+      const showCorrupted = () => {
+        if (!gameState || isSabotagedChoiceUnlocked(node.id, choiceId)) return;
+        btn.classList.add('is-corrupted');
+        if (copyEl) copyEl.textContent = corruptedText;
+      };
+
+      const cancelHold = () => {
+        clearSabotagedHoldTimer();
+        completedDuringThisHold = false;
+        suppressNextClick = false;
+        btn.classList.remove('is-holding');
+        if (fillEl && (!gameState || !isSabotagedChoiceUnlocked(node.id, choiceId))) {
+          fillEl.style.width = '0%';
+        }
+      };
+
+      btn.addEventListener('pointerenter', showCorrupted);
+      btn.addEventListener('focus', showCorrupted);
+
+      btn.addEventListener('pointerdown', (e) => {
+        if (!isTrustedInput(e)) return;
+        if (!gameState || !choice) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (isSabotagedChoiceUnlocked(node.id, choiceId)) return;
+
+        audio.unlock();
+        showCorrupted();
+        (audio as unknown as ExtraAudioMethods).playMemoryGlitch?.();
+        clearSabotagedHoldTimer();
+        completedDuringThisHold = false;
+        suppressNextClick = false;
+        btn.classList.add('is-holding');
+        const startAt = secureNow();
+
+        const tick = () => {
+          if (!btn.isConnected || !gameState) {
+            clearSabotagedHoldTimer();
+            return;
+          }
+          const progress = Math.min(1, (secureNow() - startAt) / holdMs);
+          if (fillEl) {
+            fillEl.style.width = `${(progress * 100).toFixed(1)}%`;
+          }
+          if (progress >= 1) {
+            clearSabotagedHoldTimer();
+            completedDuringThisHold = true;
+            unlockedSabotagedChoices.add(getSabotagedKey(node.id, choiceId));
+            clearedAuraNodes.add(node.id);
+            triggerAchievement('voice_reclaimed');
+            btn.classList.remove('is-holding', 'is-corrupted', 'is-sabotaged-choice');
+            btn.classList.add('is-sabotage-recovered');
+            btn.removeAttribute('data-sabotaged-choice');
+            if (copyEl) copyEl.textContent = honestText;
+            if (hintEl) {
+              hintEl.textContent = 'Voz recuperada — clique para confirmar';
+              hintEl.classList.add('is-recovered');
+            }
+            (audio as unknown as ExtraAudioMethods).playRomanceWarmth?.();
+            return;
+          }
+          sabotagedHoldRaf = window.requestAnimationFrame(tick);
+        };
+
+        sabotagedHoldRaf = window.requestAnimationFrame(tick);
+      });
+
+      btn.addEventListener('pointerup', (e) => {
+        if (!isTrustedInput(e)) return;
+        if (completedDuringThisHold && choice) {
+          completedDuringThisHold = false;
+          suppressNextClick = true;
+          justUnlockedAt = secureNow();
+          return;
+        }
+        cancelHold();
+      });
+      btn.addEventListener('pointerleave', cancelHold);
+      btn.addEventListener('pointercancel', cancelHold);
+
+      btn.addEventListener('click', (e) => {
+        if (!isTrustedInput(e)) return;
+        if (!gameState || !choice) return;
+        audio.unlock();
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          if (secureNow() - justUnlockedAt < 400) {
+            e.preventDefault();
+            return;
+          }
+        }
+        if (!isSabotagedChoiceUnlocked(node.id, choiceId)) {
+          e.preventDefault();
+          showCorrupted();
+          (audio as unknown as ExtraAudioMethods).playMemoryGlitch?.();
+          btn.classList.remove('is-hold-nudge');
+          void btn.offsetWidth;
+          btn.classList.add('is-hold-nudge');
+          return;
+        }
+        attemptChoiceSelection(choice);
+      });
+      return;
+    }
+
+    btn.addEventListener('click', (e) => {
+      if (!isTrustedInput(e)) return;
       if (!gameState) return;
       audio.unlock();
       const id = btn.dataset.choiceId;
@@ -4834,11 +7208,14 @@ function bindEvents(): void {
   uiLayerEl.querySelectorAll<HTMLElement>('[data-save-slot]').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (!gameState) return;
+      if (!verifyGameStateIntegrity()) return;
       audio.playUiClick();
       const slotKey = btn.dataset.saveSlot;
       if (!slotKey) return;
       const node = getNode(gameState.currentNodeId);
       saveToSlot(slotKey, gameState, `${node.locationLabel} · ${node.timeLabel}`);
+      triggerAchievement('keeper_of_records');
+      hapticPulse('success', gameSettings.reducedMotion);
       renderStageOnlyPreserveText();
     });
   });
@@ -4851,11 +7228,16 @@ function bindEvents(): void {
       const loaded = loadFromSlot(slotKey);
       if (!loaded) return;
       clearedAuraNodes.clear();
-    exitNudgedNodes.clear();
+      exitNudgedNodes.clear();
+      unlockedSabotagedChoices.clear();
+      clearSabotagedHoldTimer();
       gameState = loaded;
+      gameStateGuard.seal(loaded);
       selectedGender = loaded.gender;
       activeModal = 'none';
       activeHotspotNote = null;
+      recordHighestChapter(loaded.chapter);
+      setWorldChapter(loaded.chapter);
       const node = getNode(loaded.currentNodeId);
       const text = node.text(loaded.gender, loaded);
       syncWorldToCurrentState();
@@ -4885,8 +7267,55 @@ function bindEvents(): void {
     });
   });
 
+  const importInput = uiLayerEl.querySelector<HTMLInputElement>('[data-import-json-input]');
+  uiLayerEl.querySelector('[data-import-json]')?.addEventListener('click', () => {
+    audio.playUiClick();
+    importInput?.click();
+  });
+  importInput?.addEventListener('change', async () => {
+    const file = importInput.files?.[0];
+    importInput.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const res = importSaveJson(text);
+      if (!res.ok) {
+        hapticPulse('error', gameSettings.reducedMotion);
+        triggerAuraToast(res.error);
+        return;
+      }
+      clearedAuraNodes.clear();
+      exitNudgedNodes.clear();
+      unlockedSabotagedChoices.clear();
+      clearSabotagedHoldTimer();
+      gameState = res.state;
+      gameStateGuard.seal(res.state);
+      selectedGender = res.state.gender;
+      activeModal = 'none';
+      activeHotspotNote = null;
+      recordHighestChapter(res.state.chapter);
+      setWorldChapter(res.state.chapter);
+      const node = getNode(res.state.currentNodeId);
+      autosaveGameState(res.state, `${node.locationLabel} · ${node.timeLabel}`);
+      syncWorldToCurrentState();
+      audio.stopVoiceLine();
+      triggerVoiceForNode(node);
+      render();
+      startTypewriter(node.text(res.state.gender, res.state), node.speaker);
+      hapticPulse('success', gameSettings.reducedMotion);
+      triggerActivityToast('Registro importado e verificado com sucesso.');
+    } catch {
+      hapticPulse('error', gameSettings.reducedMotion);
+      triggerAuraToast('Erro ao ler o arquivo de registro.');
+    }
+  });
+
   // Start new game at Act 2 directly (testing / quick jump)
   const startFreshAct2 = (gender: Gender) => {
+    if (!isChapterUnlocked(2)) {
+      triggerAuraToast('Conclua a Parte 1 para desbloquear a Parte 2.');
+      return;
+    }
     audio.unlock();
     audio.playUiClick();
     audioMixerOpen = false;
@@ -4936,6 +7365,8 @@ function bindEvents(): void {
     screen = 'game';
     activeModal = 'none';
     lastSyncedScreen = null;
+    recordHighestChapter(2);
+    setWorldChapter(2);
     playCutscene(CUTSCENES.cs_a2_week2_morning, () => {
       commitEnterNode(ACT2_START_NODE_ID, true);
       showChapterTitleCard('ATO I · CAPÍTULO 02', 'Segunda Semana', 'Dias 9–12 · Rotina & High Street');
@@ -4943,7 +7374,8 @@ function bindEvents(): void {
   };
 
   uiLayerEl.querySelectorAll('[data-start-act2]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      if (!isTrustedInput(e)) return;
       startFreshAct2(selectedGender);
     });
   });
@@ -4994,6 +7426,10 @@ function bindEvents(): void {
   };
 
   const startFreshAct3 = (gender: Gender) => {
+    if (!isChapterUnlocked(3)) {
+      triggerAuraToast('Conclua a Parte 2 para desbloquear a Parte 3.');
+      return;
+    }
     audio.unlock();
     audio.playUiClick();
     audioMixerOpen = false;
@@ -5016,13 +7452,19 @@ function bindEvents(): void {
   };
 
   uiLayerEl.querySelectorAll('[data-start-act3]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      if (!isTrustedInput(e)) return;
       startFreshAct3(selectedGender);
     });
   });
 
   uiLayerEl.querySelectorAll('[data-start-dream]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      if (!isTrustedInput(e)) return;
+      if (!isDreamUnlocked()) {
+        triggerAuraToast('Conclua a Parte 3 para desbloquear o Sonho.');
+        return;
+      }
       audio.unlock();
       audio.playUiClick();
       audioMixerOpen = false;
@@ -5050,6 +7492,10 @@ function bindEvents(): void {
   });
 
   const startFreshAct4 = (gender: Gender) => {
+    if (!isChapterUnlocked(4)) {
+      triggerAuraToast('Conclua a Parte 3 para desbloquear o Capítulo 4.');
+      return;
+    }
     audio.unlock();
     audio.playUiClick();
     audioMixerOpen = false;
@@ -5066,20 +7512,30 @@ function bindEvents(): void {
       day: 28,
       currentNodeId: ACT4_START_NODE_ID,
     };
+    markSequencePlayed('__seq_cs_a4_notebook_morning');
     screen = 'game';
     activeModal = 'none';
     lastSyncedScreen = null;
-    commitEnterNode(ACT4_START_NODE_ID, true);
-    showChapterTitleCard('ATO I · CAPÍTULO 04', 'O Eco no Vidro', 'Sábado · Pós-Sonho');
+    recordHighestChapter(4);
+    setWorldChapter(4);
+    playCutscene(CUTSCENES.cs_a4_notebook_morning, () => {
+      commitEnterNode(ACT4_START_NODE_ID, true);
+      showChapterTitleCard('ATO I · CAPÍTULO 04', 'O Eco no Vidro', 'Sábado · Pós-Sonho');
+    });
   };
 
   uiLayerEl.querySelectorAll('[data-start-act4]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      if (!isTrustedInput(e)) return;
       startFreshAct4(selectedGender);
     });
   });
 
   const startFreshAct5 = (gender: Gender) => {
+    if (!isChapterUnlocked(5)) {
+      triggerAuraToast('Conclua o Capítulo 4 para desbloquear o Capítulo 5.');
+      return;
+    }
     audio.unlock();
     audio.playUiClick();
     audioMixerOpen = false;
@@ -5104,7 +7560,8 @@ function bindEvents(): void {
   };
 
   uiLayerEl.querySelectorAll('[data-start-act5]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      if (!isTrustedInput(e)) return;
       startFreshAct5(selectedGender);
     });
   });
@@ -5173,6 +7630,357 @@ function bindEvents(): void {
     showChapterTitleCard('ATO I · CAPÍTULO 05', 'O Prego no Gesso', 'Semana 5 · Fim do Ato I');
   });
 
+  const startFreshAct6 = (gender: Gender) => {
+    if (!isChapterUnlocked(6)) {
+      triggerAuraToast('Conclua o Capítulo 5 para desbloquear o Capítulo 6.');
+      return;
+    }
+    audio.unlock();
+    audio.playUiClick();
+    audioMixerOpen = false;
+    cleanupMiniGame();
+    clearActivityToast();
+    clearChapterTitleCard();
+    clearedAuraNodes.clear();
+    exitNudgedNodes.clear();
+    clearSeenPhoneMsgIds();
+    lastDreamDissolveNode = null;
+    gameState = {
+      ...createAct3State(gender),
+      chapter: 6,
+      day: 30,
+      currentNodeId: ACT6_START_NODE_ID,
+    };
+    screen = 'game';
+    activeModal = 'none';
+    lastSyncedScreen = null;
+    commitEnterNode(ACT6_START_NODE_ID, true);
+    showChapterTitleCard('ATO II · CAPÍTULO 06', 'Conversa Pela Metade', 'O Ruído Sob a Pele');
+  };
+
+  uiLayerEl.querySelectorAll('[data-start-act6]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      if (!isTrustedInput(e)) return;
+      startFreshAct6(selectedGender);
+    });
+  });
+
+  // Continue from End-of-Act-5 Reflection directly into Act 6 preserving all state
+  uiLayerEl.querySelector('[data-continue-act6]')?.addEventListener('click', () => {
+    if (!gameState) return;
+    audio.unlock();
+    audio.playUiClick();
+    audioMixerOpen = false;
+    cleanupMiniGame();
+    clearActivityToast();
+    gameState = {
+      ...gameState,
+      chapter: 6,
+      day: Math.max(30, gameState.day),
+    };
+    activeModal = 'none';
+    lastSyncedScreen = 'game';
+    enterNode(ACT6_START_NODE_ID, false);
+    showChapterTitleCard('ATO II · CAPÍTULO 06', 'Conversa Pela Metade', 'O Ruído Sob a Pele');
+  });
+
+  uiLayerEl.querySelector('[data-restart-act6]')?.addEventListener('click', () => {
+    if (!gameState) {
+      startFreshAct6(selectedGender);
+      return;
+    }
+    audio.unlock();
+    audio.playUiClick();
+    audioMixerOpen = false;
+    cleanupMiniGame();
+    clearActivityToast();
+    clearedAuraNodes.clear();
+    exitNudgedNodes.clear();
+
+    const preservedFlags: Record<string, boolean> = {};
+    for (const [key, value] of Object.entries(gameState.flags)) {
+      if (
+        key.startsWith('a6_') ||
+        key.startsWith('__seq_a6_') ||
+        key.startsWith('__visited_a6_') ||
+        key === 'inspected_mural_cap6' ||
+        key === 'inspected_janela_corredor_cap6'
+      ) {
+        continue;
+      }
+      preservedFlags[key] = value;
+    }
+
+    const preservedHotspots = { ...gameState.inspectedHotspots };
+    delete preservedHotspots.mural_cap6;
+    delete preservedHotspots.janela_corredor_cap6;
+
+    gameState = {
+      ...gameState,
+      chapter: 6,
+      day: Math.max(30, gameState.day),
+      flags: preservedFlags,
+      inspectedHotspots: preservedHotspots,
+    };
+    screen = 'game';
+    activeModal = 'none';
+    lastSyncedScreen = null;
+    commitEnterNode(ACT6_START_NODE_ID, false);
+    showChapterTitleCard('ATO II · CAPÍTULO 06', 'Conversa Pela Metade', 'O Ruído Sob a Pele');
+  });
+
+  const startFreshAct7 = (gender: Gender) => {
+    if (!isChapterUnlocked(7)) {
+      triggerAuraToast('Conclua o Capítulo 6 para desbloquear o Capítulo 7.');
+      return;
+    }
+    audio.unlock();
+    audio.playUiClick();
+    audioMixerOpen = false;
+    cleanupMiniGame();
+    clearActivityToast();
+    clearChapterTitleCard();
+    clearedAuraNodes.clear();
+    exitNudgedNodes.clear();
+    clearSeenPhoneMsgIds();
+    lastDreamDissolveNode = null;
+    gameState = {
+      ...createAct3State(gender),
+      chapter: 7,
+      day: 31,
+      currentNodeId: ACT7_START_NODE_ID,
+    };
+    screen = 'game';
+    activeModal = 'none';
+    lastSyncedScreen = null;
+    commitEnterNode(ACT7_START_NODE_ID, true);
+    showChapterTitleCard('ATO II · CAPÍTULO 07', 'O Outro Lado da Porta', 'O Ruído Sob a Pele');
+  };
+
+  uiLayerEl.querySelectorAll('[data-start-act7]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      if (!isTrustedInput(e)) return;
+      startFreshAct7(selectedGender);
+    });
+  });
+
+  // Continue from End-of-Act-6 Reflection directly into Act 7 preserving all state
+  uiLayerEl.querySelector('[data-continue-act7]')?.addEventListener('click', () => {
+    if (!gameState) return;
+    audio.unlock();
+    audio.playUiClick();
+    audioMixerOpen = false;
+    cleanupMiniGame();
+    clearActivityToast();
+    gameState = {
+      ...gameState,
+      chapter: 7,
+      day: Math.max(31, gameState.day),
+    };
+    activeModal = 'none';
+    lastSyncedScreen = 'game';
+    enterNode(ACT7_START_NODE_ID, false);
+    showChapterTitleCard('ATO II · CAPÍTULO 07', 'O Outro Lado da Porta', 'O Ruído Sob a Pele');
+  });
+
+  uiLayerEl.querySelector('[data-restart-act7]')?.addEventListener('click', () => {
+    if (!gameState) {
+      startFreshAct7(selectedGender);
+      return;
+    }
+    audio.unlock();
+    audio.playUiClick();
+    audioMixerOpen = false;
+    cleanupMiniGame();
+    clearActivityToast();
+    clearedAuraNodes.clear();
+    exitNudgedNodes.clear();
+
+    const preservedFlags: Record<string, boolean> = {};
+    for (const [key, value] of Object.entries(gameState.flags)) {
+      if (
+        key.startsWith('a7_') ||
+        key.startsWith('__seq_a7_') ||
+        key.startsWith('__visited_a7_') ||
+        key === 'inspected_banco_cap7' ||
+        key === 'inspected_agua_cap7'
+      ) {
+        continue;
+      }
+      preservedFlags[key] = value;
+    }
+
+    const preservedHotspots = { ...gameState.inspectedHotspots };
+    delete preservedHotspots.banco_cap7;
+    delete preservedHotspots.agua_cap7;
+
+    gameState = {
+      ...gameState,
+      chapter: 7,
+      day: Math.max(31, gameState.day),
+      flags: preservedFlags,
+      inspectedHotspots: preservedHotspots,
+    };
+    screen = 'game';
+    activeModal = 'none';
+    lastSyncedScreen = null;
+    commitEnterNode(ACT7_START_NODE_ID, false);
+    showChapterTitleCard('ATO II · CAPÍTULO 07', 'O Outro Lado da Porta', 'O Ruído Sob a Pele');
+  });
+
+  // Generic Chapters 8-25 jump, continue, and restart handlers
+  const startFreshChapter = (chapterNum: number, gender: Gender) => {
+    if (!isChapterUnlocked(chapterNum)) {
+      triggerAuraToast(
+        `Conclua o Capítulo ${chapterNum - 1} para desbloquear o Capítulo ${chapterNum}.`,
+      );
+      return;
+    }
+    const meta = CHAPTER_META[chapterNum];
+    if (!meta) return;
+    audio.unlock();
+    audio.playUiClick();
+    audioMixerOpen = false;
+    cleanupMiniGame();
+    clearActivityToast();
+    clearChapterTitleCard();
+    clearedAuraNodes.clear();
+    exitNudgedNodes.clear();
+    unlockedSabotagedChoices.clear();
+    clearSabotagedHoldTimer();
+    clearSeenPhoneMsgIds();
+    lastDreamDissolveNode = null;
+    const baseState = createAct3State(gender);
+    const partner = resolveAct4Partner(baseState);
+    const baseRomance = baseState.romance ?? createInitialRomanceState();
+    gameState = {
+      ...baseState,
+      chapter: chapterNum,
+      day: meta.day,
+      currentNodeId: meta.startNodeId,
+      flags: {
+        ...baseState.flags,
+        romance_namorando: true,
+      },
+      romance: {
+        ...baseRomance,
+        activePartner: partner,
+        routes: {
+          ...baseRomance.routes,
+          [partner]: {
+            ...baseRomance.routes[partner],
+            stage: 'dating',
+            moments: Math.max(1, baseRomance.routes[partner]?.moments ?? 0),
+          },
+        },
+      },
+    };
+    screen = 'game';
+    activeModal = 'none';
+    lastSyncedScreen = null;
+    recordHighestChapter(chapterNum);
+    setWorldChapter(chapterNum);
+    enterNode(meta.startNodeId, true, () => {
+      showChapterTitleCard(
+        `CAPÍTULO ${String(chapterNum).padStart(2, '0')}`,
+        meta.title,
+        meta.actLabel,
+      );
+    });
+  };
+
+  uiLayerEl.querySelectorAll<HTMLElement>('[data-start-chapter]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      if (!isTrustedInput(e)) return;
+      const capNum = Number(btn.dataset.startChapter);
+      if (Number.isFinite(capNum)) {
+        startFreshChapter(capNum, selectedGender);
+      }
+    });
+  });
+
+  uiLayerEl.querySelectorAll<HTMLElement>('[data-continue-chapter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!gameState) return;
+      const nextCap = Number(btn.dataset.continueChapter);
+      const meta = CHAPTER_META[nextCap];
+      if (!meta) return;
+      audio.unlock();
+      audio.playUiClick();
+      audioMixerOpen = false;
+      cleanupMiniGame();
+      clearActivityToast();
+      unlockedSabotagedChoices.clear();
+      clearSabotagedHoldTimer();
+      gameState = {
+        ...gameState,
+        chapter: nextCap,
+        day: Math.max(meta.day, gameState.day),
+      };
+      activeModal = 'none';
+      lastSyncedScreen = 'game';
+      recordHighestChapter(nextCap);
+      setWorldChapter(nextCap);
+      enterNode(meta.startNodeId, false, () => {
+        showChapterTitleCard(
+          `CAPÍTULO ${String(nextCap).padStart(2, '0')}`,
+          meta.title,
+          meta.actLabel,
+        );
+      });
+    });
+  });
+
+  uiLayerEl.querySelectorAll<HTMLElement>('[data-restart-chapter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const capNum = Number(btn.dataset.restartChapter);
+      const meta = CHAPTER_META[capNum];
+      if (!meta) return;
+      if (!gameState) {
+        startFreshChapter(capNum, selectedGender);
+        return;
+      }
+      audio.unlock();
+      audio.playUiClick();
+      audioMixerOpen = false;
+      cleanupMiniGame();
+      clearActivityToast();
+      clearedAuraNodes.clear();
+      exitNudgedNodes.clear();
+      unlockedSabotagedChoices.clear();
+      clearSabotagedHoldTimer();
+
+      const prefix = `a${capNum}_`;
+      const preservedFlags: Record<string, boolean> = {};
+      for (const [key, value] of Object.entries(gameState.flags)) {
+        if (
+          key.startsWith(prefix) ||
+          key.startsWith(`__seq_${prefix}`) ||
+          key.startsWith(`__visited_${prefix}`)
+        ) {
+          continue;
+        }
+        preservedFlags[key] = value;
+      }
+
+      gameState = {
+        ...gameState,
+        chapter: capNum,
+        day: Math.max(meta.day, gameState.day),
+        flags: preservedFlags,
+      };
+      screen = 'game';
+      activeModal = 'none';
+      lastSyncedScreen = null;
+      commitEnterNode(meta.startNodeId, false);
+      showChapterTitleCard(
+        `CAPÍTULO ${String(capNum).padStart(2, '0')}`,
+        meta.title,
+        meta.actLabel,
+      );
+    });
+  });
+
   // Continue from End-of-Act-3 Reflection directly into Act 4 preserving all state
   uiLayerEl.querySelector('[data-continue-act4]')?.addEventListener('click', () => {
     if (!gameState) return;
@@ -5188,8 +7996,18 @@ function bindEvents(): void {
     };
     activeModal = 'none';
     lastSyncedScreen = 'game';
-    enterNode(ACT4_START_NODE_ID, false);
-    showChapterTitleCard('ATO I · CAPÍTULO 04', 'O Eco no Vidro', 'Sábado · Pós-Sonho');
+    recordHighestChapter(4);
+    setWorldChapter(4);
+    if (!gameState.flags['__seq_cs_a4_notebook_morning']) {
+      markSequencePlayed('__seq_cs_a4_notebook_morning');
+      playCutscene(CUTSCENES.cs_a4_notebook_morning, () => {
+        commitEnterNode(ACT4_START_NODE_ID, false);
+        showChapterTitleCard('ATO I · CAPÍTULO 04', 'O Eco no Vidro', 'Sábado · Pós-Sonho');
+      });
+    } else {
+      enterNode(ACT4_START_NODE_ID, false);
+      showChapterTitleCard('ATO I · CAPÍTULO 04', 'O Eco no Vidro', 'Sábado · Pós-Sonho');
+    }
   });
 
   // Continue from End-of-Act-2 Reflection directly into Act 3 preserving all Act 1 & Act 2 state
@@ -5207,6 +8025,8 @@ function bindEvents(): void {
     };
     activeModal = 'none';
     lastSyncedScreen = 'game';
+    recordHighestChapter(3);
+    setWorldChapter(3);
     enterNode(ACT3_START_NODE_ID, false);
     showChapterTitleCard(
       'ATO I · CAPÍTULO 03',
@@ -5326,6 +8146,8 @@ function bindEvents(): void {
     screen = 'game';
     activeModal = 'none';
     lastSyncedScreen = null;
+    recordHighestChapter(2);
+    setWorldChapter(2);
     playCutscene(CUTSCENES.cs_a2_week2_morning, () => {
       commitEnterNode(ACT2_START_NODE_ID, false);
       showChapterTitleCard('ATO I · CAPÍTULO 02', 'Segunda Semana', 'Dias 9–12 · Rotina & High Street');
@@ -5348,6 +8170,8 @@ function bindEvents(): void {
     markSequencePlayed('__seq_cs_a2_week2_morning');
     activeModal = 'none';
     lastSyncedScreen = 'game';
+    recordHighestChapter(2);
+    setWorldChapter(2);
     playCutscene(CUTSCENES.cs_a2_week2_morning, () => {
       commitEnterNode(ACT2_START_NODE_ID, false);
       showChapterTitleCard('ATO I · CAPÍTULO 02', 'Segunda Semana', 'Dias 9–12 · Rotina & High Street');
@@ -5493,6 +8317,16 @@ window.addEventListener('keydown', (e) => {
 
   if (screen !== 'game' || activeModal !== 'none' || !gameState) return;
 
+  if ((e.key === 'a' || e.key === 'A') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const activeTag = document.activeElement?.tagName;
+    if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+    e.preventDefault();
+    audio.unlock();
+    audio.playUiClick();
+    toggleAutoPlay();
+    return;
+  }
+
   if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey && !e.altKey) {
     const activeTag = document.activeElement?.tagName;
     if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
@@ -5504,6 +8338,7 @@ window.addEventListener('keydown', (e) => {
   }
 
   if (e.key === 'e' || e.key === 'E') {
+    if (!isTrustedInput(e)) return;
     const inRangePrompt = latestPrompts.find((p) => p.inRange);
     if (inRangePrompt) {
       e.preventDefault();
@@ -5513,6 +8348,7 @@ window.addEventListener('keydown', (e) => {
   }
 
   if (e.key === ' ' || e.key === 'Enter') {
+    if (!isTrustedInput(e)) return;
     const activeTag = document.activeElement?.tagName;
     if (activeTag === 'BUTTON') {
       return;
@@ -5537,6 +8373,7 @@ window.addEventListener('keydown', (e) => {
   }
 
   if ((e.key === 'r' || e.key === 'R') && !isTyping) {
+    if (!isTrustedInput(e)) return;
     const node = getNode(gameState.currentNodeId);
     const interference = getActiveInterference(node);
     if (interference?.mode === 'breathe') {
@@ -5549,6 +8386,7 @@ window.addEventListener('keydown', (e) => {
   }
 
   if (['1', '2', '3', '4'].includes(e.key) && !isTyping) {
+    if (!isTrustedInput(e)) return;
     const idx = Number(e.key) - 1;
     const node = getNode(gameState.currentNodeId);
     const choices = getVisibleChoices(node, gameState);
@@ -5581,14 +8419,94 @@ const handleFullscreenChange = (): void => {
 document.addEventListener('fullscreenchange', handleFullscreenChange);
 document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
 
+const disposeGamepad = startGamepadBridge({
+  onConfirm: () => {
+    const active = document.activeElement as HTMLElement | null;
+    if (active && active.tagName === 'BUTTON' && active.offsetParent !== null) {
+      active.click();
+      return;
+    }
+    if (screen === 'game' && activeModal === 'none') {
+      handleAdvance();
+    }
+  },
+  onCancel: () => {
+    if (activeModal !== 'none') {
+      activeModal = 'none';
+      syncWorldToCurrentState();
+      renderStageOnlyPreserveText();
+    } else if (phoneWidget.handleEscape()) {
+      return;
+    } else if (activeHotspotNote) {
+      activeHotspotNote = null;
+      renderStageOnlyPreserveText();
+    }
+  },
+  onInteract: () => {
+    if (screen === 'game' && activeModal === 'none') {
+      const inRange = latestPrompts.find((p) => p.inRange);
+      if (inRange) handleWorldInteract(inRange.id);
+    }
+  },
+  onPhone: () => {
+    if (screen === 'game' && activeModal === 'none') {
+      audio.unlock();
+      audio.playUiClick();
+      phoneWidget.toggle();
+    }
+  },
+  onToggleAutoPlay: () => {
+    if (screen === 'game' && activeModal === 'none') {
+      toggleAutoPlay();
+    }
+  },
+  onOpenHistory: () => {
+    if (screen === 'game' && activeModal === 'none') {
+      activeModal = 'history';
+      syncWorldToCurrentState();
+      renderStageOnlyPreserveText();
+    }
+  },
+  onOpenSettings: () => {
+    if (activeModal === 'none') {
+      activeModal = 'settings';
+      syncWorldToCurrentState();
+      renderStageOnlyPreserveText();
+    }
+  },
+  onNavigate: (dir) => {
+    const container =
+      activeModal !== 'none'
+        ? uiLayerEl?.querySelector<HTMLElement>('.modal-card')
+        : uiLayerEl?.querySelector<HTMLElement>('[data-choices-container]');
+    if (!container) return;
+    const buttons = Array.from(
+      container.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'),
+    );
+    if (buttons.length === 0) return;
+    const idx = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const nextIdx =
+      idx === -1 ? 0 : (idx + dir + buttons.length) % buttons.length;
+    buttons[nextIdx]?.focus();
+  },
+});
+
+if ((import.meta as unknown as { env?: { PROD?: boolean } }).env?.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => undefined);
+  });
+}
+
 // Cleanup on hot reload / unload
 window.addEventListener('beforeunload', () => {
   clearIntroTimers();
   clearCutsceneTimers();
   clearChapterTitleCard();
   clearAutosaveIndicator();
+  clearAutoPlayTimer();
   cleanupMiniGame();
   clearActivityToast();
+  disposeGamepad();
   world2d.dispose();
   audio.dispose();
 });

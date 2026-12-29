@@ -1,0 +1,3260 @@
+====================================================================
+REVISÃO DE PORTUGUÊS — JOGO "ENTRE LINHAS"
+====================================================================
+
+Oi! Muito obrigado por ajudar a revisar a escrita do nosso jogo! :)
+
+SOBRE O JOGO:
+"Entre Linhas" é uma história interativa sobre um(a) jovem que
+acabou de se mudar para uma cidade pequena na Inglaterra (Westbridge)
+e está começando as aulas no "College" (mantemos a palavra College
+em inglês e com letra maiúscula de propósito).
+
+COMO REVISAR:
+- Leia no seu ritmo, como se estivesse lendo um livro ou roteiro.
+- O tom das falas é de conversa natural do dia a dia (ex: "tá",
+  "pra" nas falas faladas tudo bem se soar natural; já na narração
+  preferimos um português bem escrito e fluido).
+- Quando aparecer "(palavra A / palavra B)", significa que o jogo
+  muda automaticamente entre feminino e masculino.
+- Quando aparecer "(...)", significa que a frase se conecta com uma
+  parte anterior que muda conforme a escolha de quem está jogando.
+- Trechos marcados com [JÁ EM DUBLAGEM] já foram enviados para
+  gravação de voz — se tiver algum erro, pode corrigir, tentando só
+  manter um tamanho parecido de frase.
+
+Se um trecho estiver certinho, pode simplesmente pular para o próximo!
+Só precisa escrever em "Sugestão:" nos trechos que quiser ajustar.
+Total: 796 trechos organizados por capítulo.
+====================================================================
+
+
+********************************************************************
+  CAPÍTULO 1 — CASA NOVA  (155 trechos)
+********************************************************************
+
+Trecho #1 — Nome do objeto / botão na tela
+Texto atual: Mala aberta no chão
+Sugestão: 
+
+Trecho #2 — Texto ao examinar um objeto
+Texto atual: A mala de lona continua aberta aos pés da cama, com dois moletons enrolados às pressas e um par de meias preso nos dentes do zíper. Ainda tem o cheiro fraco do sabão em pó da casa antiga.
+Sugestão: 
+
+Trecho #3 — Nome do objeto / botão na tela
+Texto atual: Espelho na cômoda
+Sugestão: 
+
+Trecho #4 — Texto ao examinar um objeto
+Texto atual: O vidro devolve a mesma cara cansada contra uma parede que ainda não tem nada pendurado. Por um segundo, parece a imagem de alguém tentando ocupar o menor espaço possível dentro do próprio quarto.
+Sugestão: 
+
+Trecho #5 — Texto ao examinar um objeto
+Texto atual: A luz cinzenta da manhã bate no espelho apoiado sobre a cômoda. O cabelo amassado do travesseiro e a olheira leve lembram que você quase não pregou o olho nesse colchão novo.
+Sugestão: 
+
+Trecho #6 — Nome do objeto / botão na tela
+Texto atual: Escrivaninha com caderno
+Sugestão: 
+
+Trecho #7 — Texto ao examinar um objeto
+Texto atual: Uma luminária baixa, o carregador solto esperando um adaptador inglês que sirva na tomada da parede e um caderno de capa dura ainda fechado, sem nenhuma linha escrita.
+Sugestão: 
+
+Trecho #8 — Nome do objeto / botão na tela
+Texto atual: Caixas da sala
+Sugestão: 
+
+Trecho #9 — Texto ao examinar um objeto
+Texto atual: Pilhas de papelão encostadas perto do aquecedor, com a fita adesiva já soltando nas pontas. No alto, uma etiqueta escrita às pressas ("livros / coisas (da minha filha / do meu filho)") deixa entrever a lombada gasta de um caderno antigo e dois casacos dobrados errado.
+Sugestão: 
+
+Trecho #10 — Nome do objeto / botão na tela
+Texto atual: Janela de guilhotina
+Sugestão: 
+
+Trecho #11 — Texto ao examinar um objeto
+Texto atual: A madeira branca da janela empenou um pouco com a umidade. Do outro lado do vidro fino, a garoa de outono escorre sobre telhados de ardósia molhada e tijolos escuros.
+Sugestão: 
+
+Trecho #12 — Nome do objeto / botão na tela
+Texto atual: Canecas na mesa
+Sugestão: 
+
+Trecho #13 — Texto ao examinar um objeto
+Texto atual: Duas canecas diferentes sobre a mesa de centro ao lado de um pires branco: uma terracota que atravessou a mudança enrolada em jornal e outra clara, lisa, comprada às pressas na primeira noite. Alguém já passou café cedo na cozinha antes de sair.
+Sugestão: 
+
+Trecho #14 — Nome do objeto / botão na tela
+Texto atual: Quadro encostado na parede
+Sugestão: 
+
+Trecho #15 — Texto ao examinar um objeto
+Texto atual: A moldura de madeira escura continua apoiada em cima de uma caixa, encostada na parede desde o dia da mudança, ainda com um pedaço de plástico-bolha preso num dos cantos. É uma fotografia antiga da rua de antes — o vidro devolve o cinza desta sala nova, esperando alguém decidir se vale a pena furar a parede.
+Sugestão: 
+
+Trecho #16 — Nome do objeto / botão na tela
+Texto atual: Corner Coffee
+Sugestão: 
+
+Trecho #17 — Texto ao examinar um objeto
+Texto atual: Luz amarelada atrás do vidro embaçado do Corner Coffee. Um cavalete de giz anuncia pão quente e café filtrado. Lá dentro, duas pessoas de cachecol conversam perto do balcão com a naturalidade de quem já tem mesa fixa.
+Sugestão: 
+
+Trecho #18 — Nome do objeto / botão na tela
+Texto atual: Placa da Estação
+Sugestão: 
+
+Trecho #19 — Texto ao examinar um objeto
+Texto atual: Uma placa metálica aponta para a Estação de Westbridge a quatrocentos metros dali. Por um segundo passa pela cabeça o quanto seria fácil pegar um trem no sentido contrário, e o quanto isso não resolveria nada.
+Sugestão: 
+
+Trecho #20 — Opção de resposta do jogador
+Texto atual: “Pego duas agora. Se deixar tudo pra noite, essas caixas viram mobília da sala.”
+Sugestão: 
+
+Trecho #21 — Resumo da escolha do jogador
+Texto atual: Você tirou duas caixas do caminho antes de sair, só para a sala não continuar parecendo provisória.
+Sugestão: 
+
+Trecho #22 — Opção de resposta do jogador
+Texto atual: “Deixa pra depois da aula. Se eu começar a mexer em caixa agora, me atraso.”
+Sugestão: 
+
+Trecho #23 — Resumo da escolha do jogador
+Texto atual: Você preferiu ganhar uns minutos para sair com calma e deixou a pilha de caixas para o fim do dia.
+Sugestão: 
+
+Trecho #24 — Opção de resposta do jogador
+Texto atual: “Antes das caixas: você dormiu alguma coisa ou ficou até tarde fazendo lista?”
+Sugestão: 
+
+Trecho #25 — Resumo da escolha do jogador
+Texto atual: Em vez de pegar nas caixas, você reparou no cansaço dela antes mesmo de colocar o casaco.
+Sugestão: 
+
+Trecho #26 — Opção de resposta do jogador
+Texto atual: “Pelo menos, se faltar calço pra porta da frente, já temos dois reservas.”
+Sugestão: 
+
+Trecho #27 — Resumo da escolha do jogador
+Texto atual: Você entrou no humor seco do seu pai sobre os adaptadores antes de o dia começar a correr.
+Sugestão: 
+
+Trecho #28 — Opção de resposta do jogador
+Texto atual: “Você dormiu alguma coisa ou também ficou ouvindo o vento bater na janela?”
+Sugestão: 
+
+Trecho #29 — Resumo da escolha do jogador
+Texto atual: Você perguntou como ele tinha passado a noite antes que todo mundo saísse às pressas.
+Sugestão: 
+
+Trecho #30 — Opção de resposta do jogador
+Texto atual: “Valeu pelo adaptador. Eu pego um quando subir pro quarto depois.”
+Sugestão: 
+
+Trecho #31 — Resumo da escolha do jogador
+Texto atual: Você agradeceu curto e deixou o silêncio da sala segurar o resto da manhã.
+Sugestão: 
+
+Trecho #32 — Opção de resposta do jogador
+Texto atual: “Para de chutar o tapete. Vem pra cozinha, eu esquento água pro chá e a gente procura isso.”
+Sugestão: 
+
+Trecho #33 — Resumo da escolha do jogador
+Texto atual: Você puxou sua irmã para a cozinha antes que o mau humor fechasse a manhã inteira.
+Sugestão: 
+
+Trecho #34 — Opção de resposta do jogador
+Texto atual: “Se não estiver perto da escada, deve estar na cozinha. Só não vou revirar suas coisas.”
+Sugestão: 
+
+Trecho #35 — Resumo da escolha do jogador
+Texto atual: Você não insistiu nem mexeu nas coisas dela, deixando cada um resolver sua parte em silêncio.
+Sugestão: 
+
+Trecho #36 — Opção de resposta do jogador
+Texto atual: “Valeu. Cheguei em Westbridge faz três dias e já dobrei o corredor errado duas vezes.”
+Sugestão: 
+
+Trecho #37 — Resumo da escolha do jogador
+Texto atual: Você não disfarçou que era novidade por ali, mesmo sem saber o que esperar do primeiro dia.
+Sugestão: 
+
+Trecho #38 — Opção de resposta do jogador
+Texto atual: “Ah, certo. (Obrigada / Obrigado) pela direção.”
+Sugestão: 
+
+Trecho #39 — Resumo da escolha do jogador
+Texto atual: Você respondeu no automático e fechou a conversa antes que ela rendesse outro assunto.
+Sugestão: 
+
+Trecho #40 — Opção de resposta do jogador
+Texto atual: “Placa caída combina bem com o resto do lugar hoje. Tudo meio provisório.”
+Sugestão: 
+
+Trecho #41 — Resumo da escolha do jogador
+Texto atual: Você testou o terreno com um comentário seco sobre o dia cinzento, sem entregar muito.
+Sugestão: 
+
+Trecho #42 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Seu Quarto
+Sugestão: 
+
+Trecho #43 — Horário / dia no topo da tela
+Texto atual: Semana 1 · 07:20 · Outono
+Sugestão: 
+
+Trecho #44 — Opção de resposta do jogador
+Texto atual: Abro os olhos antes do despertador, olhando para o teto mais baixo e para as duas malas encostadas perto do rodapé. O aquecedor estala devagar debaixo da janela embaciada pela chuva. Em cima da escrivaninha, o celular vibra duas vezes seguidas: mensagens do Leo lá da cidade antiga, no horário exato em que todo mundo já está indo para o ponto de ônibus sem mim.
+Sugestão: 
+
+Trecho #45 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Seu Quarto
+Sugestão: 
+
+Trecho #46 — Horário / dia no topo da tela
+Texto atual: 07:24 · Outono
+Sugestão: 
+
+Trecho #47 — Opção de resposta do jogador
+Texto atual: O quarto ainda tem cara de hospedagem provisória: caixas baixas num canto, cortina clara filtrando a garoa de Westbridge e nenhum pôster ou foto nas paredes brancas. Lá embaixo, alguém abre e fecha a porta da cozinha.
+Sugestão: 
+
+Trecho #48 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #49 — Horário / dia no topo da tela
+Texto atual: 07:42 · Outono
+Sugestão: 
+
+Trecho #50 — Opção de resposta do jogador
+Texto atual: A chuva de outono bate miúda contra as janelas de guilhotina, deixando a sala com cheiro de papelão úmido e chá recém-passado. O piso e o corredor ao lado do sofá ainda estão tomados por caixas da mudança de última hora para o novo trabalho da sua mãe.
+Sugestão: 
+
+Trecho #51 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #52 — Horário / dia no topo da tela
+Texto atual: 07:45 · Outono
+Sugestão: 
+
+Trecho #53 — Opção de resposta do jogador
+Texto atual: Desço para a sala ainda meio (perdida / perdido) com a luz cinzenta que entra de outro jeito por essas janelas. Meu pai saiu rápido para comprar pão e adaptadores de tomada; da cozinha vem o som baixo de louça sendo empilhada.
+Sugestão: 
+
+Trecho #54 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #55 — Horário / dia no topo da tela
+Texto atual: 07:54 · Outono
+Sugestão: 
+
+Trecho #56 — Opção de resposta do jogador
+Texto atual: (...) Se for passar chá, a caneca branca tá limpa perto da chaleira. Seu pai passou na ferragem da esquina antes de ir pro escritório, e eu ainda tenho dois e-mails do hospital pra responder antes das nove.”
+Sugestão: 
+
+Trecho #57 — Opção de resposta do jogador
+Texto atual: (...) Seu pai passou na ferragem da esquina antes de ir pro escritório, e eu ainda preciso responder dois e-mails do hospital antes das nove.”
+Sugestão: 
+
+Trecho #58 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #59 — Horário / dia no topo da tela
+Texto atual: 07:56 · Outono
+Sugestão: 
+
+Trecho #60 — Fala de mother
+Texto atual: “Vi que você já ficou encarando aquela pilha perto do aquecedor. Você não precisa estar no College antes das nove e meia hoje, é só a recepção dos novatos. Quer me ajudar a tirar duas caixas do corredor ou prefere sair com calma?”
+Sugestão: 
+
+Trecho #61 — Fala de mother  [JÁ EM DUBLAGEM]
+Texto atual: “Você não precisa chegar no College antes das nove e meia hoje, é só a recepção dos novatos. Quer me ajudar a tirar pelo menos duas dessas caixas do corredor antes de sair, ou prefere ir com calma?”
+Sugestão: 
+
+Trecho #62 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #63 — Horário / dia no topo da tela
+Texto atual: 08:03 · Outono
+Sugestão: 
+
+Trecho #64 — Opção de resposta do jogador  [JÁ EM DUBLAGEM]
+Texto atual: “Tem razão. Se deixar pro fim da semana, a gente começa a desviar disso como se fosse parede. Pronto, já dá pra passar até a estante. Vai comer alguma coisa antes da chuva apertar.”
+Sugestão: 
+
+Trecho #65 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #66 — Horário / dia no topo da tela
+Texto atual: 07:59 · Outono
+Sugestão: 
+
+Trecho #67 — Opção de resposta do jogador  [JÁ EM DUBLAGEM]
+Texto atual: “Tudo bem, eu me viro por aqui. Não quero transformar seu primeiro dia numa faxina. Só pega o guarda-chuva perto da porta, porque essa garoa não vai parar.”
+Sugestão: 
+
+Trecho #68 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #69 — Horário / dia no topo da tela
+Texto atual: 08:00 · Outono
+Sugestão: 
+
+Trecho #70 — Opção de resposta do jogador
+Texto atual: “Fiz três listas ontem e rasguei duas. Só tô tentando não parecer perdida na equipe nova do hospital. Obrigada por perguntar, você sempre repara nisso antes de todo mundo.”
+Sugestão: 
+
+Trecho #71 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #72 — Horário / dia no topo da tela
+Texto atual: 08:05 · Outono
+Sugestão: 
+
+Trecho #73 — Opção de resposta do jogador
+Texto atual: Ela nem insistiu porque já sabe que você prefere ficar de fora. Mais fácil sair rápido do que ter que mostrar que daria conta.
+Sugestão: 
+
+Trecho #74 — Opção de resposta do jogador
+Texto atual: Duas caixas fora do corredor não resolvem o resto da sala. Ela continua segurando a mudança inteira, e você só tirou um pouco da culpa do caminho.
+Sugestão: 
+
+Trecho #75 — Opção de resposta do jogador
+Texto atual: Você soou (ensaiada / ensaiado) demais — ela agradeceu por educação, mas uma pergunta de corredor não alivia o peso do que ficou pra trás.
+Sugestão: 
+
+Trecho #76 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #77 — Horário / dia no topo da tela
+Texto atual: 08:08 · Outono
+Sugestão: 
+
+Trecho #78 — Opção de resposta do jogador
+Texto atual: Por alguns segundos a casa inteira fica suspensa nesse intervalo entre um cômodo e outro. Na cozinha, a chaleira elétrica dá um estalo seco ao desligar sozinha; lá fora, uma nuvem rala abre espaço no céu e uma faixa de luz pálida escorrega devagar pelas tábuas do assoalho até encostar na borda do tapete.
+Sugestão: 
+
+Trecho #79 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #80 — Horário / dia no topo da tela
+Texto atual: 08:09 · Outono
+Sugestão: 
+
+Trecho #81 — Opção de resposta do jogador
+Texto atual: “Olha só, alguém realmente abriu caminho até a estante antes das oito e meia. Passei na ferragem antes de ir pro escritório e trouxe este saco de pão quente e dois adaptadores ingleses de três pinos. Esse tijolo branco na parede parece feito pra ligar geladeira, não carregador de celular.”
+Sugestão: 
+
+Trecho #82 — Opção de resposta do jogador  [JÁ EM DUBLAGEM]
+Texto atual: “Voltei correndo antes de ir pro escritório, senão ninguém carregava o celular hoje. Trouxe um saco de pão da esquina e dois adaptadores ingleses de três pinos. Quem inventou uma tomada desse tamanho para um fio tão fino devia pelo menos pagar o café da casa.”
+Sugestão: 
+
+Trecho #83 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #84 — Horário / dia no topo da tela
+Texto atual: 08:10 · Outono
+Sugestão: 
+
+Trecho #85 — Fala de protagonist
+Texto atual: Meu pai apoia o saco de papel com o pão na ponta da mesa e deixa os dois adaptadores brancos ao lado das canecas, com os ombros da jaqueta ainda úmidos da garoa.
+Sugestão: 
+
+Trecho #86 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #87 — Horário / dia no topo da tela
+Texto atual: 08:10 · Outono
+Sugestão: 
+
+Trecho #88 — Opção de resposta do jogador
+Texto atual: Ele solta uma risada curta pelo nariz e empurra um dos adaptadores na sua direção pela madeira da mesa. “Guarda esse pro seu quarto antes que sua irmã confisque. E olha... não precisa entrar naquele College hoje achando que tem que resolver o ano inteiro na primeira manhã. Só entra, respira e vê como o lugar funciona.”
+Sugestão: 
+
+Trecho #89 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #90 — Horário / dia no topo da tela
+Texto atual: 08:10 · Outono
+Sugestão: 
+
+Trecho #91 — Opção de resposta do jogador
+Texto atual: Por dois segundos ele deixa a postura prática de lado, apoiando a mão na borda da mesa. “Acordei às quatro ouvindo a calha pingar e acabei relendo o contrato da casa no escuro... Acho que ninguém dorme direito na primeira noite num endereço novo. Valeu por perguntar. Se o primeiro dia lá fora pesar, a gente conversa à noite sem pressa.”
+Sugestão: 
+
+Trecho #92 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #93 — Horário / dia no topo da tela
+Texto atual: 08:10 · Outono
+Sugestão: 
+
+Trecho #94 — Opção de resposta do jogador
+Texto atual: Ele apenas assente, sem insistir nem cobrar entusiasmo, e encosta o adaptador perto do saco de pão. “Deixo aqui na ponta pra você não esquecer. A chave reserva tá no gancho verde da entrada. Come alguma coisa antes de sair nessa garoa, combinado?”
+Sugestão: 
+
+Trecho #95 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #96 — Horário / dia no topo da tela
+Texto atual: 08:11 · Outono
+Sugestão: 
+
+Trecho #97 — Opção de resposta do jogador
+Texto atual: Seu pai fecha o zíper da jaqueta até o colarinho, acena breve perto da porta da entrada e sai outra vez para a chuva fina de Westbridge. Logo que a fechadura estala atrás dele, passos apressados descem a escada do andar de cima.
+Sugestão: 
+
+Trecho #98 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #99 — Horário / dia no topo da tela
+Texto atual: 08:11 · Outono
+Sugestão: 
+
+Trecho #100 — Opção de resposta do jogador
+Texto atual: “Você achou meus fones reservas? Valeu... sério. Mas alguém viu a caixa preta? Tinha meu carregador lá dentro.”
+Sugestão: 
+
+Trecho #101 — Opção de resposta do jogador  [JÁ EM DUBLAGEM]
+Texto atual: “Alguém viu a caixa preta? Tinha meu carregador lá dentro. Ninguém pediu pra vir pra cá e ainda somem com as minhas coisas.”
+Sugestão: 
+
+Trecho #102 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #103 — Horário / dia no topo da tela
+Texto atual: 08:13 · Outono
+Sugestão: 
+
+Trecho #104 — Fala de sister
+Texto atual: “Fácil pra você, né. Vai entrar numa turma cheia de gente nova. Eu tô indo pro meio do semestre com todo mundo já olhando torto.”
+Sugestão: 
+
+Trecho #105 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #106 — Horário / dia no topo da tela
+Texto atual: 08:16 · Outono
+Sugestão: 
+
+Trecho #107 — Opção de resposta do jogador
+Texto atual: “Tá, vai. Mas se você queimar a torrada igual da última vez, eu não como. Vamos logo pra cozinha antes que acabe o pão.”
+Sugestão: 
+
+Trecho #108 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #109 — Horário / dia no topo da tela
+Texto atual: 08:16 · Outono
+Sugestão: 
+
+Trecho #110 — Opção de resposta do jogador
+Texto atual: “É a preta com fita azul na tampa. Eu mesma procuro daqui a pouco, não precisa ficar em cima.”
+Sugestão: 
+
+Trecho #111 — Nome do local no topo da tela
+Texto atual: High Street · Westbridge
+Sugestão: 
+
+Trecho #112 — Horário / dia no topo da tela
+Texto atual: 08:44 · Outono
+Sugestão: 
+
+Trecho #113 — Opção de resposta do jogador
+Texto atual: (...) Ainda tô com o gosto quente do chá e da torrada no ponto que fiz antes de bater a porta.
+Sugestão: 
+
+Trecho #114 — Opção de resposta do jogador
+Texto atual: (...) A torrada saiu meio queimada nas bordas lá na cozinha, mas minha irmã acabou rindo mesmo assim antes de eu sair.
+Sugestão: 
+
+Trecho #115 — Opção de resposta do jogador
+Texto atual: (...) Queimei um pouco a borda da torrada antes de sair, mas o chá quente já tirou o frio da manhã.
+Sugestão: 
+
+Trecho #116 — Nome do local no topo da tela
+Texto atual: High Street · Caminho do College
+Sugestão: 
+
+Trecho #117 — Horário / dia no topo da tela
+Texto atual: 08:52 · Outono
+Sugestão: 
+
+Trecho #118 — Opção de resposta do jogador
+Texto atual: Cidades pequenas têm um jeito esquisito de receber quem chega: ninguém te olha torto, mas ninguém abre espaço também. Todo mundo já sabe onde as poças juntam na calçada, e eu sou só mais (uma pessoa / um rosto) tentando não pisar no lugar errado antes da esquina do College.
+Sugestão: 
+
+Trecho #119 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #120 — Horário / dia no topo da tela
+Texto atual: 09:08 · Outono
+Sugestão: 
+
+Trecho #121 — Opção de resposta do jogador
+Texto atual: O pátio de tijolos vermelhos já tem movimento antes das aulas começarem. Perto dos bicicletários molhados, pequenos grupos conversam num ritmo rápido de quem se conhece há anos. Sob a marquise do mural, uma garota da sua idade protege um caderno espiral da garoa.
+Sugestão: 
+
+Trecho #122 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Portão
+Sugestão: 
+
+Trecho #123 — Horário / dia no topo da tela
+Texto atual: 09:10 · Outono
+Sugestão: 
+
+Trecho #124 — Opção de resposta do jogador
+Texto atual: Paro por dois segundos junto ao portão de ferro trabalhado antes de cruzar a soleira de pedra. O pátio molhado devolve passos apressados, risadas curtas perto dos degraus e correntes de bicicleta batendo no metal frio. Seguro a alça da mochila mais firme — daqui pra dentro, ninguém ainda sabe quem eu era antes de chegar (sozinha / sozinho) aqui.
+Sugestão: 
+
+Trecho #125 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #126 — Horário / dia no topo da tela
+Texto atual: 09:11 · Outono
+Sugestão: 
+
+Trecho #127 — Fala de olivia
+Texto atual: “Você dobrou a rua direto como se já soubesse o caminho, mas todo mundo trava nessa entrada. Se tiver passado no Corner Coffee ali na esquina, já saiu no lucro comparado à cantina. Secretaria do Year 12 é no corredor da esquerda.”
+Sugestão: 
+
+Trecho #128 — Fala de olivia
+Texto atual: “Se você veio do Corner Coffee ali da esquina, já fez melhor escolha que o pessoal do café da cantina. (...)
+Sugestão: 
+
+Trecho #129 — Fala de olivia
+Texto atual: “Você veio direto da High Street sem nem olhar o mapa direito, e ainda assim travou bem aqui na entrada. (...)
+Sugestão: 
+
+Trecho #130 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #131 — Horário / dia no topo da tela
+Texto atual: 09:13 · Outono
+Sugestão: 
+
+Trecho #132 — Opção de resposta do jogador
+Texto atual: Por um segundo o olhar dela demora um pouco mais, e um meio sorriso discreto aparece sem esforço no canto da boca, quebrando o frio do pátio. “Dava pra notar pela pasta dobrada em três. Sou a Olivia. Se a fila da secretaria tiver grande, o aquecedor do canto na cantina é o único lugar que presta em dia de chuva.”
+Sugestão: 
+
+Trecho #133 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #134 — Horário / dia no topo da tela
+Texto atual: 09:13 · Outono
+Sugestão: 
+
+Trecho #135 — Opção de resposta do jogador
+Texto atual: “Segunda porta depois da escada. Sou a Olivia, se precisar depois. O sinal já tá batendo.”
+Sugestão: 
+
+Trecho #136 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #137 — Horário / dia no topo da tela
+Texto atual: 09:13 · Outono
+Sugestão: 
+
+Trecho #138 — Opção de resposta do jogador
+Texto atual: “Provisório define bem outubro em Westbridge. Sou a Olivia. Secretaria ali pela esquerda, e não espere muito do chá da máquina.”
+Sugestão: 
+
+Trecho #139 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #140 — Horário / dia no topo da tela
+Texto atual: 09:14 · Outono
+Sugestão: 
+
+Trecho #141 — Opção de resposta do jogador
+Texto atual: Curto demais, frio demais. Ela só apontou a secretaria por educação e já vai ter esquecido que falou com você antes mesmo de o sinal tocar.
+Sugestão: 
+
+Trecho #142 — Opção de resposta do jogador
+Texto atual: Você contou sobre a mudança rápido demais para alguém que acabou de ver no portão. Ela respondeu com simpatia de primeiro dia, mas amanhã já volta para o grupo dela sem olhar para trás.
+Sugestão: 
+
+Trecho #143 — Opção de resposta do jogador
+Texto atual: Você soou (ensaiada / ensaiado) demais — ela só respondeu por educação antes de voltar para a rotina que já existia aqui antes de você chegar.
+Sugestão: 
+
+Trecho #144 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #145 — Horário / dia no topo da tela
+Texto atual: 14:30 · Outono
+Sugestão: 
+
+Trecho #146 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #147 — Horário / dia no topo da tela
+Texto atual: 19:30 · Outono
+Sugestão: 
+
+Trecho #148 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #149 — Horário / dia no topo da tela
+Texto atual: 21:18 · Outono
+Sugestão: 
+
+Trecho #150 — Opção de resposta do jogador
+Texto atual: À noite, a chuva voltou a riscar a janela de guilhotina. Lá em cima, o baixo abafado da música da minha irmã vibra no teto; o casaco do meu pai pinga devagar no cabideiro da entrada. Passo pela sala para apagar a luz e paro diante da janela por dois segundos. (...) A chaleira clica na cozinha ao lado, e eu sigo (sozinha / sozinho) para o corredor.
+Sugestão: 
+
+Trecho #151 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #152 — Horário / dia no topo da tela
+Texto atual: 21:20 · Outono
+Sugestão: 
+
+Trecho #153 — Fala de aura
+Texto atual: Apaga a luz. Três dias em Westbridge e você já repetiu o mesmo movimento de sempre: recuou em casa, manteve a porta fechada no pátio e escolheu a distância antes que alguém se aproximasse. Mudar de cidade não apagou o peso interno — ele só trocou de janela junto com você.
+Sugestão: 
+
+Trecho #154 — Fala de aura
+Texto atual: Deitou a cabeça achando que essa conversa curta no pátio mudou alguma coisa, não foi? Afastou duas caixas do corredor, mostrou mais do que devia para uma desconhecida e agora olha o vidro escuro querendo acreditar que começou de novo. A cidade mudou, o sotaque mudou, mas aquela fissura quieta no fundo da cabeça atravessou a mudança inteira intacta.
+Sugestão: 
+
+Trecho #155 — Fala de aura
+Texto atual: Pode apagar o abajur e chamar o dia de tranquilo. Você atravessou a estrada, empurrou papelão numa sala nova e ensaiou boas maneiras no portão, mas o mesmo peso frio continua quieto atrás do seu rosto. A casa ainda cheira a tinta e papelão, e nada dentro de você ficou para trás.
+Sugestão: 
+
+
+
+********************************************************************
+  CAPÍTULO 2 — PRIMEIRO DIA  (112 trechos)
+********************************************************************
+
+Trecho #156 — Nome do objeto / botão na tela
+Texto atual: Mural do Corner Coffee
+Sugestão: 
+
+Trecho #157 — Texto ao examinar um objeto
+Texto atual: Cortiça cheia de cartões escritos à mão: bicicleta usada à venda, quarto para alugar perto da estação, aula de violão nas quintas e um papel já desbotado procurando gente para o time de quiz de terça à noite.
+Sugestão: 
+
+Trecho #158 — Nome do objeto / botão na tela
+Texto atual: Vitrine sob a chuva
+Sugestão: 
+
+Trecho #159 — Texto ao examinar um objeto
+Texto atual: O vidro da loja ao lado devolve a calçada molhada e gente passando rápido de capuz. De perto, dá pra ver o reflexo das duas xícaras vazias no balcão lá dentro e o toldo pingando bem na beira do meio-fio.
+Sugestão: 
+
+Trecho #160 — Nome do objeto / botão na tela
+Texto atual: Banco molhado na calçada
+Sugestão: 
+
+Trecho #161 — Texto ao examinar um objeto
+Texto atual: Um banco de madeira escura encostado no meio-fio da High Street, com as ripas brilhando de garoa e folhas úmidas de plátano coladas no assento vazio. Parece um daqueles lugares onde ninguém para entre outubro e março, só marca o passo apressado de quem passa ao lado.
+Sugestão: 
+
+Trecho #162 — Opção de resposta do jogador
+Texto atual: “Se o formulário aceitar ‘ainda decidindo desde os doze anos’, você já tá na frente.”
+Sugestão: 
+
+Trecho #163 — Resumo da escolha do jogador
+Texto atual: Você entrou na brincadeira do Ethan em vez de cobrar resposta séria sobre o ano que vem.
+Sugestão: 
+
+Trecho #164 — Opção de resposta do jogador
+Texto atual: “Você tá fugindo da pergunta faz dois minutos. Ainda não escolheu nada, né?”
+Sugestão: 
+
+Trecho #165 — Resumo da escolha do jogador
+Texto atual: Você cutucou a fuga do Ethan sobre faculdade e prazos, e a Olivia percebeu na hora.
+Sugestão: 
+
+Trecho #166 — Opção de resposta do jogador
+Texto atual: Ficar só ouvindo os dois sem puxar assunto.
+Sugestão: 
+
+Trecho #167 — Resumo da escolha do jogador
+Texto atual: Você deixou a conversa correr entre os dois e ficou na borda, sem entrar na piada nem na cobrança.
+Sugestão: 
+
+Trecho #168 — Opção de resposta do jogador
+Texto atual: Devolver o envelope dobrado sem comentar nada.
+Sugestão: 
+
+Trecho #169 — Resumo da escolha do jogador
+Texto atual: Você devolveu o envelope da UCAS dobrado no corredor sem expor nem cobrar o Ethan.
+Sugestão: 
+
+Trecho #170 — Opção de resposta do jogador
+Texto atual: “Caiu da tua mochila. Já decidiu pelo menos o curso?”
+Sugestão: 
+
+Trecho #171 — Resumo da escolha do jogador
+Texto atual: Você devolveu o envelope e perguntou de leve se o Ethan já tinha escolhido o curso.
+Sugestão: 
+
+Trecho #172 — Opção de resposta do jogador
+Texto atual: Deixar ele perceber sozinho e seguir pro armário.
+Sugestão: 
+
+Trecho #173 — Resumo da escolha do jogador
+Texto atual: Você viu o envelope da UCAS no chão do corredor e seguiu para o armário sem avisar.
+Sugestão: 
+
+Trecho #174 — Opção de resposta do jogador
+Texto atual: “Não tô tentando puxar papo simpático. Só queria saber se o café daqui presta mesmo.”
+Sugestão: 
+
+Trecho #175 — Resumo da escolha do jogador
+Texto atual: Você cortou a gentileza automática e falou direto com a Maya em frente ao Corner Coffee.
+Sugestão: 
+
+Trecho #176 — Opção de resposta do jogador
+Texto atual: “Chuva chata hoje. Bom desenho aí, vou pegar um lugar lá dentro.”
+Sugestão: 
+
+Trecho #177 — Resumo da escolha do jogador
+Texto atual: Você respeitou o espaço da Maya sem insistir e seguiu para a sua mesa.
+Sugestão: 
+
+Trecho #178 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Quarto
+Sugestão: 
+
+Trecho #179 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Terça, 07:50
+Sugestão: 
+
+Trecho #180 — Opção de resposta do jogador
+Texto atual: Acordo antes do despertador tocar pela segunda vez, com a luz cinza entrando torta pela cortina do quarto novo. Pego o celular no criado-mudo e vejo a notificação de ontem às 23h14 — só duas linhas curtas do Leo pedindo desculpa pela demora e dizendo que a galera foi na praça no sábado. Bloqueio a tela antes de pensar numa resposta e desço para a sala.
+Sugestão: 
+
+Trecho #181 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #182 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Terça, 08:12
+Sugestão: 
+
+Trecho #183 — Opção de resposta do jogador
+Texto atual: Segunda semana em Westbridge. (...) A sua irmã termina de amarrar o tênis perto da porta com a mochila pendurada num ombro só.
+Sugestão: 
+
+Trecho #184 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #185 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Terça, 08:13
+Sugestão: 
+
+Trecho #186 — Opção de resposta do jogador  [JÁ EM DUBLAGEM]
+Texto atual: “Tem pão de forma no armário de cima, não deixa queimar igual ontem. E se meu fone reserva sumir de novo da cozinha, não fui eu que larguei perto da chaleira. Vai pegar o ônibus das oito e vinte?”
+Sugestão: 
+
+Trecho #187 — Opção de resposta do jogador
+Texto atual: “Pelo menos hoje não precisei revirar três caixas pra achar o carregador. Deixei a chave reserva no gancho verde se você voltar mais tarde.”
+Sugestão: 
+
+Trecho #188 — Opção de resposta do jogador
+Texto atual: “Se for fazer chá hoje, vê se não torra o pão até sair fumaça. Tô indo andando até a esquina antes que o ônibus lote.”
+Sugestão: 
+
+Trecho #189 — Opção de resposta do jogador
+Texto atual: “Meus fones ainda tão onde você deixou, então pelo menos não vou ouvir o pessoal do ônibus hoje. Tô saindo.”
+Sugestão: 
+
+Trecho #190 — Opção de resposta do jogador
+Texto atual: “Não mexe na mochila azul perto da escada, tá? Só peguei meu guarda-chuva. Te vejo à noite.”
+Sugestão: 
+
+Trecho #191 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #192 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Terça, 08:16
+Sugestão: 
+
+Trecho #193 — Opção de resposta do jogador
+Texto atual: Antes de sair, o cheiro de café passado cedo ainda segura um resto de calor perto do corredor. A chave gira duas vezes na fechadura de ferro, num clique seco que ecoa na rua quieta, e o ar úmido dessa terça-feira bate no rosto já na soleira do degrau.
+Sugestão: 
+
+Trecho #194 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #195 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Terça, 09:04
+Sugestão: 
+
+Trecho #196 — Opção de resposta do jogador
+Texto atual: O pátio continua úmido de garoa fina, mas o caminho até o bloco principal já não parece estranho. Perto dos degraus de tijolo, Olivia fecha o zíper da jaqueta enquanto conversa com um garoto mais alto apoiado no corrimão.
+Sugestão: 
+
+Trecho #197 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #198 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Terça, 09:05
+Sugestão: 
+
+Trecho #199 — Opção de resposta do jogador
+Texto atual: Ela abre um sorriso fácil e dá um meio passo na sua direção, sem pressa de cortar a conversa. “Olha só, já não tá dobrando o corredor errado hoje. A segunda semana costuma ser menos confusa — e, se o dia apertar, você já sabe onde me achar perto do aquecedor.”
+Sugestão: 
+
+Trecho #200 — Opção de resposta do jogador
+Texto atual: “Oi. Já conseguiu achar todas as salas sem a placa caída da secretaria? Se quiser, a gente sobe junto pelo corredor do bloco B.”
+Sugestão: 
+
+Trecho #201 — Opção de resposta do jogador
+Texto atual: “Oi. Ainda sobrevivendo ao tempo de Westbridge?”
+Sugestão: 
+
+Trecho #202 — Opção de resposta do jogador
+Texto atual: “Bom dia. Tudo certo com a sala de hoje?”
+Sugestão: 
+
+Trecho #203 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #204 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Terça, 09:07
+Sugestão: 
+
+Trecho #205 — Opção de resposta do jogador
+Texto atual: “Esse é o Ethan, do Year 13. Ele tá tentando me convencer desde as oito e meia de que dá pra escrever a inscrição da faculdade em uma tarde só no mês que vem.”
+Sugestão: 
+
+Trecho #206 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #207 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Terça, 09:08
+Sugestão: 
+
+Trecho #208 — Fala de ethan
+Texto atual: “Prazer. Não escuta a Olivia, ela faz planilha até pra escolher sabor de sanduíche. Pessoal fica falando de universidade e ano que vem em outubro como se o mundo fosse acabar na sexta-feira. Eu ainda tenho tempo de sobra pra pensar nisso.”
+Sugestão: 
+
+Trecho #209 — Sussurro
+Texto atual: Ninguém liga pra porra nenhuma do que você acha. Eles só estão te tolerando por educação — fecha a boca e não passa vergonha.
+Sugestão: 
+
+Trecho #210 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #211 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Terça, 09:10
+Sugestão: 
+
+Trecho #212 — Opção de resposta do jogador
+Texto atual: Ele solta uma risada curta e real, inclinando o ombro mais perto por um instante com o olhar preso no seu antes de voltar para a Olivia. “Exatamente. Alguém finalmente entendeu meu método. Olha aí, Olivia, vou colocar isso na primeira linha do formulário só pra testar a banca — e depois você me ajuda a defender essa ideia.”
+Sugestão: 
+
+Trecho #213 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #214 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Terça, 09:10
+Sugestão: 
+
+Trecho #215 — Opção de resposta do jogador
+Texto atual: “Calma, chegou agora e já tá do lado dela? Tenho umas três ideias na cabeça, só não fico fazendo discurso no pátio antes da primeira aula. Vem, o sinal vai tocar.”
+Sugestão: 
+
+Trecho #216 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #217 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Terça, 09:10
+Sugestão: 
+
+Trecho #218 — Opção de resposta do jogador
+Texto atual: “Tá bom, Ethan, depois você me mostra quando finalmente abrir o site. Vamos entrando antes que fechem a porta do bloco B.”
+Sugestão: 
+
+Trecho #219 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #220 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Terça, 09:11
+Sugestão: 
+
+Trecho #221 — Opção de resposta do jogador
+Texto atual: Ficou igual um poste no canto sem abrir a boca, que papelão do caralho. Nem precisavam fingir que você tava ali — mais transparente que vidro, e ainda assim conseguiu parecer (esquisita / esquisito) pra porra.
+Sugestão: 
+
+Trecho #222 — Opção de resposta do jogador
+Texto atual: Você é insuportável quando tenta parecer (esperta / esperto), sabia? Acabou de conhecer o cara e já chegou dando lição de moral igual (uma chata / um chato) do caralho. Deu pra ver na cara dele que já se arrependeu de ter te dado oi.
+Sugestão: 
+
+Trecho #223 — Opção de resposta do jogador
+Texto atual: Que piadinha sem graça do caralho. Você fica forçando risada pra se enturmar e dá pena de ver — acha mesmo que virou (amiga / amigo) deles? Quando você virar as costas, os dois vão comentar o quanto você é (forçada / forçado) e carente.
+Sugestão: 
+
+Trecho #224 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #225 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Terça, 09:14
+Sugestão: 
+
+Trecho #226 — Opção de resposta do jogador
+Texto atual: Quando o sinal toca e as portas do bloco B engolem o resto dos grupos, não entro logo atrás. Sento por um minuto no banco de madeira úmida no canto do pátio, com as mãos enfiadas nos bolsos do casaco, ouvindo o vento passar pelas folhas quase secas antes de entrar (atrasada / atrasado) na sala.
+Sugestão: 
+
+Trecho #227 — Nome do local no topo da tela
+Texto atual: Westbridge College · Corredor
+Sugestão: 
+
+Trecho #228 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Terça, 11:18
+Sugestão: 
+
+Trecho #229 — Opção de resposta do jogador
+Texto atual: Entre a segunda e a terceira aula, o corredor dos armários esvazia rápido. Na pressa de puxar um caderno da mochila aberta, Ethan deixa escorregar um envelope dobrado da UCAS — papel timbrado de inscrição universitária com metade dos campos preenchidos a lápis — bem perto da ponta do seu tênis.
+Sugestão: 
+
+Trecho #230 — Nome do local no topo da tela
+Texto atual: Westbridge College · Corredor
+Sugestão: 
+
+Trecho #231 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Terça, 11:19
+Sugestão: 
+
+Trecho #232 — Fala de narrator
+Texto atual: Ethan fecha o zíper da mochila com o ombro encostado no armário de metal e ainda não notou o envelope no chão. Ele olha para você por cima do caderno, meio sem graça.
+Sugestão: 
+
+Trecho #233 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Quarto
+Sugestão: 
+
+Trecho #234 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Terça, 21:40
+Sugestão: 
+
+Trecho #235 — Opção de resposta do jogador
+Texto atual: Terça termina cedo neste quarto. (...) A tela do celular acende uma vez em cima da escrivaninha só para mostrar o horário, sem mensagem nova de lugar nenhum, antes de apagar outra vez no silêncio do andar de cima.
+Sugestão: 
+
+Trecho #236 — Nome do local no topo da tela
+Texto atual: High Street · Corner Coffee
+Sugestão: 
+
+Trecho #237 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Quinta, 15:40
+Sugestão: 
+
+Trecho #238 — Opção de resposta do jogador
+Texto atual: No meio da tarde de quinta a chuva aperta na High Street e o asfalto fica espelhado perto da faixa de pedestres. Debaixo do toldo verde do Corner Coffee, uma garota de jaqueta larga apoia um caderno gasto no joelho e risca com grafite sem olhar pra rua.
+Sugestão: 
+
+Trecho #239 — Nome do local no topo da tela
+Texto atual: High Street · Corner Coffee
+Sugestão: 
+
+Trecho #240 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Quinta, 15:48
+Sugestão: 
+
+Trecho #241 — Opção de resposta do jogador
+Texto atual: Quando você se aproxima da entrada do café, ela fecha o caderno só pela metade, deixando o lápis preso entre as folhas. Maya Collins tem o crachá do primeiro ano do College enfiado no bolso lateral da mochila, mas claramente não está ali procurando companhia.
+Sugestão: 
+
+Trecho #242 — Nome do local no topo da tela
+Texto atual: High Street · Corner Coffee
+Sugestão: 
+
+Trecho #243 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Quinta, 15:48
+Sugestão: 
+
+Trecho #244 — Fala de maya  [JÁ EM DUBLAGEM]
+Texto atual: “Se for perguntar o que eu tô desenhando, nem começa. A porta do café tá logo ali.”
+Sugestão: 
+
+Trecho #245 — Sussurro
+Texto atual: Ela já te deu um fora na cara dura, porra. Vai ficar se humilhando na chuva ou vai entrar antes de passar mais vergonha?
+Sugestão: 
+
+Trecho #246 — Nome do local no topo da tela
+Texto atual: High Street · Corner Coffee
+Sugestão: 
+
+Trecho #247 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Quinta, 15:50
+Sugestão: 
+
+Trecho #248 — Opção de resposta do jogador
+Texto atual: Um canto da boca dela cede num sorriso quase escondido, e ela recua meio passo para abrir espaço sob o toldo seco ao lado dela. “O filtrado é decente. O cappuccino sai aguado depois das três. Sou a Maya. E valeu por não fingir interesse no meu caderno.”
+Sugestão: 
+
+Trecho #249 — Nome do local no topo da tela
+Texto atual: High Street · Corner Coffee
+Sugestão: 
+
+Trecho #250 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Quinta, 15:50
+Sugestão: 
+
+Trecho #251 — Opção de resposta do jogador  [JÁ EM DUBLAGEM]
+Texto atual: “É. Boa sorte com a mesa lá dentro.”
+Sugestão: 
+
+Trecho #252 — Nome do local no topo da tela
+Texto atual: High Street · Corner Coffee
+Sugestão: 
+
+Trecho #253 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Quinta, 15:52
+Sugestão: 
+
+Trecho #254 — Opção de resposta do jogador
+Texto atual: Ela vira uma folha do caderno com o polegar antes de guardar o lápis no bolso — perto o bastante para você notar o cheiro de grafite e tecido úmido de chuva — deixando ver o traço firme da papelaria fechada na esquina e da antiga banca de jornal em frente ao ponto. “Tô rabiscando as fachadas da High Street antes que troquem todas por loja de celular. Ninguém daqui repara quando uma porta fecha de vez.”
+Sugestão: 
+
+Trecho #255 — Opção de resposta do jogador
+Texto atual: Antes de você puxar a maçaneta do café, Maya abre mais uma vez o caderno só para conferir o ângulo da rua oposta — meia página tomada por toldos antigos e vitrines já vazias de Westbridge. “Todo mês fecha uma fachada velha nessa calçada”, ela murmura quase para a chuva, “e semana seguinte ninguém nem lembra o que tinha antes.”
+Sugestão: 
+
+Trecho #256 — Nome do local no topo da tela
+Texto atual: High Street · Corner Coffee
+Sugestão: 
+
+Trecho #257 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Quinta, 15:53
+Sugestão: 
+
+Trecho #258 — Opção de resposta do jogador
+Texto atual: Que covarde do caralho. Ela te chutou da porta com duas frases e você ainda saiu abanando o rabo desejando bom desenho? Engole o orgulho e entra logo antes que ela ria da sua cara.
+Sugestão: 
+
+Trecho #259 — Opção de resposta do jogador
+Texto atual: Para de se enganar, caralho. Ela respondeu duas linhas secas só pra você parar de encher o saco dela — esse papel de (durona indiferente / durão indiferente) não engana ninguém, você tá morrendo de vontade de ser (aceita / aceito) e é ridículo de assistir.
+Sugestão: 
+
+Trecho #260 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #261 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Quinta, 16:15
+Sugestão: 
+
+Trecho #262 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #263 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Quinta, 22:05
+Sugestão: 
+
+Trecho #264 — Opção de resposta do jogador
+Texto atual: (...) A casa já entrou no silêncio de fim de noite, só a geladeira zumbindo baixo na cozinha. (...) Quando apago a luz da sala, olho de relance para o vidro escuro da janela antes de subir. Lá fora, o poste da esquina corta a chuva em linhas tortas, e o reflexo no canto do vidro demora meio segundo a mais para apagar junto com o abajur.
+Sugestão: 
+
+Trecho #265 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #266 — Horário / dia no topo da tela
+Texto atual: Semana 2 · Quinta, 22:08
+Sugestão: 
+
+Trecho #267 — Fala de aura
+Texto atual: Segunda semana inteira e é isso que você leva pro quarto? (...). (...). Ninguém em Westbridge tá abrindo espaço pra você — eles só estão te tolerando até enjoarem da tua cara. Vai dormir (sozinha / sozinho) no escuro, porque amanhã eles continuam com a vida deles e você continua tentando caber onde ninguém te chamou.
+Sugestão: 
+
+
+
+********************************************************************
+  CAPÍTULO 3 — O LUGAR ONDE NINGUÉM ESTÁ  (128 trechos)
+********************************************************************
+
+Trecho #268 — Nome do objeto / botão na tela
+Texto atual: Água cinzenta do rio
+Sugestão: 
+
+Trecho #269 — Texto ao examinar um objeto
+Texto atual: A correnteza escura passa rente ao muro de pedra levando folhas molhadas sem fazer barulho. Olhar para a água parada nas bordas dá a sensação incômoda de que a cidade inteira continua correndo no mesmo ritmo enquanto você só observa da margem.
+Sugestão: 
+
+Trecho #270 — Texto ao examinar um objeto
+Texto atual: A água turva do rio corre devagar entre as pedras da margem, carregando folhas de plátano e pequenos galhos. O cheiro frio de barro molhado mistura com o vento úmido que sobe da ponte.
+Sugestão: 
+
+Trecho #271 — Nome do objeto / botão na tela
+Texto atual: Banco com iniciais antigas
+Sugestão: 
+
+Trecho #272 — Texto ao examinar um objeto
+Texto atual: As tábuas escuras do banco estão úmidas nas pontas e secas no meio, sob a copa baixa de um salgueiro. Perto do encosto, duas ou três iniciais riscadas a canivete há anos já perderam a cor e quase somem nos veios da madeira. Quando você senta ali e abre o caderno no colo, trava por um segundo: no rodapé da folha, na sua própria letra firme, há uma linha curta que você não lembra de ter escrito — “não olha pro vidro depois das nove”.
+Sugestão: 
+
+Trecho #273 — Nome do objeto / botão na tela
+Texto atual: Ponte de pedra ao fundo
+Sugestão: 
+
+Trecho #274 — Texto ao examinar um objeto
+Texto atual: Dois arcos de pedra cinza ligam a trilha do parque ao outro lado de Westbridge. De vez em quando alguém cruza de bicicleta com a gola levantada contra o vento, sumindo atrás das árvores antes mesmo do som dos pneus acabar.
+Sugestão: 
+
+Trecho #275 — Nome do objeto / botão na tela
+Texto atual: Vitrine apagada
+Sugestão: 
+
+Trecho #276 — Texto ao examinar um objeto
+Texto atual: As luzes da loja estão mortas e a grade interna já desceu até a metade. No vidro escuro, seu contorno aparece com nitidez estranha, mas o reflexo parece demorar meio segundo para acompanhar o passo quando você muda o peso do corpo.
+Sugestão: 
+
+Trecho #277 — Nome do objeto / botão na tela
+Texto atual: Poste na calçada vazia
+Sugestão: 
+
+Trecho #278 — Texto ao examinar um objeto
+Texto atual: Um cone de luz fria recorta apenas o meio-fio úmido e um trecho curto de asfalto brilhante. Logo acima da calçada, a placa metálica pregada no muro está completamente limpa, sem nome de rua nenhum escrito nela.
+Sugestão: 
+
+Trecho #279 — Nome do objeto / botão na tela
+Texto atual: Relógio na parede
+Sugestão: 
+
+Trecho #280 — Texto ao examinar um objeto
+Texto atual: O mostrador redondo acima dos armários está pálido e sem tique-taque. Os ponteiros ficam travados no mesmo ângulo, como se a noite inteira coubesse dentro de um único segundo que não termina de passar.
+Sugestão: 
+
+Trecho #281 — Opção de resposta do jogador
+Texto atual: “Espera aí. A ideia do Lucas de ouvir gente do bairro faz sentido pro tema. Dá pra dividir as duas partes sem descartar o que ele trouxe.”
+Sugestão: 
+
+Trecho #282 — Resumo da escolha do jogador
+Texto atual: Você entrou no meio da conversa para sustentar a ideia do Lucas quando Noah cortou ele no corredor.
+Sugestão: 
+
+Trecho #283 — Opção de resposta do jogador
+Texto atual: “Você montou o cronograma inteiro antes mesmo de perguntar o que a gente acha. Trabalho em grupo não funciona assim.”
+Sugestão: 
+
+Trecho #284 — Resumo da escolha do jogador
+Texto atual: Você confrontou Noah diretamente por ter tomado conta do cronograma sem consultar o grupo.
+Sugestão: 
+
+Trecho #285 — Opção de resposta do jogador
+Texto atual: Olhar para o caderno em silêncio e deixar Noah fechar a divisão sozinho.
+Sugestão: 
+
+Trecho #286 — Resumo da escolha do jogador
+Texto atual: Você engoliu o desconforto e deixou Noah assumir o comando inteiro sem responder.
+Sugestão: 
+
+Trecho #287 — Opção de resposta do jogador
+Texto atual: “Pra falar a verdade, tá mais pesado do que eu achei que ia ser. Quase um mês e eu ainda sinto que tô ocupando lugar emprestado.”
+Sugestão: 
+
+Trecho #288 — Resumo da escolha do jogador
+Texto atual: No banco do Riverside Park, você baixou a guarda por um minuto e contou a verdade para o Lucas.
+Sugestão: 
+
+Trecho #289 — Opção de resposta do jogador
+Texto atual: “Tá tranquilo, só cansaço de fim de tarde mesmo. Já tô acostumando com a rotina daqui.”
+Sugestão: 
+
+Trecho #290 — Resumo da escolha do jogador
+Texto atual: Você deu a resposta educada de sempre no parque e fechou a conversa antes que fosse além.
+Sugestão: 
+
+Trecho #291 — Opção de resposta do jogador
+Texto atual: “Não sei, pai. Parece que todo mundo lá já tem história pronta e eu fico tentando adivinhar onde pisar pra não atrapalhar.”
+Sugestão: 
+
+Trecho #292 — Resumo da escolha do jogador
+Texto atual: Você falou aberto com seu pai na sala sobre o peso de ainda não se sentir parte do lugar.
+Sugestão: 
+
+Trecho #293 — Opção de resposta do jogador
+Texto atual: “Tá tudo bem, pai. Só semana cheia de trabalho no College mesmo, nada demais.”
+Sugestão: 
+
+Trecho #294 — Resumo da escolha do jogador
+Texto atual: Você respondeu que estava tudo bem para não colocar mais um peso em cima do seu pai.
+Sugestão: 
+
+Trecho #295 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Quarto
+Sugestão: 
+
+Trecho #296 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Domingo, 22:15
+Sugestão: 
+
+Trecho #297 — Opção de resposta do jogador
+Texto atual: Quase um mês desde a chegada a Westbridge. A mala de lona já foi guardada no alto do guarda-roupa, mas as paredes do quarto continuam lisas, só com a luminária baixa acesa sobre a escrivaninha. Lá embaixo a casa entrou no silêncio de domingo à noite, com o relógio da cozinha marcando o tempo devagar e uma garoa fina batendo na calha do telhado. Em cima do caderno fechado, a tela do celular acende sozinha.
+Sugestão: 
+
+Trecho #298 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Quarto
+Sugestão: 
+
+Trecho #299 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Domingo, 22:17
+Sugestão: 
+
+Trecho #300 — Opção de resposta do jogador
+Texto atual: Dez dias sem uma única mensagem da cidade antiga, e agora aparece o nome do Leo na tela clara demais pro quarto escuro: "E aí, sobreviveu aí?". Fico olhando o cursor piscar na caixa de texto com o polegar parado em cima do teclado, tentando decidir quanto cabe em duas linhas sem parecer drama.
+Sugestão: 
+
+Trecho #301 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Quarto
+Sugestão: 
+
+Trecho #302 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Domingo, 22:21
+Sugestão: 
+
+Trecho #303 — Opção de resposta do jogador
+Texto atual: Deixo a resposta ir antes de me arrepender e apagar de novo. Não escrevi nada grandioso, só que ainda é estranho passar o intervalo sem saber direito onde encostar. O celular vibra uma vez com a confirmação de envio, e por um segundo o peito pesa menos, mesmo sabendo que amanhã cedo a vida dele continua acontecendo a horas de distância.
+Sugestão: 
+
+Trecho #304 — Opção de resposta do jogador
+Texto atual: Mandei só duas palavras curtas dizendo que tá tudo corrido por causa das aulas. É mais fácil do que explicar por mensagem o gosto de entrar numa cantina onde ninguém ainda chama teu nome sem pensar. O "visualizado" demora pra aparecer, e eu largo o aparelho virado pra baixo na escrivaninha.
+Sugestão: 
+
+Trecho #305 — Opção de resposta do jogador
+Texto atual: Escrevi metade de um parágrafo sincero e apaguei letra por letra até sobrar só o cursor vazio. Se eu mandar isso agora, vou virar (a garota / o cara) que só aparece pra reclamar da mudança enquanto todo mundo lá segue normal. Bloqueio a tela sem responder nada hoje.
+Sugestão: 
+
+Trecho #306 — Opção de resposta do jogador
+Texto atual: Fico mais alguns segundos olhando para a notificação antes de bloquear o celular. Responder direito exigiria explicar coisa demais para caber numa tela antes de dormir.
+Sugestão: 
+
+Trecho #307 — Nome do local no topo da tela
+Texto atual: Westbridge College · Corredor
+Sugestão: 
+
+Trecho #308 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Segunda, 09:15
+Sugestão: 
+
+Trecho #309 — Opção de resposta do jogador  [JÁ EM DUBLAGEM]
+Texto atual: “Se você bater na porta desse armário mais uma vez, ele vai pedir transferência de bloco. Puxa a trava pra cima antes de girar a chave, (novata / novato). Sou a Chloe, do Year 13. Se esse cadeado abrir antes do sinal, já dá pra considerar uma segunda-feira acima da média em Westbridge.”
+Sugestão: 
+
+Trecho #310 — Nome do local no topo da tela
+Texto atual: Westbridge College · Corredor
+Sugestão: 
+
+Trecho #311 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Segunda, 09:17
+Sugestão: 
+
+Trecho #312 — Opção de resposta do jogador
+Texto atual: A trava realmente cede de primeira quando puxo pra cima. Quando olho pro lado pra agradecer, Chloe já está dobrando o fim do corredor com dois copos de papel na mão e o cabelo preso de qualquer jeito, deixando para trás uma sensação rara de que nem todo mundo aqui anda com um roteiro rígido debaixo do braço.
+Sugestão: 
+
+Trecho #313 — Nome do local no topo da tela
+Texto atual: Westbridge College · Corredor
+Sugestão: 
+
+Trecho #314 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Segunda, 09:24
+Sugestão: 
+
+Trecho #315 — Opção de resposta do jogador
+Texto atual: Logo depois da primeira aula, a professora divide a turma em trios para o projeto de estudos locais. Antes que você alcance a carteira do fundo, Noah Williams, sempre com a pasta alinhada na beira da mesa e a caneta destampada, puxa duas cadeiras perto da área de estudo do corredor. Do outro lado, Lucas Reed segura um caderno cheio de post-its tortos, esperando uma brecha para falar sem interromper.
+Sugestão: 
+
+Trecho #316 — Nome do local no topo da tela
+Texto atual: Westbridge College · Corredor
+Sugestão: 
+
+Trecho #317 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Segunda, 09:27
+Sugestão: 
+
+Trecho #318 — Fala de noah
+Texto atual: “Lucas, para de tentar enfiar entrevista de rua no meio disso. A banca quer dado objetivo e referência fechada, não conversa solta de morador. Eu já separei o cronograma da semana em três partes: vocês dois trazem os levantamentos até quarta cedo e eu monto o roteiro final da apresentação. Fecha assim pra ninguém perder nota.”
+Sugestão: 
+
+Trecho #319 — Sussurro
+Texto atual: Fica na sua, idiota. Você acabou de chegar, vai passar vergonha discutindo com ele.
+Sugestão: 
+
+Trecho #320 — Nome do local no topo da tela
+Texto atual: Westbridge College · Corredor
+Sugestão: 
+
+Trecho #321 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Segunda, 09:29
+Sugestão: 
+
+Trecho #322 — Opção de resposta do jogador
+Texto atual: “É, eu já tinha até separado duas perguntas curtas pra não tomar tempo... Valeu. Se o Noah cuidar dos gráficos, a gente junta as duas coisas na terça sem atrasar nada.”
+Sugestão: 
+
+Trecho #323 — Nome do local no topo da tela
+Texto atual: Westbridge College · Corredor
+Sugestão: 
+
+Trecho #324 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Segunda, 09:29
+Sugestão: 
+
+Trecho #325 — Opção de resposta do jogador
+Texto atual: “Eu não tô tentando mandar em ninguém, só não quero ver minha média cair porque o grupo ficou batendo cabeça. Traz o que você acha que funciona pra sala de estudo amanhã às duas e a gente vê no painel.”
+Sugestão: 
+
+Trecho #326 — Nome do local no topo da tela
+Texto atual: Westbridge College · Corredor
+Sugestão: 
+
+Trecho #327 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Segunda, 09:29
+Sugestão: 
+
+Trecho #328 — Opção de resposta do jogador
+Texto atual: “Ótimo, fechado então. Amanhã às duas e vinte na sala de estudo do corredor eu trago o painel em branco pra gente já travar a ordem dos tópicos.”
+Sugestão: 
+
+Trecho #329 — Nome do local no topo da tela
+Texto atual: Westbridge College · Corredor
+Sugestão: 
+
+Trecho #330 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Segunda, 09:31
+Sugestão: 
+
+Trecho #331 — Opção de resposta do jogador
+Texto atual: Olha só que (heroína / herói) de corredor. Mal sabe o nome de metade da sala e já saiu comprando briga por um garoto que mal consegue terminar uma frase. O Noah já marcou tua cara como peso morto, e o Lucas só vai sorrir sem jeito quando a nota cair no teu colo.
+Sugestão: 
+
+Trecho #332 — Opção de resposta do jogador
+Texto atual: Parabéns, conseguiu transformar um trabalho idiota numa guerrinha de ego em menos de dois minutos. Agora ele vai ficar esperando qualquer erro teu só pra provar que (a novata metida / o novato metido) só sabe reclamar sem entregar nada.
+Sugestão: 
+
+Trecho #333 — Opção de resposta do jogador
+Texto atual: Ficou (quietinha / quietinho) olhando pro caderno enquanto o cara pisava no moleque do lado, né? Que covardia patética. Nem pra abrir a boca você serve quando o clima aperta. Amanhã você vai lá obedecer o cronograma dele igual (uma figurante / um figurante) de papelão.
+Sugestão: 
+
+Trecho #334 — Nome do local no topo da tela
+Texto atual: Westbridge College · Sala de Estudo
+Sugestão: 
+
+Trecho #335 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Terça, 14:20
+Sugestão: 
+
+Trecho #336 — Opção de resposta do jogador
+Texto atual: “Já deixei a cartolina aberta e as fichas em cima da mesa. Já que ontem você insistiu em incluir a parte do Lucas, mostra aí como você quer organizar esse painel sem virar uma colcha de retalhos.”
+Sugestão: 
+
+Trecho #337 — Opção de resposta do jogador
+Texto atual: “Tá tudo em cima da mesa: minhas fichas, os recortes e as anotações do Lucas. Já que você achou que eu tava fechando demais o grupo ontem, monta a ordem do painel aí e me prova que fica melhor.”
+Sugestão: 
+
+Trecho #338 — Opção de resposta do jogador
+Texto atual: “Trouxe o painel quase pronto, só falta encaixar os blocos na ordem certa antes de colar. Puxa os cartões aí enquanto eu confiro os prazos da folha da professora.”
+Sugestão: 
+
+Trecho #339 — Nome do local no topo da tela
+Texto atual: Westbridge College · Sala de Estudo
+Sugestão: 
+
+Trecho #340 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Terça, 14:38
+Sugestão: 
+
+Trecho #341 — Opção de resposta do jogador
+Texto atual: “Ele até foi entregar a folha na secretaria sem bufar hoje. Ficou bem melhor com as duas partes juntas do jeito que você encaixou. Sério, se você não tivesse falado nada ontem eu ia só ter guardado meu caderno na mochila.”
+Sugestão: 
+
+Trecho #342 — Opção de resposta do jogador
+Texto atual: “Olha, pelo menos no painel deu pra encaixar tudo sem parecer briga. O Noah não elogia ninguém, mas quando ele para de mexer nas fichas é porque achou que funcionou.”
+Sugestão: 
+
+Trecho #343 — Opção de resposta do jogador
+Texto atual: “Ficou meio apertado nos cantos porque ele não quis tirar os gráficos de cima, mas ainda bem que entrou pelo menos uma ficha minha. Valeu por tentar segurar a onda ontem e hoje.”
+Sugestão: 
+
+Trecho #344 — Opção de resposta do jogador
+Texto atual: “Desculpa se eu fiquei travado na hora de passar as anotações... Quando o Noah começa a bater a caneta na mesa desse jeito eu acabo perdendo a linha do que ia falar.”
+Sugestão: 
+
+Trecho #345 — Opção de resposta do jogador
+Texto atual: “Pelo menos conseguimos deixar a estrutura de pé antes da quarta aula. Valeu mesmo por não ter deixado ele cortar minha parte ontem.”
+Sugestão: 
+
+Trecho #346 — Opção de resposta do jogador
+Texto atual: “Bom, pelo menos o painel ficou pronto antes do sinal. Acho que na sexta a gente só precisa apresentar sem tropeçar um no outro.”
+Sugestão: 
+
+Trecho #347 — Nome do local no topo da tela
+Texto atual: Riverside Park · Margem do Rio
+Sugestão: 
+
+Trecho #348 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Quarta, 16:10
+Sugestão: 
+
+Trecho #349 — Opção de resposta do jogador
+Texto atual: Quarta-feira no fim da tarde você evita voltar direto para casa e desce pelo caminho de cascalho do Riverside Park. A grama está pesada da garoa da manhã, alguns patos boiam perto do muro de pedra e quase não há ninguém nos bancos ao longo do rio.
+Sugestão: 
+
+Trecho #350 — Nome do local no topo da tela
+Texto atual: Riverside Park · Banco do Rio
+Sugestão: 
+
+Trecho #351 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Quarta, 16:18
+Sugestão: 
+
+Trecho #352 — Opção de resposta do jogador
+Texto atual: O som de passos devagar no cascalho molhado quebra o silêncio atrás de você. Lucas Reed vem caminhando pela margem com as mãos enfiadas no bolso do casaco e o crachá do College ainda torto na gola. (...)
+Sugestão: 
+
+Trecho #353 — Nome do local no topo da tela
+Texto atual: Riverside Park · Banco do Rio
+Sugestão: 
+
+Trecho #354 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Quarta, 16:20
+Sugestão: 
+
+Trecho #355 — Fala de lucas
+Texto atual: “Desculpa se apareci do nada. É que ontem você segurou aquela bronca do Noah por mim e hoje a Olivia comentou que você também chegou de fora faz pouco tempo. Como é que tá sendo aguentar essa cidade toda cinza logo de cara?”
+Sugestão: 
+
+Trecho #356 — Fala de lucas
+Texto atual: “Não quero atrapalhar teu sossego não. A Maya até comentou outro dia no café que quem chega em Westbridge no outono leva um susto com o silêncio daqui. Tá dando pra levar ou tá pesando mais do que parece?”
+Sugestão: 
+
+Trecho #357 — Fala de lucas
+Texto atual: “Desculpa invadir teu canto. Eu costumo passar por essa ponte pra evitar o ônibus lotado das quatro. Só queria perguntar direito: como você tá lidando com tudo aqui desde que mudou?”
+Sugestão: 
+
+Trecho #358 — Sussurro
+Texto atual: Para de se abrir pra qualquer um que pergunta se tá tudo bem. Você vai se arrepender.
+Sugestão: 
+
+Trecho #359 — Nome do local no topo da tela
+Texto atual: Riverside Park · Margem do Rio
+Sugestão: 
+
+Trecho #360 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Quarta, 16:24
+Sugestão: 
+
+Trecho #361 — Opção de resposta do jogador
+Texto atual: Lucas não tentou responder com frase pronta de otimismo nem disse que semana que vem passa. Só assentiu devagar, dividiu meio biscoito amanteigado do saco de papel e disse que morar aqui a vida inteira também cansa quando todo mundo espera que você nunca mude de lugar. Quando ele seguiu para a ponte, fiquei mais alguns minutos olhando a água cinzenta correr antes de puxar o fôlego fundo e voltar pra casa.
+Sugestão: 
+
+Trecho #362 — Opção de resposta do jogador
+Texto atual: Lucas percebeu o limite na hora e não insistiu. Falou qualquer coisa rápida sobre o trabalho de sexta, levantou do banco e atravessou a ponte de pedra com as mãos nos bolsos. Fiquei só no banco gelado ouvindo o rio passar, tentando entender por que dá tanto alívio e tanta raiva responder sempre que está tudo certo.
+Sugestão: 
+
+Trecho #363 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #364 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Quinta, 20:30
+Sugestão: 
+
+Trecho #365 — Opção de resposta do jogador
+Texto atual: “(...) Peguei duas xícaras de chá fraco pra não perder o sono. Vou te falar uma coisa que eu não digo na frente da sua mãe porque ela já carrega culpa demais com essa mudança: hoje errei a saída do estacionamento do escritório de novo e fiquei cinco minutos parado olhando pro mapa feito idiota. A gente finge pra vocês que adulto chega pronto, mas não chega não. Como você tá segurando essas semanas?”
+Sugestão: 
+
+Trecho #366 — Opção de resposta do jogador
+Texto atual: “(...) Deixei a chaleira ligada caso você queira alguma coisa quente. Quase um mês aqui e eu ainda erro o ponto da esquina quando volto do escritório na chuva. A gente tenta segurar a rotina em pé pra ninguém surtar dentro de casa, mas dá pra ver na tua cara quando você entra pela porta que os dias estão longos. Tá tudo bem por lá mesmo?”
+Sugestão: 
+
+Trecho #367 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #368 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Quinta, 20:33
+Sugestão: 
+
+Trecho #369 — Fala de protagonist
+Texto atual: Meu pai apoia a caneca no joelho sem me apressar. O som da geladeira na cozinha preenche a sala devagar, dando espaço para eu escolher se abro a porta dessa conversa ou se deixo a noite seguir leve para ele.
+Sugestão: 
+
+Trecho #370 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #371 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Quinta, 20:36
+Sugestão: 
+
+Trecho #372 — Opção de resposta do jogador  [JÁ EM DUBLAGEM]
+Texto atual: “É justo que pese. Ninguém vira morador de um lugar em vinte e poucos dias, e quem diz que se encaixou na primeira semana geralmente só aprendeu a copiar o sotaque. Eu não tenho como apagar o desconforto de segunda-feira pra você, mas aqui dentro de casa você não precisa fazer cara de quem já resolveu tudo. Vai descansar que amanhã ainda tem sexta.”
+Sugestão: 
+
+Trecho #373 — Opção de resposta do jogador
+Texto atual: “Se você diz, eu respeito. Só lembra que eu ainda puxo essa maçaneta da entrada duas vezes pra ter certeza de que trancou porque não confio na casa nova ainda. Se alguma hora essa semana cheia virar peso demais pra carregar no quarto (sozinha / sozinho), eu tô aqui na sala até tarde.”
+Sugestão: 
+
+Trecho #374 — Nome do local no topo da tela
+Texto atual: Westbridge College · Corredor
+Sugestão: 
+
+Trecho #375 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Sexta, 13:10
+Sugestão: 
+
+Trecho #376 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Quarto
+Sugestão: 
+
+Trecho #377 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Sexta, 23:12
+Sugestão: 
+
+Trecho #378 — Opção de resposta do jogador
+Texto atual: (...) Antes de deitar, passo os olhos pelo celular apoiado na escrivaninha: na conversa antiga com o Leo há um rascunho não-enviado parado no campo de texto — palavras curtas que eu juro não ter digitado: “não olha atrás da cortina”. Apago a luminária e deito de lado olhando para o contorno frio da janela. Lá fora a chuva voltou a bater devagar nas telhas, e no vidro escuro, bem no canto molhado pela garoa, dois pontos claros parecem piscar por meio segundo antes de sumirem na chuva — num ritmo baixo e contínuo que vai puxando as pálpebras para baixo antes que eu perceba o quarto escurecer de vez.
+Sugestão: 
+
+Trecho #379 — Nome do local no topo da tela
+Texto atual: Westbridge · Rua Vazia
+Sugestão: 
+
+Trecho #380 — Horário / dia no topo da tela
+Texto atual: Sem hora
+Sugestão: 
+
+Trecho #381 — Opção de resposta do jogador
+Texto atual: Não lembro de ter saído da cama, mas já estou caminhando pela rua de Westbridge à noite. O asfalto brilha com chuva fina, todas as lojas estão fechadas e os postes iluminam só poças curtas de calçada. Meus passos não fazem som nenhum no chão molhado.
+Sugestão: 
+
+Trecho #382 — Nome do local no topo da tela
+Texto atual: O Lugar Onde Ninguém Está
+Sugestão: 
+
+Trecho #383 — Horário / dia no topo da tela
+Texto atual: Relógio parado
+Sugestão: 
+
+Trecho #384 — Opção de resposta do jogador
+Texto atual: Sem corte nenhum, a rua se esticou para dentro de um corredor impossivelmente comprido, parecido com o do Westbridge Sixth Form College, só que grande demais para caber num prédio. Todas as portas estão fechadas, o relógio da parede está parado e meus pés continuam sem som. Lá no fundo, parada e imóvel, existe uma silhueta escura e abstrata com dois pontos pálidos.
+Sugestão: 
+
+Trecho #385 — Nome do local no topo da tela
+Texto atual: O Lugar Onde Ninguém Está
+Sugestão: 
+
+Trecho #386 — Horário / dia no topo da tela
+Texto atual: Relógio parado
+Sugestão: 
+
+Trecho #387 — Opção de resposta do jogador
+Texto atual: Mesmo andando adiante, a distância até a silhueta nunca diminuiu — parecia que cada passo empurrava o fundo do corredor na mesma medida. Os dois pontos claros permanecem fixos por um instante... então se apagam devagar, e a forma escura se desfaz no ar parado. Fico olhando o espaço vazio sem saber explicar o que acabei de ver, só com a impressão incômoda de que talvez eu já conhecesse aquilo de algum lugar.
+Sugestão: 
+
+Trecho #388 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Seu Quarto
+Sugestão: 
+
+Trecho #389 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Sábado, 08:14
+Sugestão: 
+
+Trecho #390 — Opção de resposta do jogador
+Texto atual: O sonho se desfaz de uma vez, sem sobressalto. A luz cinzenta normal da manhã atravessa a cortina do quarto, e lá de baixo sobem os sons comuns da casa — uma xícara encostando na pia, passos curtos no corredor, o chiado leve da chaleira. Ninguém fala do sonho, nada no quarto parece fora do lugar; fica só um peso quieto encostado no peito.
+Sugestão: 
+
+Trecho #391 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Quarto
+Sugestão: 
+
+Trecho #392 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Sábado, 08:16
+Sugestão: 
+
+Trecho #393 — Fala de aura
+Texto atual: Sábado de manhã e nem o sono tirou esse peso de cima de você. Um mês inteiro em Westbridge e olha o tamanho do buraco que você cavou ao redor da própria cama. Apagou o que sentia pro teu melhor amigo, engoliu sapo no corredor, mentiu pro moleque no parque e deu sorriso cansado pro teu pai na sala. Todo mundo lá embaixo toma café achando que você se vira bem, e você fica aqui olhando pra cortina antes de descer porque tem pavor de alguém olhar de verdade e ver que não tem nada dentro de você.
+Sugestão: 
+
+Trecho #394 — Fala de aura
+Texto atual: Acordou com o barulho da chaleira achando bonito que desabafou essa semana? Contou metade do peso pro Lucas no banco, largou umas frases sinceras pro teu pai na sala e agora tá aí na beira da cama achando que mudou alguma porra? Nem dormindo esse incômodo saiu do lugar. Hoje lá fora ninguém resolve tua vida por você, e o Leo lá atrás já nem lembra direito qual era a tua voz. Você só espalhou tua fraqueza por aí feito (...), e quando descer pra cozinha ninguém vai notar metade do que ficou preso aqui em cima.
+Sugestão: 
+
+Trecho #395 — Fala de aura
+Texto atual: Sábado de manhã, oito e pouco, e você acordou exatamente onde começou: (sozinha / sozinho) num quarto sem nada teu nas paredes. Nem no sono esse peso quieto foi embora. O Noah já te mediu da cabeça aos pés, os antigos amigos já seguiram a semana deles sem você e tua própria casa anda na ponta dos pés lá embaixo tentando não pisar nos cacos. Levanta logo e desce pra cozinha antes que perguntem por que você demorou.
+Sugestão: 
+
+
+
+********************************************************************
+  CAPÍTULO 4 — O ECO NO VIDRO  (85 trechos)
+********************************************************************
+
+Trecho #396 — Nome do objeto / botão na tela
+Texto atual: Vitrine molhada
+Sugestão: 
+
+Trecho #397 — Texto ao examinar um objeto
+Texto atual: O vidro escuro da loja de discos devolve a calçada encharcada e a faixa cinza do céu de sábado. Quando você vira o rosto para seguir andando, por meio segundo o seu reflexo parece ficar imóvel dentro da vitrine, ainda olhando direto para você.
+Sugestão: 
+
+Trecho #398 — Nome do objeto / botão na tela
+Texto atual: Folha dobrada no mural
+Sugestão: 
+
+Trecho #399 — Texto ao examinar um objeto
+Texto atual: Preso entre os cartões de cortiça do café, um bilhete sem assinatura diz apenas “você trouxe o corredor junto”. Quando você pisca para ler a linha de novo sob a garoa, o papel não passa de um panfleto desbotado de aulas de piano.
+Sugestão: 
+
+Trecho #400 — Opção de resposta do jogador
+Texto atual: Sustentar o olhar sem recuar, encostar mais perto sob o toldo e admitir que estar ali faz o ruído baixar.
+Sugestão: 
+
+Trecho #401 — Resumo da escolha do jogador
+Texto atual: No momento em que tudo tentou travar sua garganta, você sustentou a proximidade real e deixou alguém entrar.
+Sugestão: 
+
+Trecho #402 — Opção de resposta do jogador
+Texto atual: “Essa semana pesou demais. Pra ser (sincera / sincero), quase não consegui sair de casa hoje.”
+Sugestão: 
+
+Trecho #403 — Resumo da escolha do jogador
+Texto atual: Você escolheu falar a verdade sobre o peso da semana em vez de fechar a porta na chuva.
+Sugestão: 
+
+Trecho #404 — Opção de resposta do jogador
+Texto atual: “Não começa a achar que a gente tem alguma coisa a resolver. Eu só saí pra pegar ar.”
+Sugestão: 
+
+Trecho #405 — Resumo da escolha do jogador
+Texto atual: Você cedeu ao impulso frio na última hora e cortou o clima antes que o vínculo ficasse real.
+Sugestão: 
+
+Trecho #406 — Opção de resposta do jogador
+Texto atual: “Se você quiser... eu não quero que isso fique só em 'a gente se esbarrou na chuva'. Quero ficar com você de verdade.”
+Sugestão: 
+
+Trecho #407 — Resumo da escolha do jogador
+Texto atual: Você assumiu o sentimento e decidiu começar um namoro real em Westbridge.
+Sugestão: 
+
+Trecho #408 — Opção de resposta do jogador
+Texto atual: “Eu gosto muito de estar com você... só preciso ir um pouco mais devagar com tudo o que tá acontecendo na minha cabeça.”
+Sugestão: 
+
+Trecho #409 — Resumo da escolha do jogador
+Texto atual: Você foi sincero sobre gostar da pessoa, mas pediu calma antes de dar um passo maior.
+Sugestão: 
+
+Trecho #410 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Seu Quarto
+Sugestão: 
+
+Trecho #411 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Sábado, 10:15
+Sugestão: 
+
+Trecho #412 — Opção de resposta do jogador
+Texto atual: Acordo tarde depois daquele sonho sem som, com o quarto ainda cinza atrás da cortina e o gosto seco de quem dormiu travado. Sento na beira da escrivaninha para pegar o caderno, e quando abro a capa dura a página em branco não está mais vazia. No canto inferior, rabiscada com a sua própria letra inclinada, há uma frase curta: “não adianta andar mais rápido no corredor”. A tinta esferográfica ainda cheira recente na folha — e você não tem nenhuma lembrança de ter encostado na caneta desde ontem à noite.
+Sugestão: 
+
+Trecho #413 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #414 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Sábado, 10:28
+Sugestão: 
+
+Trecho #415 — Opção de resposta do jogador
+Texto atual: A casa está quieta quando você desce a escada de casaco. Sua mãe deixou um bilhete rápido perto da chaleira avisando que saiu para comprar mantimentos na esquina; lá dentro do escritório, a porta encostada mostra só a luz da luminária do seu pai sobre papéis abertos. Perto do aquecedor, a moldura escura do quadro antigo continua apoiada em cima da caixa, encostada na parede, exatamente onde ficou desde o primeiro dia da mudança. Você gira a maçaneta duas vezes e sai para a rua antes que o ar parado da sala aperte mais.
+Sugestão: 
+
+Trecho #416 — Nome do local no topo da tela
+Texto atual: High Street · Westbridge
+Sugestão: 
+
+Trecho #417 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Sábado, 14:20
+Sugestão: 
+
+Trecho #418 — Opção de resposta do jogador
+Texto atual: Saio para a High Street tentando respirar ar frio e tirar o corredor parado da cabeça. As pedras da calçada brilham entre uma pancada de garoa e outra, mas a rua parece comprida demais para um sábado à tarde, como se cada vitrine devolvesse o meu contorno um instante antes ou depois da hora.
+Sugestão: 
+
+Trecho #419 — Nome do local no topo da tela
+Texto atual: High Street · Corner Coffee
+Sugestão: 
+
+Trecho #420 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Sábado, 14:36
+Sugestão: 
+
+Trecho #421 — Opção de resposta do jogador
+Texto atual: A garoa fecha de vez em cima das telhas de ardósia, obrigando você a puxar o capuz e encostar sob o toldo verde do Corner Coffee. O vidro embaçado do café solta calor fraco contra o ombro molhado e abafa por um minuto o barulho da água batendo na sarjeta — até que passos conhecidos param na beira da calçada ao seu lado.
+Sugestão: 
+
+Trecho #422 — Nome do local no topo da tela
+Texto atual: High Street · Corner Coffee
+Sugestão: 
+
+Trecho #423 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Sábado, 14:40
+Sugestão: 
+
+Trecho #424 — Opção de resposta do jogador
+Texto atual: Lucas fecha o guarda-chuva dobrável rápido antes de entrar debaixo do toldo, sacudindo gotas frias da manga do casaco. Quando vê que é você (...) perto da vitrine, o rosto tenso dele relaxa na hora. “Eu jurei que era o único idiota andando nessa chuva de sábado”, ele diz baixo, parando perto o bastante para você notar o vapor fino da respiração no ar frio. “Fui buscar um livro no centro e não esperava trombar contigo aqui fora.”
+Sugestão: 
+
+Trecho #425 — Opção de resposta do jogador
+Texto atual: Maya aparece dobrando a esquina com o capuz puxado até a testa e o caderno apertado debaixo do braço para não molhar a lombada. Ela estaca por meio segundo ao te ver sob o toldo e deixa escapar um sopro curto pelo nariz. “Se você veio testar o cappuccino aguado depois das três, eu te avisei na quinta”, provoca de leve, encostando o ombro na parede de tijolo molhado ao seu lado.
+Sugestão: 
+
+Trecho #426 — Opção de resposta do jogador
+Texto atual: Ethan atravessa a faixa quase correndo com dois copos de papel na mão e para debaixo do toldo antes que a chuva afogue o tênis. Ao te reconhecer, ele levanta um dos copos como quem já sabia que ia te encontrar ali. “Sábado morto em Westbridge e você também veio se esconder na frente do café? Se quiser, esse chá de gengibre ainda tá quente — peguei dois porque achei que ia encontrar alguém menos ocupado do que eu.”
+Sugestão: 
+
+Trecho #427 — Opção de resposta do jogador
+Texto atual: Olivia sai pela porta de madeira do Corner Coffee segurando um guarda-chuva fechado e um copo quente entre as duas mãos. Ela para no degrau ao notar você ali, com um brilho surpreso e sincero que desmancha a pressa de sábado. “Ei... você tá aqui há muito tempo tomando vento? Eu ia só pegar um chá antes de voltar pra casa, mas fiquei feliz de não ter dobrado a esquina antes de te ver.”
+Sugestão: 
+
+Trecho #428 — Nome do local no topo da tela
+Texto atual: High Street · Corner Coffee
+Sugestão: 
+
+Trecho #429 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Sábado, 14:48
+Sugestão: 
+
+Trecho #430 — Fala de protagonist
+Texto atual: A chuva aperta lá fora e empurra nós dois um pouco mais para dentro da faixa seca sob o toldo. Lucas encosta o ombro devagar no meu — firme, sem pedir licença demais — e abaixa a voz para perguntar se eu dormi direito essa semana, com os olhos presos nos meus como se já soubesse que a resposta curta de sempre não ia colar hoje. Por dois segundos, o frio da rua inteira parece recuar.
+Sugestão: 
+
+Trecho #431 — Fala de protagonist
+Texto atual: Sem dizer uma palavra, Maya tira o caderno debaixo do braço, abre numa página nova cheia de linhas da rua e desliza o papel na minha direção só para eu encostar os dedos na folha junto com ela. A mão dela fica a centímetros da minha na capa gasta, quente contra a tarde úmida, num convite silencioso que não precisa de frase bonita para existir.
+Sugestão: 
+
+Trecho #432 — Fala de protagonist
+Texto atual: Ethan para de fazer piada pela primeira vez desde que o conheci. Ele gira o copo quente entre os dedos, olha para a calçada molhada e solta devagar que a semana inteira fica menos sufocante quando a gente conversa sem ter que provar nada para ninguém. Quando levanta os olhos para mim, não tem ironia nenhuma no jeito que ele fica ali esperando.
+Sugestão: 
+
+Trecho #433 — Fala de protagonist
+Texto atual: Olivia desenrola um lado do fone de ouvido que estava no bolso do casaco e estende para mim, oferecendo junto o copo morno de chá para dividirmos embaixo da mesma marquise enquanto a chuva cai. Ela fica perto o bastante para eu sentir o cheiro de chuva e hortelã na gola dela, observando o meu rosto (quieta / quieto) com uma paciência rara.
+Sugestão: 
+
+Trecho #434 — Sussurro
+Texto atual: Corta isso agora antes de passar vergonha. Você não sabe ficar perto de ninguém sem estragar tudo — responde seco e sai logo daí.
+Sugestão: 
+
+Trecho #435 — Nome do local no topo da tela
+Texto atual: High Street · Corner Coffee
+Sugestão: 
+
+Trecho #436 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Sábado, 14:53
+Sugestão: 
+
+Trecho #437 — Opção de resposta do jogador
+Texto atual: Lucas não tenta encher o silêncio com conselho pronto. Ele só aproxima o ombro mais firme do seu e aperta de leve a ponta do seu casaco entre os dedos antes de soltar. “Então não precisa fingir nada hoje”, ele responde baixo, com um sorriso calmo que segura o olhar até você respirar fundo de verdade. “Fica aqui comigo até essa chuva aliviar. Se quiser andar depois, eu vou junto até a sua esquina.” Por alguns minutos inteiros, o frio de Westbridge recua de verdade.
+Sugestão: 
+
+Trecho #438 — Opção de resposta do jogador
+Texto atual: Maya não tira o caderno de perto de você; em vez disso, deixa a lateral da mão encostar na sua sobre a folha seca e solta um meio sorriso real, sem a armadura de sempre. “Eu também quase não saí hoje”, ela admite baixo, olhando a rua escorrer pelo meio-fio. “Ainda bem que você veio. A cidade fica menos cinza quando tem alguém que olha para o mesmo lugar sem pressa.” Por alguns minutos inteiros, o ruído lá dentro baixa até quase sumir.
+Sugestão: 
+
+Trecho #439 — Opção de resposta do jogador
+Texto atual: O sorriso de Ethan vem devagar, diferente de todos os outros que você já viu nele — quieto, verdadeiro, sem nenhum truque para escapar do assunto. Ele dá meio passo mais perto e encosta de leve o antebraço no seu sob o toldo. “Se a semana pesar de novo, me chama antes de ficar (trancada / trancado) em casa”, ele diz sem desviar os olhos. “Sério. Eu prefiro caminhar nessa chuva contigo do que fingir que tá tudo leve lá no pátio.” Por alguns minutos, Westbridge parece um lugar habitável.
+Sugestão: 
+
+Trecho #440 — Opção de resposta do jogador
+Texto atual: Olivia inclina a cabeça devagar até quase encostar na sua enquanto a música baixa divide o fone entre vocês dois, e os dedos dela tocam a borda da sua mão no copo quente de chá sem recuar. “Fico feliz que você não tenha corrido pra casa hoje”, ela murmura acima do som da chuva. “Eu também precisava de um intervalo onde não tivesse que explicar nada.” Por alguns minutos inteiros, o frio da cidade recua de verdade.
+Sugestão: 
+
+Trecho #441 — Nome do local no topo da tela
+Texto atual: Westbridge · Sábado à Tarde
+Sugestão: 
+
+Trecho #442 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Sábado, 15:25
+Sugestão: 
+
+Trecho #443 — Opção de resposta do jogador
+Texto atual: Quando a chuva afina para uma névoa mansa sobre os telhados, nenhum dos dois quer encerrar a tarde na porta do café. Vocês esticam a caminhada pela High Street com um lado do fone cada um, acertando o passo devagar entre as poças claras da calçada. Perto da vitrine quente de uma livraria fechada para o balanço de sábado, Olivia diminui o passo até parar, guarda as mãos nos bolsos do casaco e ri baixo olhando o reflexo de vocês dois no vidro. “Sabe que é a primeira vez desde setembro que eu não fico olhando o relógio pra ir embora mais cedo?”
+Sugestão: 
+
+Trecho #444 — Opção de resposta do jogador
+Texto atual: Em vez de sair para o vento da avenida, vocês entram e ficam na mesa do fundo do Corner Coffee, bem perto do vidro embaçado sob o toldo quente. A luz amarela da luminária bate nas bordas gastas do caderno aberto entre duas xícaras quase vazias. Maya passa o polegar por uma página dobrada, respira fundo e vira na sua direção uma folha que nunca mostrou a ninguém — um esboço rápido seu olhando a chuva na esquina, desenhado em traços curtos de grafite. Sem desviar o olhar do seu rosto, ela apoia o cotovelo na mesa e diz baixo: “Eu odeio fingir que não reparo nas pessoas.”
+Sugestão: 
+
+Trecho #445 — Opção de resposta do jogador
+Texto atual: Quando a água começa a escorrer mais devagar das calhas, Ethan não puxa nenhuma distração nem inventa caminho de volta. Ele larga as piadas de vez e caminha sem rumo ao seu lado até o fim da calçada da High Street, onde o asfalto encontra o muro baixo perto dos plátanos sem folhas. Ele para encostado no tijolo úmido, olha as gotas pingarem da aba do boné e admite em voz baixa que com todo mundo precisa fazer papel de quem tem tudo sob controle — só que com você o silêncio não cobra nada.
+Sugestão: 
+
+Trecho #446 — Opção de resposta do jogador
+Texto atual: Assim que a garoa dá uma trégua curta, Lucas faz um sinal leve com a cabeça na direção das árvores e vocês descem juntos pelas escadas molhadas até o banco de madeira perto da ponte de pedra no Riverside Park. O rio passa escuro e calmo logo abaixo do muro, cheirando a musgo e folha caída. Lucas senta sem deixar distância sobrando, encosta a mão bem perto da sua no encosto úmido do banco e olha a água correr antes de virar para você. “Desde segunda-feira eu só consegui respirar de verdade quando você estava por perto.”
+Sugestão: 
+
+Trecho #447 — Nome do local no topo da tela
+Texto atual: Westbridge · Sábado à Tarde
+Sugestão: 
+
+Trecho #448 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Sábado, 15:34
+Sugestão: 
+
+Trecho #449 — Fala de protagonist
+Texto atual: O som da cidade parece ficar um pouco mais distante, sem nenhuma pressa empurrando a hora. [Nome do par romântico] continua ali na sua frente esperando sem pressão, com o mesmo cuidado sincero que segurou a tarde inteira. Dessa vez não há nenhum ruído tentando fechar sua garganta — só a chance rara de dizer em voz alta o que você realmente quer fazer com o que começou entre vocês.
+Sugestão: 
+
+Trecho #450 — Nome do local no topo da tela
+Texto atual: Westbridge · Sábado à Tarde
+Sugestão: 
+
+Trecho #451 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Sábado, 15:36
+Sugestão: 
+
+Trecho #452 — Opção de resposta do jogador
+Texto atual: Olivia pisca devagar antes de deixar escapar um sorriso verdadeiro — daqueles que desmancham o cansaço inteiro nos ombros. Ela desliza os dedos pelo fio do fone até encontrar a sua mão no ar frio da High Street e entrelaça os dedos nos seus sem hesitar. “Eu também não queria que ficasse só nisso”, ela diz baixo, apertando sua mão de leve debaixo da garoa fina. Antes de cada um seguir para o próprio lado da rua, ela ainda olha para trás na esquina e pede para você mandar mensagem assim que cruzar a porta de casa.
+Sugestão: 
+
+Trecho #453 — Opção de resposta do jogador
+Texto atual: Maya sustenta o olhar por um segundo inteiro, e então os cantos da boca dela cedem num sorriso pequeno e real, sem nenhuma defesa no meio. Ela fecha o caderno devagar sobre o esboço e passa os dedos quentes sobre os seus em cima da mesa de madeira até segurar sua mão por inteiro. “Ainda bem que você falou primeiro”, murmura, com o rosto perto do seu no canto quieto do café. Na hora de se despedir na calçada molhada, ela ajeita a alça da bolsa e combina de você mandar mensagem quando chegar em casa — só para ter certeza de que o sábado não acabou ali.
+Sugestão: 
+
+Trecho #454 — Opção de resposta do jogador
+Texto atual: Ethan solta o ar devagar pelo nariz e abre um sorriso quieto, quase tímido, tão distante das piadas de corredor que chega a parecer outra pessoa. Ele desencosta do muro de tijolo, encosta as costas dos dedos na sua mão fria e fecha os dedos nos seus com cuidado firme na chuva mansa de Westbridge. “Então a gente para de fingir que foi só coincidência na frente do café”, ele responde baixo. Quando a rua começa a escurecer e você precisa voltar, ele acompanha até o cruzamento e avisa que vai esperar sua mensagem assim que você entrar em casa.
+Sugestão: 
+
+Trecho #455 — Opção de resposta do jogador
+Texto atual: O sorriso de Lucas aparece aos poucos, aliviado e inteiro, tirando de vez a tensão dos ombros dele. Ele move a mão aqueles últimos centímetros no encosto do banco até segurar a sua de verdade, aquecendo seus dedos contra o vento frio que sobe do rio. “Eu não sabia como dizer isso sem parecer apressado”, ele confessa baixo, encostando de leve a testa na lateral da sua por um instante. Na saída do parque, enquanto a chuva fina volta a pontilhar a calçada, ele pede para você mandar mensagem assim que chegar em casa.
+Sugestão: 
+
+Trecho #456 — Nome do local no topo da tela
+Texto atual: Westbridge · Sábado à Tarde
+Sugestão: 
+
+Trecho #457 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Sábado, 15:36
+Sugestão: 
+
+Trecho #458 — Opção de resposta do jogador
+Texto atual: Olivia assente sem nenhuma sombra de decepção no rosto; em vez de recuar, ela encosta o ombro com calma no seu e aperta de leve seu antebraço através do casaco. “Não tem pressa nenhuma”, ela diz em voz baixa e firme. “Eu gosto de estar aqui contigo do jeito que dá hoje. Quando a tua cabeça estiver menos barulhenta, eu continuo aqui.” A caminhada de volta até a esquina segue leve, com o mesmo cuidado intacto entre vocês.
+Sugestão: 
+
+Trecho #459 — Opção de resposta do jogador
+Texto atual: Maya não puxa o caderno para longe nem fecha a expressão. Ela só apoia o queixo na mão livre e concorda com um gesto tranquilo, mantendo a folha virada entre vocês dois na mesa do fundo. “Eu entendo mais do que você imagina”, ela responde sem rodeio. “Não vou a lugar nenhum por causa disso. A gente vai no teu tempo.” Quando vocês saem para a garoa fina, o olhar dela continua perto e inteiro.
+Sugestão: 
+
+Trecho #460 — Opção de resposta do jogador
+Texto atual: Ethan concorda na hora, sem tentar forçar graça para cobrir o momento. Ele dá um toque leve com o ombro no seu na calçada e mantém o tom sereno. “Obrigado por me dizer isso direito. Prefiro ir devagar contigo do que correr e estragar o que começou a fazer sentido.” Ele espera você dobrar o cachecol contra o vento e combina de mandar um oi mais tarde, sem cobrança nenhuma.
+Sugestão: 
+
+Trecho #461 — Opção de resposta do jogador
+Texto atual: Lucas respira fundo e assente devagar, deixando a mão perto da sua no banco de madeira sem pressionar nem afastar. “Eu respeito isso de verdade”, ele responde calmo, olhando o rio correr devagar sob a ponte. “Não precisa decidir nada hoje. Só não some de mim quando a semana apertar de novo, tá?” Antes de vocês subirem a escada do parque, o cuidado entre os dois continua firme no ar frio.
+Sugestão: 
+
+Trecho #462 — Nome do local no topo da tela
+Texto atual: High Street · Corner Coffee
+Sugestão: 
+
+Trecho #463 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Sábado, 14:53
+Sugestão: 
+
+Trecho #464 — Opção de resposta do jogador
+Texto atual: O rosto do Lucas fecha na mesma hora. Ele desencosta o ombro devagar, dá um passo para trás na calçada molhada e apenas assente uma vez, sem tentar discutir. “Entendi. Desculpa atrapalhar teu sossego, então.” Antes mesmo de você responder qualquer coisa, ele abre o guarda-chuva e some para o lado da ponte, deixando só o barulho da água no toldo.
+Sugestão: 
+
+Trecho #465 — Opção de resposta do jogador
+Texto atual: A expressão da Maya endurece num segundo. Ela puxa o caderno de volta com um estalo seco, fecha a capa contra o peito e dá um passo para fora da faixa seca do toldo. “Erro meu”, ela corta no mesmo tom frio de quem fecha uma porta. “Bom ar pra você, então.” Ela enfia as mãos nos bolsos e atravessa a faixa sem olhar para trás.
+Sugestão: 
+
+Trecho #466 — Opção de resposta do jogador
+Texto atual: O olhar aberto do Ethan apaga na hora e dá lugar àquela mesma máscara educada e distante de corredor. Ele dá um passo atrás sob a garoa, segura o copo perto do peito e força um aceno curto. “Justo. Foi mal insistir. Te vejo segunda por aí.” Ele dobra a esquina rápido, deixando o silêncio cair outra vez sobre a calçada.
+Sugestão: 
+
+Trecho #467 — Opção de resposta do jogador
+Texto atual: O rosto da Olivia fecha no mesmo instante. Ela puxa o fio do fone de volta devagar, enrola ao redor dos dedos sem olhar para você e dá um passo para trás na chuva fina. “Certo. Desculpa invadir teu espaço.” Ela abre o guarda-chuva com um clique seco e segue pela High Street, deixando você (...) sob o toldo.
+Sugestão: 
+
+Trecho #468 — Nome do local no topo da tela
+Texto atual: Caminho de Casa · Westbridge
+Sugestão: 
+
+Trecho #469 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Sábado, 19:22
+Sugestão: 
+
+Trecho #470 — Opção de resposta do jogador
+Texto atual: Passo o resto da tarde caminhando sem pressa pelas ruas de Westbridge enquanto os postes acendem em amarelo pálido contra o céu roxo do entardecer. A cada poucos passos, sinto o celular aquecer no bolso do casaco junto com a lembrança dos dedos entrelaçados na chuva — pela primeira vez em semanas, voltar para casa não parece entrar num quarto trancado.
+Sugestão: 
+
+Trecho #471 — Opção de resposta do jogador
+Texto atual: Passo o resto da tarde caminhando sem pressa pelas ruas de Westbridge enquanto os postes acendem em amarelo pálido contra o céu roxo do entardecer. Pela primeira vez em semanas, o peito não parece um quarto trancado — o calor daquela conversa ainda segura um espaço firme contra o frio da garoa quando dobro finalmente na minha rua.
+Sugestão: 
+
+Trecho #472 — Opção de resposta do jogador
+Texto atual: Ando sem rumo até escurecer só para adiar a volta para casa. Os postes acendem em amarelo pálido sobre o asfalto molhado, e quanto mais eu caminho para longe do centro, mais a frase seca que escolhi responder no café volta a ecoar nos ouvidos, gelada e limpa como vidro.
+Sugestão: 
+
+Trecho #473 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #474 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Sábado, 19:40
+Sugestão: 
+
+Trecho #475 — Opção de resposta do jogador
+Texto atual: (...) O quadro antigo que estava apoiado em cima da caixa desde o primeiro dia da mudança — e que ainda estava lá, encostado na parede, quando você saiu às dez e meia da manhã — agora está pendurado na parede principal, ligeiramente torto, sustentado por um prego novo cravado no gesso claro. Há um pouco de pó branco no tapete logo abaixo. Sua mãe aparece na porta da cozinha enxugando as mãos e jura que não encostou nele o dia inteiro; seu pai sai do escritório com a caneta ainda na mão garantindo que não levantou da mesa desde o almoço. Os dois olham da parede para você em silêncio — ninguém admite ter subido numa cadeira para pendurar o quadro.
+Sugestão: 
+
+Trecho #476 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #477 — Horário / dia no topo da tela
+Texto atual: Semana 4 · Sábado, 19:44
+Sugestão: 
+
+Trecho #478 — Fala de aura
+Texto atual: Que bonito esse namoro novo que você trouxe no bolso. Você passou a tarde inteira de mãos dadas na chuva achando que encontrou alguém para te salvar de Westbridge, e agora entra na sala com o celular quente enquanto encara um prego torto que ninguém aqui dentro admite ter batido no gesso. Olha para o pó branco no tapete e responde pra você (...): você acha mesmo que (...) vai ficar quando descobrir que você não lembra nem do que suas mãos fazem quando a luz apaga?
+Sugestão: 
+
+Trecho #479 — Fala de aura
+Texto atual: Olha bem para esse prego torto no gesso e respira fundo. Você passou a tarde acreditando que segurou alguma coisa real lá fora com [Nome do par romântico], que o barulho tinha finalmente baixado porque alguém encostou o ombro no teu debaixo da chuva. Mas quem escreve no teu caderno enquanto você dorme? Quem abre rascunho no teu celular? Se você não lembra o que escreveu hoje cedo nem quem subiu numa cadeira para pendurar esse quadro na parede, talvez não seja mais você quem está no comando quando a luz apaga.
+Sugestão: 
+
+Trecho #480 — Fala de aura
+Texto atual: Você fechou a porta na cara de quem tentou chegar perto na rua, voltou para casa achando que pelo menos tinha controle sobre a própria distância — e agora fica aí (parada / parado) olhando um prego novo no gesso que ninguém admite ter batido. Olha para o pó branco no tapete. Se você não lembra o que escreveu no próprio caderno nem quem pendurou esse quadro na parede, talvez faça tempo que não é você quem está no comando quando a luz apaga.
+Sugestão: 
+
+
+
+********************************************************************
+  CAPÍTULO 5 — O PREGO NO GESSO  (90 trechos)
+********************************************************************
+
+Trecho #481 — Nome do objeto / botão na tela
+Texto atual: Relógio do corredor
+Sugestão: 
+
+Trecho #482 — Texto ao examinar um objeto
+Texto atual: Você levanta os olhos para o mostrador redondo preso acima das portas duplas. Por dois segundos inteiros o tique-taque desaparece por completo, e o corredor comprido inteiro parece mergulhar num silêncio espesso e oco igual ao do sonho — até o sinal distante do bloco vizinho cortar o ar e devolver o barulho dos passos.
+Sugestão: 
+
+Trecho #483 — Nome do objeto / botão na tela
+Texto atual: Seu armário
+Sugestão: 
+
+Trecho #484 — Texto ao examinar um objeto
+Texto atual: Você gira o segredo do cadeado que estava fechado desde sexta-feira e puxa a porta metálica. Em cima da pilha de livros, há um pedaço rasgado de folha pautada escrito com a sua própria letra inclinada: “não conta pra ninguém o que você viu no corredor”.
+Sugestão: 
+
+Trecho #485 — Opção de resposta do jogador
+Texto atual: “Aconteceu uma coisa estranha no fim de semana... coisas que eu não lembro de ter feito. Acho que preciso contar pra alguém antes de enlouquecer.”
+Sugestão: 
+
+Trecho #486 — Resumo da escolha do jogador
+Texto atual: Você rompeu o aviso do bilhete no armário e escolheu confiar o que vem acontecendo a alguém real.
+Sugestão: 
+
+Trecho #487 — Opção de resposta do jogador
+Texto atual: “Não foi nada, sério. Só dormi mal por causa da chuva. Vamos entrar antes que o sinal bata.”
+Sugestão: 
+
+Trecho #488 — Resumo da escolha do jogador
+Texto atual: Você obedeceu ao impulso de calar tudo no pátio e manteve o que aconteceu guardado só para si.
+Sugestão: 
+
+Trecho #489 — Opção de resposta do jogador
+Texto atual: “Aceito... hoje eu realmente não queria voltar pra casa (sozinha / sozinho) olhando pro relógio o tempo todo.”
+Sugestão: 
+
+Trecho #490 — Resumo da escolha do jogador
+Texto atual: Você aceitou a companhia na volta das aulas em vez de enfrentar a rua quieta por conta própria.
+Sugestão: 
+
+Trecho #491 — Opção de resposta do jogador
+Texto atual: “Valeu mesmo por não achar que eu tô exagerando. Não precisa mudar tua rota — só me manda mensagem mais tarde pra eu não ficar preso no silêncio.”
+Sugestão: 
+
+Trecho #492 — Resumo da escolha do jogador
+Texto atual: Você pediu para manter contato por mensagem à noite, guardando o apoio sem depender de companhia até a porta.
+Sugestão: 
+
+Trecho #493 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Seu Quarto
+Sugestão: 
+
+Trecho #494 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Segunda, 07:12
+Sugestão: 
+
+Trecho #495 — Opção de resposta do jogador
+Texto atual: Abro os olhos já (acordada / acordado) antes de qualquer som cortar o quarto, com a testa pesada e o lençol torcido nos tornozelos como se tivesse caminhado a noite inteira sem sair do colchão. Pego o celular na cabeceira estranhando o silêncio da casa às sete e doze — e o visor mostra que o alarme das sete não falhou: ele foi desligado manualmente às 04:02. Exatamente o mesmo minuto cravado na nota fantasma de sábado. Sento na beira da cama sentindo os dedos frios e me visto rápido para descer.
+Sugestão: 
+
+Trecho #496 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #497 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Segunda, 07:22
+Sugestão: 
+
+Trecho #498 — Opção de resposta do jogador
+Texto atual: Quando você chega ao último degrau da escada, para antes mesmo de entrar na cozinha. A sala ainda está na penumbra cinza da manhã chuvosa, e o quadro que ontem à noite estava pendurado na parede principal voltou para cima da caixa — encostado com cuidado na parede, vidro intacto, exatamente na mesma posição dos primeiros dias em Westbridge. Acima dele, no meio do papel claro da parede, o prego torto continua cravado fundo no gesso, cercado por um anel fino de pó branco que ninguém varreu.
+Sugestão: 
+
+Trecho #499 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Corredor
+Sugestão: 
+
+Trecho #500 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Segunda, 08:48
+Sugestão: 
+
+Trecho #501 — Opção de resposta do jogador
+Texto atual: A manhã de segunda-feira no Westbridge Sixth Form College cheira a lã molhada e café barato das máquinas do hall, mas o cansaço nos seus olhos estica as paredes claras do corredor até o fundo parecer longe demais para alcançar andando. Mochilas passam roçando nos seus ombros, vozes sobem e descem, e mesmo assim tudo lembra o corredor do sonho — só que desta vez você está de olhos abertos.
+Sugestão: 
+
+Trecho #502 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #503 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Segunda, 09:04
+Sugestão: 
+
+Trecho #504 — Opção de resposta do jogador
+Texto atual: No pátio cinza antes da primeira aula, Olivia atravessa os bancos úmidos direto na sua direção sem precisar procurar muito. Ela para perto, desliza a mão quente para dentro da sua por um segundo escondida entre os casacos e ajeita a gola do seu zíper contra o vento. Os olhos dela descem logo para as olheiras fundas no seu rosto. “Ei”, ela murmura baixo, quase encostada no seu ombro. “Você dormiu direito depois das nossas mensagens de ontem? Tá com a cara de quem não pregou o olho.”
+Sugestão: 
+
+Trecho #505 — Opção de resposta do jogador
+Texto atual: Maya te espera perto da mureta coberta do pátio, longe do grupo mais barulhento. Assim que você se aproxima, ela estica os dedos para endireitar a gola dobrada do seu casaco e deixa a palma descansar de leve contra a sua mão fria. O olhar dela percorre suas olheiras sem fingir leveza. “Você ficou (acordada / acordado) até tarde depois de ontem à noite?”, pergunta baixo, com uma atenção quieta que não divide com mais ninguém. “Chegou parecendo que atravessou a cidade a pé.”
+Sugestão: 
+
+Trecho #506 — Opção de resposta do jogador
+Texto atual: Ethan larga a conversa perto da entrada assim que te vê cruzar o portão e vem encontrar você no meio do pátio. Sem piada nenhuma hoje, ele acerta a gola do seu casaco contra a garoa e segura de leve a lateral da sua mão antes de alguém olhar. “Ei, olha pra mim”, ele pede num tom bem mais baixo do que o de corredor, reparando nas sombras fundas debaixo dos seus olhos. “Você dormiu alguma coisa depois que a gente parou de se falar ontem?”
+Sugestão: 
+
+Trecho #507 — Opção de resposta do jogador
+Texto atual: Lucas sai de perto dos degraus no segundo em que você aparece no pátio. Ele ajusta devagar a gola do seu casaco para fechar o vento frio e encosta os dedos quentes na sua mão, trazendo de volta a calma de sábado. Mas o sorriso dele diminui assim que repara nas olheiras escuras no seu rosto. “Você não dormiu nada depois das mensagens de ontem, né?”, pergunta baixo, segurando sua mão com cuidado firme.
+Sugestão: 
+
+Trecho #508 — Opção de resposta do jogador
+Texto atual: Olivia cruza com você perto do pátio coberto e para a um passo de distância — educada, cuidadosa, ainda com a marca fria do corte de sábado entre vocês dois. Ela segura a alça da mochila com as duas mãos, hesita um segundo olhando seu rosto cansado e solta baixo: “Desculpa perguntar depois de sábado, mas... tá tudo bem mesmo com você hoje?”
+Sugestão: 
+
+Trecho #509 — Opção de resposta do jogador
+Texto atual: Maya desacelera ao passar por você no pátio, mantendo distância segura depois da resposta seca de sábado. Os olhos dela batem rápido nas suas olheiras e na rigidez dos seus ombros; ela hesita com o caderno contra o peito antes de perguntar sem rodeios: “Não quero me meter onde você fechou a porta, mas... aconteceu alguma coisa? Você parece ter levado um susto feio.”
+Sugestão: 
+
+Trecho #510 — Opção de resposta do jogador
+Texto atual: Ethan diminui o passo perto dos bancos do pátio, sem nenhuma das brincadeiras fáceis de sempre. O corte de sábado ainda pesa entre vocês dois, então ele mantém espaço respeitoso e coça a nuca antes de falar baixo: “Olha, eu sei que sábado não foi bom... mas você chegou com uma cara péssima agora. Tá tudo bem mesmo contigo?”
+Sugestão: 
+
+Trecho #511 — Opção de resposta do jogador
+Texto atual: Lucas para a dois passos de distância perto da escada do pátio, ainda ressentido e cauteloso depois de sábado embaixo do toldo. Ele evita se aproximar demais, mas não consegue ignorar o jeito pálido com que você olha para o chão. “Sei que você pediu espaço”, ele diz baixo, hesitando antes de completar. “Mas você chegou estranho hoje. Tá tudo bem mesmo?”
+Sugestão: 
+
+Trecho #512 — Opção de resposta do jogador
+Texto atual: Olivia alcança você no canto mais seco do pátio antes do sinal das nove, inclinando o rosto com cuidado para ler sua expressão (...). “Ei, tudo bem?”, ela pergunta em voz baixa e próxima, ajeitando um fio solto do cachecol contra o vento. “Você passou pelo corredor quase sem piscar agora há pouco. Aconteceu alguma coisa em casa?”
+Sugestão: 
+
+Trecho #513 — Opção de resposta do jogador
+Texto atual: Maya encosta no pilar ao seu lado no pátio, observando seu perfil em silêncio por alguns segundos antes de baixar a voz para ninguém em volta ouvir. “Você entrou no bloco olhando pros cantos como quem procura alguma coisa errada”, ela comenta sem julgamento, atenta de verdade. “Dormiu pouco ou tem mais coisa pesando hoje?”
+Sugestão: 
+
+Trecho #514 — Opção de resposta do jogador
+Texto atual: Ethan para ao seu lado perto das mesas molhadas do pátio, deixando a pose agitada de lado assim que percebe seu silêncio. Ele baixa a voz, atento de um jeito raro. “Ei, você tá meio longe hoje desde que entrou pelo portão. Dormiu mal de novo ou rolou alguma coisa pesada nesse fim de semana?”
+Sugestão: 
+
+Trecho #515 — Opção de resposta do jogador
+Texto atual: Lucas caminha devagar até parar ao seu lado na beira do pátio, respeitando o seu ritmo sem pressionar. Ele olha para o seu rosto cansado com atenção genuína e pergunta baixo: “Você chegou meio desligado hoje, bem diferente de sábado. Aconteceu alguma coisa ontem à noite?”
+Sugestão: 
+
+Trecho #516 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #517 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Segunda, 09:07
+Sugestão: 
+
+Trecho #518 — Fala de protagonist
+Texto atual: [Nome do par romântico] sustenta o olhar firme nos meus olhos, esperando sem pressa por uma resposta de verdade. Sinto no bolso do casaco a dobra seca da folha arrancada do armário e, no mesmo instante, alguma coisa gelada aperta por trás das minhas costelas. Minha garganta fecha antes da primeira sílaba — como se dizer uma palavra em voz alta fosse quebrar alguma regra invisível aqui dentro.
+Sugestão: 
+
+Trecho #519 — Sussurro
+Texto atual: Não conta pra ninguém. Se você falar em voz alta sobre o relógio, sobre o prego e sobre a sua própria letra, vão olhar pra você como se estivesse perdendo o juízo. Engole isso e sorri antes que seja tarde.
+Sugestão: 
+
+Trecho #520 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #521 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Segunda, 09:10
+Sugestão: 
+
+Trecho #522 — Opção de resposta do jogador
+Texto atual: Olivia não ri nem tenta diminuir o que você acabou de soltar. Os olhos dela arregalam por um instante ao ouvir sobre o alarme às quatro e dois e o bilhete no armário, mas a mão dela fecha firme nos seus dedos sem hesitar um segundo. “Ei — você não tá enlouquecendo”, ela diz baixo e firme, encostando perto para proteger vocês dois do vento do pátio. “Eu tô aqui contigo. A gente vai descobrir o que tá acontecendo passo por passo, e eu não vou te deixar atravessar isso (...) nem a pau.”
+Sugestão: 
+
+Trecho #523 — Opção de resposta do jogador
+Texto atual: Maya escuta cada frase sem interromper, e o susto passa rápido pelos olhos dela antes de virar decisão firme. Ela fecha a mão com força na sua e puxa você meio passo mais perto da cobertura do pátio. “Você fez bem de me contar em vez de guardar no bolso”, ela responde baixo, sem sombra de dúvida na voz. “Se tem coisa acontecendo que você não lembra, então a gente anota tudo junto. Eu não vou largar a tua mão pra você descobrir isso (...).”
+Sugestão: 
+
+Trecho #524 — Opção de resposta do jogador
+Texto atual: O jeito inquieto de Ethan zera por completo enquanto você fala. Ele fica sério, assustado na medida de quem entende que não é exagero nenhum, e segura seu antebraço firme antes de entrelaçar os dedos nos seus. “Ei, respira comigo aqui. Você não tá ficando (...)”, ele garante baixo, olhando direto nos seus olhos. “Eu prometo que não vou sair do teu lado com isso. Depois da última aula eu volto contigo se precisar — não enfrenta essa casa (...) hoje.”
+Sugestão: 
+
+Trecho #525 — Opção de resposta do jogador
+Texto atual: Lucas solta o ar devagar ao ouvir cada detalhe, com o rosto tenso de preocupação real — mas zero desconfiança. Ele aperta sua mão com as duas dele, aquecendo seus dedos frios contra o vento da manhã. “Obrigado por não esconder isso de mim”, ele diz baixo, firme como âncora. “Você não tá enlouquecendo. Eu tô do teu lado nisso inteiro, tá me ouvindo? A gente não vai deixar você passar por isso (...).”
+Sugestão: 
+
+Trecho #526 — Opção de resposta do jogador
+Texto atual: A frieza de sábado quebra na hora no rosto de [Nome do par romântico]. O susto é visível quando você fala dos apagões curtos e das coisas fora do lugar, mas não há zombaria nenhuma — só cuidado sério de quem entende a coragem que custou admitir isso agora. “Eu não vou te tratar como (...)”, [Nome do par romântico] diz baixo, segurando firme seu ombro por um segundo antes do sinal. “Mesmo depois de sábado, eu tô aqui. Não passa por isso (...).”
+Sugestão: 
+
+Trecho #527 — Opção de resposta do jogador
+Texto atual: Olivia escuta quieta, um pouco pálida no fim, mas sem soltar seu olhar nem por um segundo. Ela toca firme o seu antebraço com a mão quente. “Você não tá ficando (...)”, ela diz baixo e decidida. “Ainda bem que falou comigo antes de guardar tudo. A gente vai ficar de olho nisso junto — não vou deixar você passar por isso (...).”
+Sugestão: 
+
+Trecho #528 — Opção de resposta do jogador
+Texto atual: Maya franze a testa de leve ao ouvir sobre o alarme e o papel no armário, claramente mexida, mas firme na resposta. Ela encosta o ombro no seu junto à parede. “Se isso tá acontecendo de verdade contigo, guardar segredo só piora tudo”, ela fala baixo e séria. “Não vou te deixar (...) com essa bagunça na cabeça.”
+Sugestão: 
+
+Trecho #529 — Opção de resposta do jogador
+Texto atual: Ethan fica sério na hora, sem tentar aliviar o clima com piada boba. Ele dá um aperto firme no seu ombro e sustenta o olhar. “Caramba... ainda bem que você abriu o jogo comigo agora. Você não tá ficando (...), e não vai ter que lidar com isso (...) por aqui.”
+Sugestão: 
+
+Trecho #530 — Opção de resposta do jogador
+Texto atual: Lucas ouve tudo em silêncio atento, com uma mistura clara de susto e cuidado nos olhos escuros. Ele segura firme seu pulso por um instante antes de você puxar a manga. “Você fez a coisa certa em contar”, diz baixo e firme. “A partir de hoje eu fico por perto. Não vou deixar você passar por isso (...).”
+Sugestão: 
+
+Trecho #531 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #532 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Segunda, 09:11
+Sugestão: 
+
+Trecho #533 — Fala de protagonist
+Texto atual: Ethan ainda mantém a mão no meu ombro, esperando a minha resposta antes de o último sinal bater — o jeito agitado dele sumiu por inteiro, deixando só a oferta sincera de voltar comigo depois da aula.
+Sugestão: 
+
+Trecho #534 — Fala de protagonist
+Texto atual: Olivia continua perto, com a mão quente sobre o meu antebraço enquanto os últimos alunos entram no bloco B. Ela inclina a cabeça de leve, perguntando em silêncio se eu quero que ela me acompanhe até a esquina na saída.
+Sugestão: 
+
+Trecho #535 — Fala de protagonist
+Texto atual: Maya guarda o caderno na mochila e olha firme para mim sob a marquise, deixando claro que, se eu disser uma palavra, ela atravessa a High Street comigo no fim do turno sem reclamar da chuva.
+Sugestão: 
+
+Trecho #536 — Fala de protagonist
+Texto atual: Lucas não solta a atenção do meu rosto enquanto o pátio esvazia devagar. Ele ajeita a alça da mochila pronto para combinar a saída juntos, se eu quiser companhia até perto de casa.
+Sugestão: 
+
+Trecho #537 — Nome do local no topo da tela
+Texto atual: High Street · Saída das Aulas
+Sugestão: 
+
+Trecho #538 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Segunda, 16:25
+Sugestão: 
+
+Trecho #539 — Opção de resposta do jogador
+Texto atual: No fim da tarde, Ethan cumpre a promessa sem fazer drama: caminha ao seu lado pela High Street com os dedos entrelaçados nos seus dentro do bolso do casaco dele, falando de coisas bobas do Year 13 só para manter o ar leve até a esquina da sua rua. “Qualquer coisa estranha lá dentro, você me liga sem pensar duas vezes, combinado?”, ele pede baixo antes de dar um beijo rápido na sua testa e esperar você dobrar a esquina.
+Sugestão: 
+
+Trecho #540 — Opção de resposta do jogador
+Texto atual: No fim da tarde, Ethan espera você no portão e caminha ao seu lado pela High Street sob a garoa fina, fazendo comentários secos sobre as vitrines só para quebrar o peso do dia. Na esquina da sua rua, ele para e olha sério: “Se aquele quadro mexer de novo ou der algum apagão, me chama na hora. Combinado?”
+Sugestão: 
+
+Trecho #541 — Opção de resposta do jogador
+Texto atual: Na saída do turno, Olivia divide o guarda-chuva com você pela High Street, andando devagar e segurando sua mão até a esquina de casa. “Eu vou deixar o celular com som ligado hoje à noite”, ela avisa baixo, encostando o rosto no seu ombro por um segundo antes de se despedir.
+Sugestão: 
+
+Trecho #542 — Opção de resposta do jogador
+Texto atual: Na saída das aulas, Olivia acompanha você pela calçada molhada da High Street em um silêncio confortável que corta metade da tensão da manhã. Na esquina da sua rua, ela acena firme: “Qualquer coisa diferente em casa, me manda mensagem sem hesitar.”
+Sugestão: 
+
+Trecho #543 — Opção de resposta do jogador
+Texto atual: Maya espera você no portão de ferro e segue junto pela High Street, encostando o ombro no seu debaixo do toldo das lojas. Antes da esquina de casa, ela aperta sua mão com firmeza rara: “Não apaga o que você sentir hoje à noite. Me escreve se o quarto ficar estranho.”
+Sugestão: 
+
+Trecho #544 — Opção de resposta do jogador
+Texto atual: Maya caminha ao seu lado pela High Street até a esquina de casa, mantendo o ritmo calmo e atento. Antes de virar para o ponto, ela solta baixo: “Anota o horário se qualquer coisa sair do lugar de novo. Amanhã a gente compara.”
+Sugestão: 
+
+Trecho #545 — Opção de resposta do jogador
+Texto atual: Lucas acompanha você sem pressa pela High Street até quase a porta de casa, segurando sua mão aquecida contra o vento frio do fim de tarde. “Eu não vou dormir cedo hoje”, ele promete baixo com um sorriso calmo. “Se precisar de voz do outro lado, é só chamar.”
+Sugestão: 
+
+Trecho #546 — Opção de resposta do jogador
+Texto atual: Lucas caminha ao seu lado até a esquina da sua rua num silêncio tranquilo que faz a tarde parecer normal por alguns minutos. Antes de seguir para o parque, ele diz baixo: “Promete que me avisa se o quarto ficar pesado hoje à noite.”
+Sugestão: 
+
+Trecho #547 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #548 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Segunda, 09:12
+Sugestão: 
+
+Trecho #549 — Opção de resposta do jogador
+Texto atual: Ethan assente devagar, puxando o celular do bolso só para confirmar que o seu número está no topo das conversas. “Fechado. Mas se eu mandar mensagem às nove e você sumir, eu apareço batendo naquela porta amanhã cedo com café frio”, ele brinca baixo, tentando devolver um pouco de cor ao seu rosto antes de entrarem juntos no bloco B.
+Sugestão: 
+
+Trecho #550 — Opção de resposta do jogador
+Texto atual: [Nome do par romântico] assente com calma, respeitando o seu limite sem deixar a preocupação sumir do olhar. “Combinado — mas responde mesmo quando eu mandar mensagem à noite, sem inventar que tá tudo bem se não estiver”, diz baixo antes de acompanhar você até a porta do bloco B.
+Sugestão: 
+
+Trecho #551 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #552 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Segunda, 09:10
+Sugestão: 
+
+Trecho #553 — Opção de resposta do jogador
+Texto atual: [Nome do par romântico] sustenta o olhar mais dois segundos, vendo claramente que a desculpa da chuva não cobre metade do cansaço no seu rosto. Ainda assim, não força a porta que você acabou de encostar. “Se você quiser me contar depois das aulas, eu vou estar aqui”, diz baixo, soltando sua mão devagar antes de puxar a alça da mochila e seguir para o bloco B um passo à frente.
+Sugestão: 
+
+Trecho #554 — Opção de resposta do jogador
+Texto atual: [Nome do par romântico] acena uma única vez, sem tentar cavar além da resposta curta. O olhar que sobra por um segundo antes de virar o corpo diz claramente que ninguém engoliu a história da chuva — mas o recado já tinha sido dado no sábado. [Nome do par romântico] ajusta a mochila no ombro e sobe os degraus do bloco B um passo à frente de você.
+Sugestão: 
+
+Trecho #555 — Opção de resposta do jogador
+Texto atual: [Nome do par romântico] pisca devagar, percebendo na hora que há coisa demais escondida atrás da desculpa do sono curto. Mesmo assim, respeita o limite que você levantou no pátio. “Certo... se precisar depois, você sabe onde me achar”, responde sem insistir, e segue para as portas do bloco B um passo à frente no corredor cheio.
+Sugestão: 
+
+Trecho #556 — Nome do local no topo da tela
+Texto atual: Caminho de Casa · Westbridge
+Sugestão: 
+
+Trecho #557 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Segunda, 21:55
+Sugestão: 
+
+Trecho #558 — Opção de resposta do jogador
+Texto atual: Horas depois da volta juntos sob a chuva, já tarde da noite, o celular vibra no bolso com outra mensagem curta de [Nome do par romântico]: “tô aqui acordado ainda. qualquer barulho estranho aí em cima, me chama na hora”. A tela acesa aquece os dedos por alguns segundos — mas assim que passo pela sala vazia onde o quadro continua apoiado em cima da caixa, encostado na parede, o silêncio do andar de cima parece esperar exatamente pelo meu passo na escada.
+Sugestão: 
+
+Trecho #559 — Opção de resposta do jogador
+Texto atual: Mesmo tendo voltado da aula com [Nome do par romântico] até a esquina mais cedo, a noite cai pesada e silenciosa sobre Westbridge. Quando passo pela sala escura para subir ao quarto e vejo o quadro apoiado em cima da caixa, encostado na parede debaixo do prego torto, o frio da manhã retorna inteiro para a nuca.
+Sugestão: 
+
+Trecho #560 — Opção de resposta do jogador
+Texto atual: Quando volto para casa à noite debaixo de chuva fina, o celular vibra no bolso com uma mensagem curta de [Nome do par romântico]: “chegou bem? me avisa quando subir pro quarto, não some hoje”. A tela acesa aquece os dedos molhados por alguns segundos — mas assim que giro a chave da porta de casa e passo pela sala vazia onde o quadro continua em cima da caixa, encostado na parede, o silêncio lá de cima parece esperar exatamente pelo meu passo na escada.
+Sugestão: 
+
+Trecho #561 — Opção de resposta do jogador
+Texto atual: A chuva cai fina e constante na volta para casa tarde da noite. Lembrar que [Nome do par romântico] sabe pelo menos parte do que está acontecendo tira um pouco do peso dos ombros na subida da rua, mas assim que cruzo a porta e vejo o quadro apoiado em cima da caixa, encostado na parede debaixo do prego torto na sala escura, o frio volta inteiro para a nuca.
+Sugestão: 
+
+Trecho #562 — Opção de resposta do jogador
+Texto atual: Volto para casa tarde sob uma chuva fina que cola o casaco nos ombros. No bolso, o pedaço rasgado da folha pautada pesa mais do que deveria, e não chega nenhuma notificação no celular durante o caminho inteiro. Ao passar pela sala às escuras, o prego torto no gesso acima do quadro apoiado na caixa parece apenas o começo de uma noite comprida demais.
+Sugestão: 
+
+Trecho #563 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Seu Quarto
+Sugestão: 
+
+Trecho #564 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Segunda, 22:40
+Sugestão: 
+
+Trecho #565 — Opção de resposta do jogador
+Texto atual: Às dez e quarenta, a chuva bate em gotas pesadas contra o vidro do meu quarto com a luz do abajur ainda apagada. Tiro o casaco molhado, dou dois passos diante do espelho comprido da cômoda e travo no meio do movimento — porque o meu reflexo dentro do vidro demora meio segundo inteiro para parar junto comigo. O ar some do peito enquanto fico (...). Quando arranco os olhos do espelho e viro rápido para o vidro escuro da janela, dois pontos pálidos, de um azul-gelo quase branco, ficam acesos do lado de fora, imóveis na noite molhada — sem piscar, sem apagar nem quando fecho e abro os olhos com força.
+Sugestão: 
+
+Trecho #566 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Seu Quarto
+Sugestão: 
+
+Trecho #567 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Segunda, 22:42
+Sugestão: 
+
+Trecho #568 — Fala de aura
+Texto atual: Você contou tudo no pátio, segurou a mão de [Nome do par romântico] e acreditou que amar alguém do lado de fora bastava para fechar a porta atrás de você. Mas olha para o espelho da cômoda e olha para os dois pontos pálidos do outro lado da janela. O corredor não espera mais você dormir para começar — agora ele respira no mesmo quarto que você, e nem o seu namoro vai conseguir segurar o que já está andando sob a tua pele.
+Sugestão: 
+
+Trecho #569 — Fala de aura
+Texto atual: Você quebrou o próprio bilhete e entregou o segredo para [Nome do par romântico] lá no pátio, achando que dividir a história em voz alta ia fazer o ruído diminuir. Só esqueceu de olhar o espelho antes de apagar a luz. O corredor não fica mais só dentro do sono — ele atravessou o vidro, entrou no teu horário acordado, e amanhã vai cobrar cada passo que você tentou esconder.
+Sugestão: 
+
+Trecho #570 — Fala de aura
+Texto atual: Você obedeceu direitinho ao papel no armário, mentiu com a cara limpa sobre a chuva e fechou a boca antes que alguém pudesse te segurar por fora. Agora está aqui no escuro, olhando o próprio reflexo atrasado e esses dois pontos pálidos do outro lado do vidro. O corredor não fica mais só no sonho — ele já mora deste lado da porta, e a segunda parte da travessia começa debaixo da tua própria pele.
+Sugestão: 
+
+
+
+********************************************************************
+  CAPÍTULO 6 — CONVERSA PELA METADE  (75 trechos)
+********************************************************************
+
+Trecho #571 — Opção de resposta do jogador
+Texto atual: “Vocês pararam de falar quando eu desci. Era alguma coisa sobre mim?”
+Sugestão: 
+
+Trecho #572 — Resumo da escolha do jogador
+Texto atual: Você encarou o silêncio estranho na sala e perguntou diretamente o que seus pais estavam conversando antes de você descer.
+Sugestão: 
+
+Trecho #573 — Opção de resposta do jogador
+Texto atual: “Tô sem fome hoje. Já vou saindo pro College.”
+Sugestão: 
+
+Trecho #574 — Resumo da escolha do jogador
+Texto atual: Você engoliu a desconfiança na sala e saiu de casa antes de ouvir por que seus pais calaram na sua chegada.
+Sugestão: 
+
+Trecho #575 — Nome do objeto / botão na tela
+Texto atual: Mural do corredor
+Sugestão: 
+
+Trecho #576 — Texto ao examinar um objeto
+Texto atual: Preso com tachinhas tortas no feltro verde, há apenas um aviso comum da prova de História marcada para a próxima semana — datas, capítulos e assinatura da coordenação. Mas, bem na margem inferior da folha branca, riscado a lápis tão fraco que quase some sob a luz do corredor, alguém rabiscou “04:02” três vezes seguidas.
+Sugestão: 
+
+Trecho #577 — Nome do objeto / botão na tela
+Texto atual: Vidro do corredor
+Sugestão: 
+
+Trecho #578 — Texto ao examinar um objeto
+Texto atual: Você olha através do vidro alto para o pátio lá fora. Por um segundo inteiro, tem a impressão nítida de ver a sua própria silhueta parada junto ao portão de ferro, imóvel sob a garoa e olhando direto para cima — até um ônibus vermelho passar na rua atrás da grade e o vidro devolver só chuva e folhas grudadas no chão.
+Sugestão: 
+
+Trecho #579 — Opção de resposta do jogador
+Texto atual: “Desculpa interromper — vocês sabem se mudaram a sala da segunda aula?”
+Sugestão: 
+
+Trecho #580 — Resumo da escolha do jogador
+Texto atual: Você segurou a suspeita no corredor e testou a realidade com uma pergunta simples antes de acusar Chloe e Noah.
+Sugestão: 
+
+Trecho #581 — Opção de resposta do jogador
+Texto atual: “Se o assunto sou eu, pode continuar falando alto mesmo. Não precisa baixar a voz quando eu passo.”
+Sugestão: 
+
+Trecho #582 — Resumo da escolha do jogador
+Texto atual: Você cedeu ao impulso paranoico diante dos armários e atacou Chloe e Noah sem saber sobre o que falavam.
+Sugestão: 
+
+Trecho #583 — Opção de resposta do jogador
+Texto atual: Abrir o jogo sobre o nó na cabeça sem descontar o medo em quem veio falar com você.
+Sugestão: 
+
+Trecho #584 — Resumo da escolha do jogador
+Texto atual: Mesmo com o dia inteiro puxando para a desconfiança, você escolheu ser honesto sem ferir quem tentava ficar perto.
+Sugestão: 
+
+Trecho #585 — Opção de resposta do jogador
+Texto atual: “Você comentou alguma coisa minha com a Chloe ou com o Noah hoje cedo?”
+Sugestão: 
+
+Trecho #586 — Resumo da escolha do jogador
+Texto atual: Você deixou a paranoia alcançar o seu vínculo mais próximo e questionou a lealdade de quem estava tentando ajudar.
+Sugestão: 
+
+Trecho #587 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Seu Quarto
+Sugestão: 
+
+Trecho #588 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Terça, 07:35
+Sugestão: 
+
+Trecho #589 — Opção de resposta do jogador
+Texto atual: Acordo com os olhos ardendo e o abajur ainda aceso ao lado da cama, derramando uma luz amarela fraca sobre o quarto já claro pela fresta da cortina. A imagem do espelho de ontem à noite volta antes mesmo de eu sentar no colchão, deixando o pescoço duro e a boca seca. Calço os tênis rápido e abro a porta do quarto. Lá embaixo, na sala, ouço a voz baixa da minha mãe e do meu pai conversando rápido demais perto da mesa — mas no instante exato em que o primeiro degrau da escada range sob o meu pé, os dois param de falar ao mesmo tempo.
+Sugestão: 
+
+Trecho #590 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #591 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Terça, 07:42
+Sugestão: 
+
+Trecho #592 — Fala de mother
+Texto atual: Quando você chega ao pé da escada, a sala parece imóvel demais, com o quadro ainda apoiado em cima da caixa perto do aquecedor. Sua mãe segura a xícara morna entre as duas mãos e troca um olhar rápido demais com o seu pai antes de virar para você com um sorriso arrumado às pressas. “Bom dia, (querida / querido)... quer café? Já deixei tudo passado lá na cozinha.”
+Sugestão: 
+
+Trecho #593 — Sussurro
+Texto atual: Olha esse sorriso ensaiado. Eles não estavam falando do tempo — estavam falando de você, e vão mentir se você perguntar. Pega a mochila e sai dessa sala antes que inventem outra desculpa.
+Sugestão: 
+
+Trecho #594 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #595 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Terça, 07:44
+Sugestão: 
+
+Trecho #596 — Opção de resposta do jogador
+Texto atual: Sua mãe abre a boca e fecha de novo, olhando para a mesa. Seu pai hesita um segundo inteiro, pousa o jornal dobrado e escolhe as palavras com cuidado pesado demais para uma terça comum. “A gente não queria te assustar logo cedo... mas nós dois ouvimos você andando devagar pelo corredor de cima às três e pouco da manhã. Você ficou (parada / parado) diante do topo da escada no escuro. Quando tua mãe chamou seu nome, você não respondeu e voltou pro quarto.” O estômago afunda de golpe: você não tem a menor lembrança de ter saído da cama depois de fechar os olhos.
+Sugestão: 
+
+Trecho #597 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #598 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Terça, 07:44
+Sugestão: 
+
+Trecho #599 — Opção de resposta do jogador
+Texto atual: “Ei, espera um pouquinho—”, sua mãe começa a dizer, dando um passo na sua direção sem insistir muito quando vê seu ombro fechado perto da entrada. Você gira a maçaneta e puxa a porta da frente com força seca, levando rua abaixo a certeza azeda e paranoica de que eles estão escondendo alguma coisa sobre esta casa — ou sobre o que anda acontecendo com você.
+Sugestão: 
+
+Trecho #600 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Corredor
+Sugestão: 
+
+Trecho #601 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Terça, 09:18
+Sugestão: 
+
+Trecho #602 — Opção de resposta do jogador
+Texto atual: O corredor do Westbridge Sixth Form College parece mais estreito e ruidoso hoje do que em qualquer outro dia desde setembro. Gente encostada nos armários ri baixo, cadernos batem, tênis arrastam no linóleo cinza — e cada conversa cortada ao meio quando você passa soa como se o assunto fosse exatamente o seu nome.
+Sugestão: 
+
+Trecho #603 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Corredor
+Sugestão: 
+
+Trecho #604 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Terça, 09:24
+Sugestão: 
+
+Trecho #605 — Fala de narrator
+Texto atual: Perto dos armários do bloco B, Chloe e Noah estão inclinados um para o outro falando em tom baixo. Assim que seus passos chegam mais perto, Noah fecha o caderno de espiral num golpe seco e abaixa ainda mais a voz; Chloe levanta os olhos para você com um sorriso rápido demais. No mesmo instante, algo sob a sua pele sussurra que [Nome do par romântico] já comentou ontem à tarde o que você contou no pátio — e que agora o corredor inteiro sabe que você anda perdendo a noção das horas.
+Sugestão: 
+
+Trecho #606 — Fala de narrator
+Texto atual: Perto dos armários do bloco B, Chloe e Noah estão inclinados um para o outro falando em tom baixo. Assim que você se aproxima, Noah fecha o caderno de espiral num movimento seco e abaixa a voz; Chloe olha na sua direção e abre um sorriso rápido demais antes de disfarçar. O sangue sobe quente para a nuca enquanto a Voz Interior sussurra que eles já notaram alguma coisa errada em você — e estão falando exatamente disso pelas suas costas.
+Sugestão: 
+
+Trecho #607 — Sussurro
+Texto atual: Olha como fecharam o caderno na hora que você chegou. Todo mundo aqui já repara no seu jeito estranho. Corta essa risadinha falsa antes que te façam de idiota.
+Sugestão: 
+
+Trecho #608 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Corredor
+Sugestão: 
+
+Trecho #609 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Terça, 09:26
+Sugestão: 
+
+Trecho #610 — Opção de resposta do jogador
+Texto atual: Um silêncio seco e constrangedor cai entre os armários, fazendo dois alunos ao lado virarem o pescoço. Chloe pisca devagar, genuinamente surpresa com o tom da sua voz, segurando uma folha grampeada no meio da pasta. “Oi? A gente tava só dividindo as cópias do seminário de sexta... tá tudo bem contigo?” Ao lado dela, Noah franze a testa sem responder nada e desvia o olhar. A paranoia estava errada do começo ao fim — e a vergonha quente no rosto queima mais fundo do que qualquer briga.
+Sugestão: 
+
+Trecho #611 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Corredor
+Sugestão: 
+
+Trecho #612 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Terça, 09:26
+Sugestão: 
+
+Trecho #613 — Opção de resposta do jogador
+Texto atual: Chloe ergue as sobrancelhas com naturalidade e abre a pasta para conferir a lista impressa enquanto Noah continua anotando uma data na capa do caderno. “Mesma sala, no segundo andar — só mudaram a turma de Biologia hoje. Ah, e [Nome do par romântico] perguntou por você antes do sinal das nove, caso não tenham se cruzado ainda.” O peito afrouxa um milímetro de golpe ao perceber que o corredor não estava armado contra você.
+Sugestão: 
+
+Trecho #614 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #615 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Terça, 13:15
+Sugestão: 
+
+Trecho #616 — Fala de narrator
+Texto atual: No intervalo do almoço, o pátio cinza está cheio de mochilas molhadas e vapor de comida quente, mas o ar parece fino demais ao redor do banco coberto. [Nome do par romântico] atravessa o pátio direto até você e toca de leve no seu antebraço antes de sentar perto, olhando com atenção preocupada para o seu rosto ainda fechado. “Ei... acabei de cruzar com a Chloe no bloco B e ela me perguntou se você estava bem depois de mais cedo”, [Nome do par romântico] diz baixo, segurando a sua mão sem acusação nenhuma na voz. “O que aconteceu lá dentro? Você parece (...) desde que chegou.”
+Sugestão: 
+
+Trecho #617 — Fala de narrator
+Texto atual: No intervalo do almoço, [Nome do par romântico] encontra você perto da mureta do pátio, longe do resto do grupo. A expressão é cautelosa e preocupada — nada parecida com fofoca. “A Chloe comentou agora há pouco que você respondeu atravessado pra ela e pro Noah perto dos armários”, [Nome do par romântico] fala baixo, sem levantar o tom. “Não tô aqui pra cobrar nada, só quero saber se aconteceu alguma coisa hoje cedo.”
+Sugestão: 
+
+Trecho #618 — Fala de narrator
+Texto atual: No intervalo do almoço, [Nome do par romântico] aparece perto da saída do bloco e desliza os dedos com calma para encontrar os seus antes mesmo de vocês sentarem sob a marquise do pátio. O toque é quente contra o vento de terça, mas o olhar de [Nome do par romântico] lê o cansaço nos seus ombros em dois segundos. “Ei... você sumiu a manhã inteira e tá com os olhos distantes desde cedo. Tá segurando alguma coisa (...) de novo?”
+Sugestão: 
+
+Trecho #619 — Fala de narrator
+Texto atual: No intervalo do almoço, [Nome do par romântico] alcança você perto dos bancos molhados do pátio, segurando a alça da mochila e observando o seu rosto sem pressa. “Ei, tentei te achar antes da segunda aula e só consegui agora”, [Nome do par romântico] comenta num tom baixo e tranquilo. “Você parece (...) hoje. Conseguiu dormir alguma coisa ontem à noite?”
+Sugestão: 
+
+Trecho #620 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #621 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Terça, 13:19
+Sugestão: 
+
+Trecho #622 — Opção de resposta do jogador
+Texto atual: (...) Olivia não recua um centímetro sequer. Ela puxa sua mão para dentro do bolso do próprio casaco para aquecer seus dedos e encosta a testa de leve na sua têmpora, ignorando qualquer olhar em volta do pátio. “Escuta bem o que eu vou te dizer: você não tá ficando (...), e eu não vou soltar tua mão no meio de um dia ruim”, ela murmura firme e carinhosa. “Hoje à noite você me liga se não conseguir pregar o olho, combinado?” Pela primeira vez desde que abriu os olhos às sete e meia, você respira fundo de verdade.
+Sugestão: 
+
+Trecho #623 — Opção de resposta do jogador
+Texto atual: (...) Maya escuta quieta até a última palavra, então fecha os dedos firme nos seus e traz você meio passo mais perto da parede abrigada do vento. O olhar dela tem uma doçura rara, direta e sem pena. “Obrigada por não descontar em mim e por me deixar entrar nisso”, ela diz baixo, passando o polegar pelas costas da sua mão. “Não precisa dar conta disso (...). Eu tô aqui com você de verdade — no corredor e fora dele.” O nó na garganta finalmente cede espaço para ar real.
+Sugestão: 
+
+Trecho #624 — Opção de resposta do jogador
+Texto atual: (...) Ethan fica absolutamente sério enquanto você fala, sem nenhum vestígio de piada para desviar do peso. Ele passa o braço pelos seus ombros e aperta firme, trazendo você contra o casaco quente dele por alguns segundos inteiros. “Ei — olha pra mim. Você não tá (...) nessa merda”, ele diz baixo, com uma firmeza limpa que segura o mundo no lugar. “Se você acordar estranho ou achar que o quarto tá girando, me chama a hora que for. Eu atendo no primeiro toque.” Pela primeira vez no dia, seus pulmões enchem até o fundo.
+Sugestão: 
+
+Trecho #625 — Opção de resposta do jogador
+Texto atual: (...) Lucas solta o ar devagar, segura seu rosto de leve com uma mão morna por um instante e entrelaça os dedos da outra nos seus sem pressa. Há um cuidado firme no jeito calmo como ele olha nos seus olhos. “Obrigado por falar comigo em vez de fechar a porta”, ele murmura perto. “Eu tô aqui inteiro contigo, tá? Não importa o que tenha acontecido de madrugada, você não vai atravessar isso (...).” Pela primeira vez em horas, o ruído da cidade recua.
+Sugestão: 
+
+Trecho #626 — Opção de resposta do jogador
+Texto atual: (...) Olivia ouve tudo em silêncio atento e aperta firme o seu antebraço com a mão quente. “Ainda bem que você falou em vez de engolir isso (...)”, ela responde baixo, firme e gentil. “O corredor não tá contra você — e eu também não. Se precisar sair mais cedo ou só respirar no pátio depois da aula, me chama.” Você puxa ar fundo pela primeira vez desde manhã.
+Sugestão: 
+
+Trecho #627 — Opção de resposta do jogador
+Texto atual: (...) Maya apoia o caderno contra o peito e sustenta seu olhar com calma firme, sem nenhum susto exagerado. “Você fez certo em dizer o que tá sentindo antes de virar bola de neve”, ela diz baixo, encostando o ombro no seu junto à parede. “Eu fico por perto hoje. Não carrega isso (...).” O peito finalmente afrouxa um pouco.
+Sugestão: 
+
+Trecho #628 — Opção de resposta do jogador
+Texto atual: (...) Ethan assente devagar, deixando qualquer pressa de lado e dando um aperto firme no seu ombro. “Valeu por abrir o jogo comigo em vez de cortar todo mundo”, ele fala baixo, sério de verdade. “Qualquer coisa mais tarde, me manda mensagem sem pensar duas vezes.” Pela primeira vez no dia, você respira fundo sem sentir o peito travar.
+Sugestão: 
+
+Trecho #629 — Opção de resposta do jogador
+Texto atual: (...) Lucas escuta cada detalhe sem julgar e apoia a mão firme no seu ombro por um instante tranquilo. “Você não precisa esconder quando a cabeça pesa assim”, ele diz baixo e sincero. “Eu tô do teu lado. A gente vai passo por passo hoje.” Pela primeira vez em horas, o ar entra limpo nos pulmões.
+Sugestão: 
+
+Trecho #630 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Pátio
+Sugestão: 
+
+Trecho #631 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Terça, 13:19
+Sugestão: 
+
+Trecho #632 — Opção de resposta do jogador
+Texto atual: O silêncio que cai entre vocês dois é pior do que qualquer discussão alta. Olivia solta a sua mão devagar — sem raiva, só com uma mágoa quieta e nítida que apaga o brilho inteiro dos olhos dela. “Eu não contei nada pra ninguém”, ela diz muito baixo, dando meio passo atrás sob o vento do pátio. “Se você acha que eu faria isso contigo, então talvez eu não saiba mais como ficar perto.” Ela ajeita a alça da mochila e entra no bloco sem olhar para trás.
+Sugestão: 
+
+Trecho #633 — Opção de resposta do jogador
+Texto atual: Maya fica imóvel por dois segundos inteiros, e quando responde a voz sai baixa e ferida de um jeito que você nunca tinha ouvido nela. “Eu não contei nada pra ninguém”, ela diz olhando direto nos seus olhos antes de apertar o caderno contra o casaco. “Se você acha que eu faria isso contigo, então talvez eu não saiba mais como ficar perto.” Sem esperar resposta, ela vira para a escada do bloco B, deixando uma rachadura funda no ar frio entre vocês.
+Sugestão: 
+
+Trecho #634 — Opção de resposta do jogador
+Texto atual: A expressão aberta de Ethan fecha devagar, dando lugar a uma dor quieta que ele nem tenta esconder atrás de piada. Ele tira a mão do bolso e recua um passo no piso molhado. “Eu não contei nada pra ninguém”, ele fala baixo, quase incrédulo. “Se você acha que eu faria isso contigo, então talvez eu não saiba mais como ficar perto.” Ele passa por você em silêncio na direção das portas duplas, deixando o pátio inteiro mais gelado.
+Sugestão: 
+
+Trecho #635 — Opção de resposta do jogador
+Texto atual: O rosto de Lucas perde a cor na hora — não de raiva, mas de decepção limpa e pesada. Ele baixa os olhos por um segundo antes de sustentar os seus sem recuar da verdade. “Eu não contei nada pra ninguém”, ele diz muito baixo, soltando a respiração devagar. “Se você acha que eu faria isso contigo, então talvez eu não saiba mais como ficar perto.” Ele ajusta a mochila e segue para dentro do bloco, deixando a distância aberta pela primeira vez.
+Sugestão: 
+
+Trecho #636 — Opção de resposta do jogador
+Texto atual: [Nome do par romântico] pisca devagar, e uma mágoa silenciosa cruza o rosto antes que a postura volte a se fechar por inteiro. “Eu não contei nada pra ninguém”, [Nome do par romântico] responde baixo, dando um passo atrás perto da mureta do pátio. “Se você acha que eu faria isso contigo, então talvez eu não saiba mais como ficar perto.” Sem discutir nem levantar a voz, [Nome do par romântico] segue de volta para o bloco B — deixando para trás a primeira rachadura séria no único lugar onde você ainda conseguia respirar.
+Sugestão: 
+
+Trecho #637 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Seu Quarto
+Sugestão: 
+
+Trecho #638 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Terça, 23:48
+Sugestão: 
+
+Trecho #639 — Opção de resposta do jogador
+Texto atual: (...) Apago o abajur e já estou quase puxando o cobertor quando olho para o assoalho perto da janela fechada. A luz fria do poste lá fora corta o escuro do quarto e bate direto em duas marcas úmidas de meia molhada na madeira, alinhadas uma na frente da outra, indo exatamente da janela trancada até a beira da minha cama. Antes que eu consiga dar um passo para trás, a tela do celular acende sozinha em cima da escrivaninha silenciosa. Não é ligação nem mensagem de ninguém: é o aplicativo de notas aberto em um arquivo novo, salvo há exatos dois minutos, com uma única linha escrita sem erro algum — “você ouviu o degrau antes de acordar”.
+Sugestão: 
+
+Trecho #640 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Seu Quarto
+Sugestão: 
+
+Trecho #641 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Terça, 23:50
+Sugestão: 
+
+Trecho #642 — Fala de aura
+Texto atual: (...) E depois, no pátio, bastou um minuto de silêncio para você mirar a desconfiança bem no rosto de [Nome do par romântico] — a única pessoa que segurou tua mão até aqui. Agora olha para essa chave girada na porta e para as marcas molhadas na madeira do teu próprio quarto. Trancar a porta por dentro não mantém ninguém do lado de fora. Só deixa você (...) aqui dentro com quem já está andando no escuro usando os teus pés.
+Sugestão: 
+
+Trecho #643 — Fala de aura
+Texto atual: (...) No almoço, fez o favor de empurrar [Nome do par romântico] para longe também, abrindo a rachadura que faltava para ninguém mais tentar entrar quando você desandar. Olha bem para essas pegadas úmidas da janela até a cama e para o celular aceso na mesa. Trancar a porta por dentro não protege você de nada — só garante que, quando a madrugada chegar, não vai ter ninguém do lado de fora para ouvir.
+Sugestão: 
+
+Trecho #644 — Fala de aura
+Texto atual: (...) No pátio, você ainda tentou se agarrar em [Nome do par romântico] como se uma conversa mansa no almoço fosse bastante para conter o que está acordando debaixo da tua pele. Só esqueceu de olhar o chão antes de apagar o abajur. Trancar a porta por dentro não deixa o perigo no corredor — só deixa você (trancada / trancado) aqui dentro com quem já está andando neste quarto.
+Sugestão: 
+
+Trecho #645 — Fala de aura
+Texto atual: (...) E mesmo tendo dividido o peso no pátio com [Nome do par romântico] antes do sinal bater, olha onde a noite te trouxe agora: duas pegadas molhadas da janela fechada até o pé da cama e uma nota gravada no teu celular há dois minutos. Trancar a porta por dentro não impede ninguém de entrar. Só deixa você (...) no mesmo quarto que quem já mora aqui.
+Sugestão: 
+
+
+
+********************************************************************
+  CAPÍTULO 7 — O OUTRO LADO DA PORTA  (95 trechos)
+********************************************************************
+
+Trecho #646 — Opção de resposta do jogador
+Texto atual: “Não... eu não lembro de ter saído do quarto. Promete que não conta pra mãe ainda — só me acorda de verdade se me ver lá de novo.”
+Sugestão: 
+
+Trecho #647 — Resumo da escolha do jogador
+Texto atual: Você não negou o que sua irmã viu no topo da escada e firmou um pacto honesto para ela te acordar caso aconteça outra vez.
+Sugestão: 
+
+Trecho #648 — Opção de resposta do jogador
+Texto atual: “Você tava com sono e confundiu com o pai. Para de inventar coisa logo cedo.”
+Sugestão: 
+
+Trecho #649 — Resumo da escolha do jogador
+Texto atual: Você cortou o aviso da sua irmã como se fosse invenção de sono e fechou a única testemunha dentro de casa.
+Sugestão: 
+
+Trecho #650 — Opção de resposta do jogador
+Texto atual: “Espera... que resumo? Que horas você achou isso na sua carteira?”
+Sugestão: 
+
+Trecho #651 — Resumo da escolha do jogador
+Texto atual: No corredor do College, você não escondeu o susto e pediu para ver a folha que Chloe encontrou na própria carteira.
+Sugestão: 
+
+Trecho #652 — Opção de resposta do jogador
+Texto atual: “Imagina... fiz correndo antes de sair de casa, nem tem o que agradecer.”
+Sugestão: 
+
+Trecho #653 — Resumo da escolha do jogador
+Texto atual: Você fingiu se lembrar de um resumo que não escreveu, sustentando uma normalidade falsa diante de Chloe e Noah.
+Sugestão: 
+
+Trecho #654 — Opção de resposta do jogador
+Texto atual: “Tô só cansado da semana no College, mãe. A comida tá boa — obrigado.”
+Sugestão: 
+
+Trecho #655 — Resumo da escolha do jogador
+Texto atual: No jantar de quarta à noite, você respondeu com calma aos seus pais e preservou um instante de paz antes de dormir.
+Sugestão: 
+
+Trecho #656 — Opção de resposta do jogador
+Texto atual: “Tô sem muita fome hoje. Vou subir pro quarto pra descansar cedo.”
+Sugestão: 
+
+Trecho #657 — Resumo da escolha do jogador
+Texto atual: Você deixou o prato quase intacto e subiu cedo para o quarto, deixando sua mãe e seu pai apreensivos na sala.
+Sugestão: 
+
+Trecho #658 — Nome do objeto / botão na tela
+Texto atual: Banco da margem
+Sugestão: 
+
+Trecho #659 — Texto ao examinar um objeto
+Texto atual: As tábuas escuras do banco brilham de umidade sob a garoa fina. Bem no centro do encosto molhado de madeira, alguém riscou de leve com ponta de chave as palavras “NÃO DORME” — os sulcos claros da madeira raspada parecem recentes demais para terem passado por uma semana de chuva.
+Sugestão: 
+
+Trecho #660 — Nome do objeto / botão na tela
+Texto atual: Margem do rio
+Sugestão: 
+
+Trecho #661 — Texto ao examinar um objeto
+Texto atual: A correnteza baixa passa escura entre as pedras da margem, levando folhas molhadas de plátano. Na superfície turva, o reflexo das árvores balança sob os pingos da garoa, mas o contorno do seu rosto na água parece ficar imóvel por um segundo inteiro antes de ondular de novo.
+Sugestão: 
+
+Trecho #662 — Opção de resposta do jogador
+Texto atual: “Desculpa se te fechei a cara ontem e sumi hoje na saída... minha irmã me viu (parada / parado) no topo da escada de madrugada sem eu lembrar. Eu não quero atravessar essa semana no escuro.”
+Sugestão: 
+
+Trecho #663 — Resumo da escolha do jogador
+Texto atual: Na trilha do Riverside Park, você baixou a guarda, reparou a distância de ontem e dividiu o que está acontecendo dentro de casa.
+Sugestão: 
+
+Trecho #664 — Opção de resposta do jogador
+Texto atual: “É melhor a gente ficar afastado por uns dias até eu entender o que tá acontecendo na minha cabeça.”
+Sugestão: 
+
+Trecho #665 — Resumo da escolha do jogador
+Texto atual: No parque, você empurrou para longe quem veio te procurar e escolheu atravessar o medo completamente sem apoio.
+Sugestão: 
+
+Trecho #666 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Seu Quarto
+Sugestão: 
+
+Trecho #667 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Quarta, 06:50
+Sugestão: 
+
+Trecho #668 — Opção de resposta do jogador
+Texto atual: (...) Olho primeiro para o assoalho perto da janela: as marcas úmidas de ontem já secaram na madeira, sem deixar nem sombra da meia molhada. Só que, quando me levanto para fechar a cortina, paro com a mão no ar — a trava da janela está aberta meio dedo, deixando um fio cortante de ar frio entrar pelo vidro, e eu tenho certeza absoluta de que ela estava fechada antes de dormir. Visto o casaco por cima da camisa e desço a escada devagar tentando não acordar a casa inteira. Na sala ainda meio escura, perto do quadro apoiado em cima da caixa ao lado do aquecedor, minha irmã mais nova já está de pé junto à mesa — quieta demais para uma quarta-feira cedo.
+Sugestão: 
+
+Trecho #669 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #670 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Quarta, 07:38
+Sugestão: 
+
+Trecho #671 — Fala de sister
+Texto atual: Lá dentro da cozinha, o clique distante da chaleira anuncia que a mãe acabou de acender o fogão. Antes que ela apareça na porta da sala, sua irmã deixa de lado o tom implicante de sempre, olha rápido para o corredor e fala baixo, quase sem mexer os ombros: “Ei... ontem à noite eu levantei pra beber água e você tava (parada / parado) no topo da escada olhando pro escuro. Eu te chamei e você só falou ‘não abre a janela ainda’. Você lembra disso?”
+Sugestão: 
+
+Trecho #672 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #673 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Quarta, 07:40
+Sugestão: 
+
+Trecho #674 — Opção de resposta do jogador
+Texto atual: Ela engole seco, visivelmente assustada por um instante ao perceber que você não está brincando, mas firma o olhar sem recuar na direção da escada. “Tá... eu não falo nada pra ela hoje”, promete em voz baixa, segurando a alça da mochila perto da mesa. “Mas se você aparecer no corredor de novo às três da manhã, eu jogo água fria na tua cara até você acordar.” Mesmo com o medo no ar, pela primeira vez em semanas alguém dentro desta casa está olhando para o mesmo lado que você.
+Sugestão: 
+
+Trecho #675 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #676 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Quarta, 07:40
+Sugestão: 
+
+Trecho #677 — Opção de resposta do jogador
+Texto atual: Ela fecha a cara na mesma hora, com os ombros travando de raiva e vergonha por ter se preocupado em voz alta. Sem discutir mais uma linha, puxa a mochila com força de cima da cadeira perto das caixas e sai batendo o pé para a cozinha, resmungando baixo que não vai mais perder tempo tentando avisar nada para quem finge que está tudo normal.
+Sugestão: 
+
+Trecho #678 — Nome do local no topo da tela
+Texto atual: Westbridge · High Street
+Sugestão: 
+
+Trecho #679 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Quarta, 08:22
+Sugestão: 
+
+Trecho #680 — Opção de resposta do jogador
+Texto atual: (...) enquanto desço a High Street devagar sob uma garoa fina que molha a gola do casaco. Ao redor, a cidade inteira funciona no piloto automático: toldos verdes subindo nas fachadas antigas, o cheiro quente de pão assado e café forte escapando da padaria da esquina, vizinhos apressados desviando das poças no meio-fio a caminho do trabalho. Depois de descobrir que estive de pé no topo da escada sem lembrar, essa normalidade comum chega a irritar. Todo mundo segue a quarta-feira como se a noite não tivesse deixado fresta nenhuma aberta.
+Sugestão: 
+
+Trecho #681 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Corredor
+Sugestão: 
+
+Trecho #682 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Quarta, 11:45
+Sugestão: 
+
+Trecho #683 — Fala de chloe
+Texto atual: (...) “Ei, ainda bem que te achei! Ah, valeu por ter deixado aquele resumo manuscrito na minha carteira antes da primeira aula! Ficou super bem feito — nem te vi entrar na sala.” Seu corpo esfria no lugar antes da resposta sair: você chegou direto para o segundo horário e não escreveu nem entregou resumo nenhum hoje.
+Sugestão: 
+
+Trecho #684 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Corredor
+Sugestão: 
+
+Trecho #685 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Quarta, 11:47
+Sugestão: 
+
+Trecho #686 — Opção de resposta do jogador
+Texto atual: Chloe franze um pouco a testa, abre o zíper da pasta e tira uma folha pautada dobrada ao meio. “Esse aqui, ó — tava em cima da minha carteira quando entrei às oito e dez.” Você baixa os olhos para o papel e o ar foge do peito: cada letra inclinada, cada traço de caneta preta nas margens é a sua caligrafia exata, limpa e firme, com a data de hoje no topo e uma anotação minúscula no canto superior direito: “04:15”. Ao lado de Chloe, Noah olha de relance para a folha e depois para o seu rosto, estranhando o seu silêncio pálido no meio do corredor.
+Sugestão: 
+
+Trecho #687 — Nome do local no topo da tela
+Texto atual: Westbridge Sixth Form College · Corredor
+Sugestão: 
+
+Trecho #688 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Quarta, 11:47
+Sugestão: 
+
+Trecho #689 — Opção de resposta do jogador
+Texto atual: Chloe sorri agradecida, acena uma última vez e segue com Noah pelo corredor rumo à cantina. Assim que os dois viram a esquina, você encosta as costas no metal frio do armário com o estômago embrulhado — fingir que lembra de uma coisa que você sabe que não fez deixa um gosto ainda pior do que admitir o branco na frente deles.
+Sugestão: 
+
+Trecho #690 — Nome do local no topo da tela
+Texto atual: Riverside Park · Margem
+Sugestão: 
+
+Trecho #691 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Quarta, 15:40
+Sugestão: 
+
+Trecho #692 — Opção de resposta do jogador
+Texto atual: Depois das aulas, você evita o caminho habitual de volta e desvia os passos até o Riverside Park, tentando puxar ar frio para os pulmões longe das paredes fechadas de casa e do corredor estreito do College. Sob a garoa mansa da tarde, o parque está quase vazio entre as árvores escuras e a beira do rio.
+Sugestão: 
+
+Trecho #693 — Nome do local no topo da tela
+Texto atual: Riverside Park · Trilha de Cascalho
+Sugestão: 
+
+Trecho #694 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Quarta, 16:05
+Sugestão: 
+
+Trecho #695 — Fala de narrator
+Texto atual: Passos apressados rangem no cascalho molhado atrás de você. Olivia aparece entre as árvores sem o guarda-chuva aberto, com o cachecol torto de quem saiu do College correndo assim que percebeu que você não estava no portão. Quando para à sua frente, a mágoa do pátio de ontem ainda está nítida nos olhos dela — misturada com um medo sincero de te perder no meio do caminho. “Você sumiu na saída sem mandar uma mensagem”, ela diz baixo, com a voz falhando por um segundo. “Eu ainda tô magoada com ontem... mas não consigo ficar parada vendo você desaparecer assim.”
+Sugestão: 
+
+Trecho #696 — Fala de narrator
+Texto atual: O cascalho estala sob passos firmes até Maya alcançar a trilha da margem, segurando a pasta contra o peito para proteger da garoa. Ela veio direto do College atrás de você, mesmo depois do silêncio ferido de ontem no almoço. Os olhos dela sustentam os seus sem rodeios. “Você saiu sem falar com ninguém quando o sinal bateu”, ela fala baixo, contendo a própria defesa. “Ontem doeu pra caramba ouvir aquilo de você, tá? Mas se alguma coisa tá te puxando pro fundo, eu não vou só assistir de longe.”
+Sugestão: 
+
+Trecho #697 — Fala de narrator
+Texto atual: Ethan vem descendo a trilha de cascalho rápido demais, com as mãos enfiadas no casaco e os ombros tensos de quem rodou o entorno do College inteiro antes de pensar no parque. A decepção de ontem ainda pesa entre vocês dois quando ele para a um metro de distância, respirando fundo no ar frio. “Você sumiu no portão sem olhar pra trás”, ele diz sem nenhuma tentativa de piada. “Ainda tô tentando digerir o que você jogou em cima de mim ontem... mas eu namoro contigo de verdade, não só nos dias fáceis. Me diz o que tá rolando.”
+Sugestão: 
+
+Trecho #698 — Fala de narrator
+Texto atual: Lucas surge na curva de cascalho com a respiração curta de quem subiu e desceu a rua do College procurando seu casaco na saída. A rachadura de ontem no pátio ainda está marcada no jeito cauteloso como ele para a um passo de você, sem tocar antes de saber se pode. “Eu vi que você não foi pra parada do ônibus”, ele diz baixo, os olhos cansados mas inteiros. “O que você perguntou ontem ainda tá aqui atravessado em mim... só que eu não vou virar as costas e te deixar sumir desse jeito.”
+Sugestão: 
+
+Trecho #699 — Fala de narrator
+Texto atual: Passos leves apressam no cascalho molhado até Olivia alcançar você perto das árvores, segurando os dois lados do próprio casaco contra a garoa. Ela não perde tempo com bronca — apenas encontra sua mão fria e segura com cuidado urgente. “Você sumiu na saída do College sem avisar nada”, ela diz baixo, olhando de perto sua cara pálida. “Eu vim direto pra cá porque lembrei do que você me contou ontem. O que aconteceu hoje?”
+Sugestão: 
+
+Trecho #700 — Fala de narrator
+Texto atual: Maya atravessa a trilha de cascalho sem pressa fingida, parando bem perto de você na beira do caminho onde o vento bate mais fraco. Ela veio direto do College assim que percebeu que você não passou pelo portão principal, e encosta os dedos nos seus para checar se você está ali de verdade. “Sumiu na saída por quê?”, ela pergunta baixo, a voz firme e carinhosa ao mesmo tempo. “Não precisa explicar bonito — só fala comigo.”
+Sugestão: 
+
+Trecho #701 — Fala de narrator
+Texto atual: Ethan aparece descendo a trilha de cascalho com o capuz molhado e o olhar atento antes mesmo de chegar perto. Ele desacelera assim que te vê junto ao rio e para a meio passo de distância, apoiando de leve a mão quente no seu antebraço. “Te procurei no portão inteiro do College”, ele fala baixo, sem o tom leve de sempre. “Você parece que não tá inteiro aqui. Aconteceu mais alguma coisa em casa hoje?”
+Sugestão: 
+
+Trecho #702 — Fala de narrator
+Texto atual: Lucas caminha rápido pela trilha de cascalho até parar na sua frente, aliviado por um segundo ao te encontrar perto da água antes de notar o cansaço fundo no seu rosto. Ele segura de leve seus dedos gelados entre os dele, tentando aquecer sua mão no vento do parque. “Você saiu do College antes de todo mundo hoje”, ele murmura perto. “Eu sabia que devia te procurar aqui. Tá tudo pesado demais agora, né?”
+Sugestão: 
+
+Trecho #703 — Fala de narrator
+Texto atual: Passos pausados quebram o silêncio da trilha de cascalho até [Nome do par romântico] parar a dois passos de distância, vindo direto da direção do College. Ainda há uma reserva visível no rosto depois da acusação de ontem no almoço, mas a preocupação falou mais alto do que o orgulho. “Você saiu pelos fundos do College sem avisar ninguém”, [Nome do par romântico] diz em voz baixa e contida. “Eu sei que ontem ficou um clima horrível entre a gente... só queria saber se você tá bem mesmo antes de ir embora.”
+Sugestão: 
+
+Trecho #704 — Fala de narrator
+Texto atual: O cascalho range atrás de você e [Nome do par romântico] aparece na curva da trilha, vindo da direção do College com o casaco fechado contra a garoa fina. “Imaginei que você tivesse descido pro rio depois de sumir na saída”, [Nome do par romântico] comenta baixo, parando ao seu lado sem invadir seu espaço. “Você passou o dia inteiro longe. Quer conversar um pouco antes de voltar pra casa?”
+Sugestão: 
+
+Trecho #705 — Sussurro
+Texto atual: Olha o trabalho que você já deu até aqui. Se contar o que sua irmã viu na escada, vão olhar pra você como alguém quebrado — e se o pior acontecer de madrugada, você vai arrastar quem ficou perto. Empurra agora enquanto ainda dá tempo.
+Sugestão: 
+
+Trecho #706 — Nome do local no topo da tela
+Texto atual: Riverside Park · Margem
+Sugestão: 
+
+Trecho #707 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Quarta, 16:12
+Sugestão: 
+
+Trecho #708 — Opção de resposta do jogador
+Texto atual: (...) Olivia fica em silêncio por dois segundos enquanto a garoa fina cai nos ombros dela, então puxa você pela manga do casaco para um abraço firme, apertado o bastante para você sentir o coração dela bater calmo contra o seu peito. “Eu tava com medo de você fechar essa porta e me deixar do lado de fora”, ela murmura encostada no seu pescoço, sem soltar sua mão depois de afastar o rosto. “Não importa o quanto essa semana esteja assustadora — eu não vou soltar você agora. Hoje à noite eu fico acordada com você no telefone até você dormir direito.”
+Sugestão: 
+
+Trecho #709 — Opção de resposta do jogador
+Texto atual: (...) Maya respira fundo, solta a pasta no banco molhado por um segundo e segura o seu rosto com as duas mãos mornas, obrigando seus olhos a pararem de fugir para o rio. “Obrigada por falar a verdade antes de sumir de vez”, ela diz baixo, com uma firmeza rara que aquece mais do que qualquer promessa vazia. “Eu fico com medo por você também, tá? Mas você não vai virar fantasma na própria casa enquanto eu estiver contigo. A gente vai atravessar isso junto, passo por passo.”
+Sugestão: 
+
+Trecho #710 — Opção de resposta do jogador
+Texto atual: (...) Ethan solta o ar devagar pelo nariz e dá um passo curto para passar o braço firme pelos seus ombros, puxando você para perto do casaco dele contra o vento que sobe do rio. O sorriso pequeno que ele abre é cansado, mas inteiro. “Eu tava puto ontem e preocupado pra caramba hoje”, ele admite baixo, encostando a lateral da cabeça na sua por um segundo. “Mas eu não entro numa coisa contigo pra pular fora na primeira madrugada estranha. Se você ficar (trancada / trancado) no escuro, me liga. Eu não desligo.”
+Sugestão: 
+
+Trecho #711 — Opção de resposta do jogador
+Texto atual: (...) Lucas escuta até a última palavra sem interromper e então entrelaça os dedos firme nos seus, trazendo sua mão junto ao peito dele por um momento quieto sob a garoa. Há uma clareza calma nos olhos dele que segura a margem inteira no lugar. “Ontem doeu achar que você não confiava em mim”, ele diz baixo, sem mágoa restante na voz. “Mas ouvir você agora me devolve o chão. A gente não vai deixar isso virar silêncio entre nós. Você não tá (...) nessa casa.”
+Sugestão: 
+
+Trecho #712 — Opção de resposta do jogador
+Texto atual: (...) Olivia assente devagar, o olhar suavizando na mesma hora enquanto ela toca de leve o seu punho com os dedos mornos. “Ainda bem que você falou”, ela responde baixo e firme. “Não é coisa pequena pra carregar (...). Se precisar sair do quarto ou só ouvir outra voz à noite, me chama a hora que for.”
+Sugestão: 
+
+Trecho #713 — Opção de resposta do jogador
+Texto atual: (...) Maya solta os ombros tensos e sustenta seu olhar com seriedade limpa, sem medo nem pena. “Valeu por não engolir isso outra vez”, ela diz em tom firme. “Eu fico por perto essa semana. Se o quarto pesar de noite, me manda mensagem antes de ficar olhando pra parede.”
+Sugestão: 
+
+Trecho #714 — Opção de resposta do jogador
+Texto atual: (...) Ethan concorda com um aceno sério, encostando a mão firme no seu ombro por dois segundos inteiros. “Foi bom você abrir o jogo, mesmo tarde”, ele diz baixo. “Não tenta bancar o forte com isso. Qualquer coisa hoje de madrugada, chama no celular que eu respondo.”
+Sugestão: 
+
+Trecho #715 — Opção de resposta do jogador
+Texto atual: (...) Lucas respira fundo e apoia a mão firme no seu ombro, devolvendo um pouco de calma ao ar frio da margem. “Obrigado por confiar em mim com isso”, ele diz sereno. “A gente vai descobrir como segurar essa barra sem você se isolar de todo mundo.”
+Sugestão: 
+
+Trecho #716 — Nome do local no topo da tela
+Texto atual: Riverside Park · Margem
+Sugestão: 
+
+Trecho #717 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Quarta, 16:12
+Sugestão: 
+
+Trecho #718 — Opção de resposta do jogador
+Texto atual: As palavras caem secas no cascalho molhado. Olivia congela por um instante, os dedos dela soltando devagar a borda da própria manga enquanto uma tristeza funda toma conta do rosto inteiro. “Ficar afastado?”, ela repete quase sem voz, dando um passo atrás sob a garoa fria. “Eu achei que estar junto servia exatamente pra quando a cabeça pesa... mas se você quer trancar essa porta até pra mim, não posso ficar batendo nela à força.” Ela vira e sobe a trilha devagar, deixando o relacionamento suspenso por um fio gelado sobre o parque.
+Sugestão: 
+
+Trecho #719 — Opção de resposta do jogador
+Texto atual: Maya fica imóvel por três segundos inteiros, e quando responde a voz sai baixa, dura para segurar o tremor na garganta. “Então era isso? Na hora que fica difícil você simplesmente me tira da sala?”, ela pergunta olhando direto nos seus olhos antes de apertar a pasta contra o peito. “Eu vim até aqui porque gosto de você de verdade. Mas não vou disputar espaço com o seu silêncio.” Ela gira nos calcanhares e some entre as árvores sem olhar para trás, deixando uma crise aberta e fria entre vocês dois.
+Sugestão: 
+
+Trecho #720 — Opção de resposta do jogador
+Texto atual: O olhar de Ethan fecha devagar — não com raiva de corredor, mas com o peso de quem levou um golpe limpo onde não esperava. Ele tira a mão do bolso, passa pelos cabelos molhados e solta um riso curto, sem humor algum. “Certo. Entendi”, ele diz baixo, recuando dois passos na trilha. “Se pra você resolver as coisas significa me mandar embora, então fica aí com o teu silêncio. Quando lembrar por que a gente começou isso, vê se ainda tem alguém esperando.” Ele sobe a escada de pedra rápido, deixando o parque inteiro mais frio.
+Sugestão: 
+
+Trecho #721 — Opção de resposta do jogador
+Texto atual: O rosto de Lucas perde qualquer resto de cor debaixo da luz cinzenta da tarde. Ele respira fundo, olha para a água escura do rio por um segundo inteiro antes de encarar você com decepção limpa e pesada. “Você não me deixa ajudar, não me deixa ficar perto e ainda pede distância bem agora”, ele diz baixo, a voz contida quase quebrando no final. “Eu não sei o que vai sobrar da gente se você continuar me empurrando pra fora toda vez que sentir medo.” Ele dá as costas devagar e segue pela trilha de volta, deixando o vínculo partido no meio da garoa.
+Sugestão: 
+
+Trecho #722 — Opção de resposta do jogador
+Texto atual: [Nome do par romântico] baixa os olhos para o cascalho molhado e assente uma única vez, com a expressão fechada e ferida pelo corte seco. “Se é assim que você quer lidar com isso, não vou ficar insistindo”, [Nome do par romântico] responde baixo, recuando um passo antes de virar para a saída do parque. Em poucos segundos, você fica (...) de novo na beira do rio escuro, ouvindo apenas a chuva fina cair sobre a água.
+Sugestão: 
+
+Trecho #723 — Nome do local no topo da tela
+Texto atual: Westbridge · High Street
+Sugestão: 
+
+Trecho #724 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Quarta, 17:45
+Sugestão: 
+
+Trecho #725 — Opção de resposta do jogador
+Texto atual: Os postes amarelos da High Street começam a acender um por um sob a garoa mansa, derramando reflexos dourados no asfalto molhado e nas vitrines que fecham sem pressa. (...) Por alguns quarteirões inteiros, o barulho dentro da cabeça abaixa até quase virar silêncio comum. Dá vontade de respirar fundo e acreditar, mesmo que só até dormir, que hoje a noite vai passar tranquila.
+Sugestão: 
+
+Trecho #726 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #727 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Quarta, 20:15
+Sugestão: 
+
+Trecho #728 — Fala de mother
+Texto atual: A sala está aquecida sob a luz baixa do abajur, com o quadro ainda apoiado em cima da caixa ao lado do aquecedor e pratos fundos fumegando sobre a mesa. Sua mãe gira a colher devagar, solta um suspiro curto ao falar do plantão dobrado no hospital e da pilha de prontuários atrasados desde segunda. Do outro lado da mesa, seu pai ergue os olhos para o seu prato quase intacto antes de ajeitar os óculos com cuidado. “A semana no hospital acabou comigo hoje”, ela comenta com um sorriso cansado voltado para você. “Mas você tá com a cara branca, (filha / filho)... mal mexeu na comida desde que sentou.”
+Sugestão: 
+
+Trecho #729 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #730 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Quarta, 20:22
+Sugestão: 
+
+Trecho #731 — Opção de resposta do jogador
+Texto atual: Seu pai solta um meio sorriso cansado de alívio e dá duas batidinhas leves na borda da mesa: “Vai devagar, então. Amanhã você tenta dormir umas horas a mais depois do College.” Ao lado dele, sua mãe relaxa um pouco os ombros tensos e aceita a resposta sem insistir.(...)
+Sugestão: 
+
+Trecho #732 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Sala
+Sugestão: 
+
+Trecho #733 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Quarta, 20:22
+Sugestão: 
+
+Trecho #734 — Opção de resposta do jogador
+Texto atual: Você afasta a cadeira sem fazer barulho e sobe a escada sentindo o olhar preocupado dos dois acompanhando suas costas em silêncio até o patamar. Lá embaixo, ninguém volta a puxar assunto — a casa inteira parece segurar a respiração antes da meia-noite.
+Sugestão: 
+
+Trecho #735 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Seu Quarto
+Sugestão: 
+
+Trecho #736 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Quarta, 23:58
+Sugestão: 
+
+Trecho #737 — Opção de resposta do jogador
+Texto atual: (...) O relógio da escrivaninha marca 23:58 quando o silêncio do corredor muda de peso. Sem passo nenhum no assoalho antes, ouço dois toques baixos e calmos na madeira da minha porta — vindos pelo lado de fora. A pele do pescoço arrepia inteira. Endireito o corpo na hora e chamo firme, ainda sem levantar do colchão: “Mãe? Irmã?” Ninguém responde. Nem respiração do outro lado, nem rangido na escada. No mesmo segundo, o celular em cima da escrivaninha vibra uma única vez contra a madeira. A tela acende sozinha dentro do aplicativo Gravador, exibindo uma faixa nova de 0:04 salva exatamente um minuto atrás.
+Sugestão: 
+
+Trecho #738 — Nome do local no topo da tela
+Texto atual: Casa em Westbridge · Seu Quarto
+Sugestão: 
+
+Trecho #739 — Horário / dia no topo da tela
+Texto atual: Semana 5 · Quarta, 23:59
+Sugestão: 
+
+Trecho #740 — Fala de aura
+Texto atual: (...) E agora está aí, (trancada / trancado) e (sentada / sentado) na beira da cama, olhando para uma porta de madeira como se o perigo viesse do corredor. Aperta o play nesse áudio de quatro segundos se tiver coragem. Não adianta ficar (acordada / acordado) vigiando a porta quando quem bate do outro lado está falando com a sua própria voz — e sabe exatamente o que você esconde de si (...).
+Sugestão: 
+
+
+
+********************************************************************
+  CENAS ANIMADAS (CUTSCENES)  (56 trechos)
+********************************************************************
+
+Trecho #741 — Legenda de cena animada
+Texto atual: Westbridge, outono. Primeiro dia numa casa com cheiro de papelão e tinta fria.
+Sugestão: 
+
+Trecho #742 — Legenda de cena animada
+Texto atual: Três malas no quarto, duas canecas na mesa e uma cidade inteira lá fora.
+Sugestão: 
+
+Trecho #743 — Legenda de cena animada
+Texto atual: Passos rápidos na escada quebram o silêncio da sala.
+Sugestão: 
+
+Trecho #744 — Legenda de cena animada
+Texto atual: Ela já está no ritmo de sempre antes mesmo das nove.
+Sugestão: 
+
+Trecho #745 — Legenda de cena animada
+Texto atual: Fones no pescoço, passo arrastado e a cara de quem não queria estar ali.
+Sugestão: 
+
+Trecho #746 — Legenda de cena animada
+Texto atual: Casaco fechado, mochila no ombro e a porta da frente.
+Sugestão: 
+
+Trecho #747 — Legenda de cena animada
+Texto atual: Lá fora, o ar frio cheira a asfalto molhado e folhas de outono.
+Sugestão: 
+
+Trecho #748 — Legenda de cena animada
+Texto atual: A High Street vai direto até o College entre vitrines acesas e gente apressada.
+Sugestão: 
+
+Trecho #749 — Legenda de cena animada
+Texto atual: O portão do Westbridge Sixth Form College já está aberto.
+Sugestão: 
+
+Trecho #750 — Legenda de cena animada
+Texto atual: De volta à casa em Westbridge, a sala fica quieta depois das nove.
+Sugestão: 
+
+Trecho #751 — Legenda de cena animada
+Texto atual: Anoiteceu cedo, e a casa inteira já parece mais quieta.
+Sugestão: 
+
+Trecho #752 — Legenda de cena animada
+Texto atual: A chuva parou de fazer barulho por um segundo. Só o vidro escuro na frente.
+Sugestão: 
+
+Trecho #753 — Legenda de cena animada
+Texto atual: Segunda semana em Westbridge. Metade das caixas sumiu do corredor, mas a casa ainda ecoa um pouco vazia.
+Sugestão: 
+
+Trecho #754 — Legenda de cena animada
+Texto atual: Terça de manhã no pátio do College. Os mesmos grupos de sempre, e duas caras que já não parecem totalmente estranhas.
+Sugestão: 
+
+Trecho #755 — Legenda de cena animada
+Texto atual: Mais tarde, no pátio quase vazio do College, antes do portão fechar.
+Sugestão: 
+
+Trecho #756 — Legenda de cena animada
+Texto atual: Terça à noite. O barulho da rua some cedo por aqui.
+Sugestão: 
+
+Trecho #757 — Legenda de cena animada
+Texto atual: Segunda de manhã no corredor dos armários. O barulho das aulas parece mais alto depois de um domingo inteiro no quarto.
+Sugestão: 
+
+Trecho #758 — Legenda de cena animada
+Texto atual: Quarta à tarde no Riverside Park. A trilha de cascalho molhado margeia o rio até a ponte de pedra.
+Sugestão: 
+
+Trecho #759 — Legenda de cena animada
+Texto atual: Mais tarde, no corredor quase vazio do College, depois da última aula.
+Sugestão: 
+
+Trecho #760 — Legenda de cena animada
+Texto atual: Sexta à noite. A chuva volta no telhado antes mesmo de apagar o abajur.
+Sugestão: 
+
+Trecho #761 — Legenda de cena animada
+Texto atual: O quarto escurece devagar enquanto a chuva lá fora continua no mesmo ritmo.
+Sugestão: 
+
+Trecho #762 — Legenda de cena animada
+Texto atual: Sem corte entre o sono e o passo, o chão sob os pés já é o asfalto molhado de Westbridge.
+Sugestão: 
+
+Trecho #763 — Legenda de cena animada
+Texto atual: A rua vazia vai perdendo a esquina sob os postes frios, sem nenhuma porta aberta.
+Sugestão: 
+
+Trecho #764 — Legenda de cena animada
+Texto atual: As vitrines se fecham num corredor comprido demais, de portas travadas e relógio parado.
+Sugestão: 
+
+Trecho #765 — Legenda de cena animada
+Texto atual: A porta da frente bate devagar. Ele entra trazendo pão morno da padaria e dois adaptadores na sacola.
+Sugestão: 
+
+Trecho #766 — Legenda de cena animada
+Texto atual: Cheiro de chuva no casaco dele e de casa nova ainda tentando parecer nossa.
+Sugestão: 
+
+Trecho #767 — Legenda de cena animada
+Texto atual: Sete e meia da noite. Só a luz baixa do abajur ilumina a mesa posta pela primeira vez.
+Sugestão: 
+
+Trecho #768 — Legenda de cena animada
+Texto atual: Pratos quentes, vozes baixas e a sensação rara de que o dia inteiro cabe na sala.
+Sugestão: 
+
+Trecho #769 — Legenda de cena animada
+Texto atual: Debaixo da chuva fina da High Street, Maya espera quieta sob o toldo com o caderno contra o casaco.
+Sugestão: 
+
+Trecho #770 — Legenda de cena animada
+Texto atual: Ela ergue os olhos antes mesmo de o passo chegar perto da calçada.
+Sugestão: 
+
+Trecho #771 — Legenda de cena animada
+Texto atual: Manhã parada no quarto. Da cama até a escrivaninha, o piso frio não range como ontem.
+Sugestão: 
+
+Trecho #772 — Legenda de cena animada
+Texto atual: O caderno aberto tem uma linha inteira escrita com uma letra que não lembra a própria mão.
+Sugestão: 
+
+Trecho #773 — Legenda de cena animada
+Texto atual: Pela High Street molhada, o vidro da vitrine devolve um reflexo meio atrasado no passo.
+Sugestão: 
+
+Trecho #774 — Legenda de cena animada
+Texto atual: Por meio segundo, parece que a rua inteira repetiu um gesto antes mesmo de acontecer.
+Sugestão: 
+
+Trecho #775 — Legenda de cena animada
+Texto atual: A volta para casa corta a chuva noturna de Westbridge sob postes úmidos e calçadas vazias.
+Sugestão: 
+
+Trecho #776 — Legenda de cena animada
+Texto atual: Na sala, o quadro na parede está pendurado torto — exatamente do jeito que ninguém tocou.
+Sugestão: 
+
+Trecho #777 — Legenda de cena animada
+Texto atual: De manhã, a sala está clara demais e silenciosa demais antes de qualquer outra pessoa descer.
+Sugestão: 
+
+Trecho #778 — Legenda de cena animada
+Texto atual: Na parede clara, não há mais moldura nenhuma — só o prego nu espetado no gesso.
+Sugestão: 
+
+Trecho #779 — Legenda de cena animada
+Texto atual: O corredor do College parece mais comprido que ontem, e cada passo acorda o mesmo eco do sonho.
+Sugestão: 
+
+Trecho #780 — Legenda de cena animada
+Texto atual: Lá fora, o pátio cinzento espera por trás das portas duplas como se nada tivesse mudado.
+Sugestão: 
+
+Trecho #781 — Legenda de cena animada
+Texto atual: Na rua escura, os postes refletem poças paradas até a esquina de casa.
+Sugestão: 
+
+Trecho #782 — Legenda de cena animada
+Texto atual: Diante do espelho do quarto, a respiração para antes que o vidro devolva o movimento.
+Sugestão: 
+
+Trecho #783 — Legenda de cena animada
+Texto atual: Vozes baixas cruzam a sala até o segundo em que os pés aparecem no vão da porta.
+Sugestão: 
+
+Trecho #784 — Legenda de cena animada
+Texto atual: Os dois cortam a frase no meio ao mesmo tempo, deixando o silêncio pesado demais.
+Sugestão: 
+
+Trecho #785 — Legenda de cena animada
+Texto atual: Perto dos armários do College, Chloe e Noah baixam o tom assim que o corredor estreita.
+Sugestão: 
+
+Trecho #786 — Legenda de cena animada
+Texto atual: Os olhares acompanham de lado sem ninguém dizer uma palavra inteira em voz alta.
+Sugestão: 
+
+Trecho #787 — Legenda de cena animada
+Texto atual: Passos curtos até a porta branca à esquerda. A chave gira por dentro com um estalo seco.
+Sugestão: 
+
+Trecho #788 — Legenda de cena animada
+Texto atual: Do outro lado do quarto, a janela molhada devolve só a escuridão do quintal.
+Sugestão: 
+
+Trecho #789 — Legenda de cena animada
+Texto atual: Ela já está parada perto da mesa — sem fones, sem celular, quieta demais para aquela hora.
+Sugestão: 
+
+Trecho #790 — Legenda de cena animada
+Texto atual: Quando olha na direção da escada, parece ter esperado a manhã inteira por isso.
+Sugestão: 
+
+Trecho #791 — Legenda de cena animada
+Texto atual: No cascalho do Riverside Park, a neblina do entardecer apaga a outra margem do rio.
+Sugestão: 
+
+Trecho #792 — Legenda de cena animada
+Texto atual: O ar frio pesa nos ombros antes mesmo de a primeira luz da rua acender ao longe.
+Sugestão: 
+
+Trecho #793 — Legenda de cena animada
+Texto atual: Os postes acendem um por um pela calçada molhada enquanto a noite fecha Westbridge.
+Sugestão: 
+
+Trecho #794 — Legenda de cena animada
+Texto atual: Na sala à meia-luz, os dois já estão sentados — e ninguém encostou nos talheres ainda.
+Sugestão: 
+
+Trecho #795 — Legenda de cena animada
+Texto atual: Passos inquietos perto da escrivaninha congelam no ar quando duas batidas secas soam na madeira.
+Sugestão: 
+
+Trecho #796 — Legenda de cena animada
+Texto atual: Do outro lado da porta fechada à esquerda, a casa inteira prende o fôlego.
+Sugestão: 

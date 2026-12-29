@@ -957,7 +957,7 @@ export const ACT1_NODES: Record<string, StoryNode> = {
   a1_14b_family_dinner: {
     id: 'a1_14b_family_dinner',
     sceneId: 'scene_06b_family_dinner',
-    background: 'bg_living_room.png',
+    background: 'bg_living_room_night.png',
     locationLabel: 'Casa em Westbridge · Sala',
     timeLabel: '19:30 · Outono',
     period: 'evening',
@@ -986,7 +986,7 @@ export const ACT1_NODES: Record<string, StoryNode> = {
   a1_15_evening_window: {
     id: 'a1_15_evening_window',
     sceneId: 'scene_07_evening_window',
-    background: 'bg_living_room.png',
+    background: 'bg_living_room_night.png',
     locationLabel: 'Casa em Westbridge · Sala',
     timeLabel: '21:18 · Outono',
     period: 'evening',
@@ -1012,7 +1012,7 @@ export const ACT1_NODES: Record<string, StoryNode> = {
   a1_16_ep1_aura_finale: {
     id: 'a1_16_ep1_aura_finale',
     sceneId: 'scene_07_evening_window',
-    background: 'bg_living_room.png',
+    background: 'bg_living_room_night.png',
     locationLabel: 'Casa em Westbridge · Sala',
     timeLabel: '21:20 · Outono',
     period: 'evening',

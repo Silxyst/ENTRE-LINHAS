@@ -1,3 +1,6 @@
+import { resolveCharacterSprite } from './characterEvolution';
+import { clampFrameDt, isTrustedInput, secureNow } from './security';
+
 export interface BreathingCallbacks {
   onPulseSfx: () => void;
   onBreathSfx?: (phase: 'in' | 'out') => void;
@@ -462,8 +465,11 @@ function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
-function loadProtagonistSilhouette(gender: 'fem' | 'masc'): Promise<BakedSilhouette | null> {
-  const src = `./art/pixel_protagonist_${gender}.png`;
+function loadProtagonistSilhouette(
+  gender: 'fem' | 'masc',
+  chapter = 1,
+): Promise<BakedSilhouette | null> {
+  const src = resolveCharacterSprite('protagonist', gender, chapter);
   const cached = silhouetteCache.get(src);
   if (cached) return cached;
 
@@ -471,8 +477,10 @@ function loadProtagonistSilhouette(gender: 'fem' | 'masc'): Promise<BakedSilhoue
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
-      const cropW = Math.min(35, img.naturalWidth || 35);
-      const cropH = Math.min(48, img.naturalHeight || 48);
+      const fullW = img.naturalWidth || 70;
+      const fullH = img.naturalHeight || 224;
+      const cropW = fullW;
+      const cropH = Math.max(48, Math.round(fullH * 0.43));
 
       const srcCanvas = document.createElement('canvas');
       srcCanvas.width = cropW;
@@ -660,7 +668,7 @@ export function mountBreathingMiniGame(
   let completed = false;
   let rafId = 0;
   let finishTimer: number | null = null;
-  let lastTime = performance.now();
+  let lastTime = secureNow();
   let elapsed = 0;
 
   const isHolding = (): boolean => keyHeld || pointerHeld;
@@ -960,15 +968,17 @@ export function mountBreathingMiniGame(
     ctx.restore();
   };
 
-  const loop = (now: number): void => {
+  const loop = (): void => {
     if (dismounted) return;
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+    const now = secureNow();
+    const dt = Math.max(0.001, clampFrameDt((now - lastTime) / 1000, 0.05));
     lastTime = now;
     drawFrame(dt);
     rafId = window.requestAnimationFrame(loop);
   };
 
   const onKeyDown = (e: KeyboardEvent): void => {
+    if (!isTrustedInput(e)) return;
     if (e.code === 'Space' || e.key === ' ') {
       e.preventDefault();
       if (!keyHeld) {
@@ -987,6 +997,7 @@ export function mountBreathingMiniGame(
   };
 
   const onPointerDown = (e: PointerEvent): void => {
+    if (!isTrustedInput(e)) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     e.preventDefault();
     pointerHeld = true;
@@ -1106,6 +1117,7 @@ export function mountThroatWiresMiniGame(
   whisper: string,
   gender: 'fem' | 'masc',
   callbacks: ThroatWiresCallbacks,
+  chapter = 1,
 ): () => void {
   ensureAuraStyles();
   container.innerHTML = '';
@@ -1138,7 +1150,8 @@ export function mountThroatWiresMiniGame(
 
   const targetQuote = document.createElement('span');
   targetQuote.className = 'aura-mg-target-quote';
-  targetQuote.textContent = `“${targetChoiceText}”`;
+  const cleanQuoteText = targetChoiceText.trim().replace(/^[“”"']+|[“”"']+$/g, '');
+  targetQuote.textContent = `“${cleanQuoteText}”`;
 
   targetBox.append(targetLabel, targetQuote);
 
@@ -1244,9 +1257,9 @@ export function mountThroatWiresMiniGame(
   let pulseTimer = 0;
   let rafId = 0;
   let endTimer: number | null = null;
-  let lastTime = performance.now();
+  let lastTime = secureNow();
 
-  void loadProtagonistSilhouette(gender).then((loaded) => {
+  void loadProtagonistSilhouette(gender, chapter).then((loaded) => {
     if (!dismounted) {
       silhouettes = loaded;
     }
@@ -1682,9 +1695,10 @@ export function mountThroatWiresMiniGame(
     ctx.restore();
   };
 
-  const loop = (now: number): void => {
+  const loop = (): void => {
     if (dismounted) return;
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+    const now = secureNow();
+    const dt = Math.max(0.001, clampFrameDt((now - lastTime) / 1000, 0.05));
     lastTime = now;
     drawCanvas(dt);
     rafId = window.requestAnimationFrame(loop);
@@ -1713,6 +1727,7 @@ export function mountThroatWiresMiniGame(
   ]);
 
   const onKeyDown = (e: KeyboardEvent): void => {
+    if (!isTrustedInput(e)) return;
     if (outcome !== 'playing') return;
     if (ignoredKeys.has(e.key)) return;
     if (e.repeat) return;
@@ -1737,6 +1752,7 @@ export function mountThroatWiresMiniGame(
   };
 
   const onCanvasPointerDown = (e: PointerEvent): void => {
+    if (!isTrustedInput(e)) return;
     if (outcome !== 'playing') return;
     const active = getActiveStrand();
     if (!active) return;
@@ -1762,6 +1778,7 @@ export function mountThroatWiresMiniGame(
   const chipCleanups: Array<() => void> = [];
   for (const [k, chip] of keyChips.entries()) {
     const onChipPointerDown = (e: PointerEvent): void => {
+      if (!isTrustedInput(e)) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       e.preventDefault();
       chip.blur();

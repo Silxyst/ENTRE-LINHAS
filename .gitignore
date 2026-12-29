@@ -6,6 +6,7 @@ web/.env.local
 node_modules/
 web/node_modules/
 web/dist/
+web/releases/
 __pycache__/
 web/scripts/__pycache__/
 *.pyc

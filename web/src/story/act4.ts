@@ -5,17 +5,29 @@ export const ACT4_START_NODE_ID = 'a4_01_saturday_notebook';
 export type Act4Partner = 'olivia' | 'maya' | 'ethan' | 'lucas';
 
 export function resolveAct4Partner(state: GameState): Act4Partner {
+  const oliviaScore =
+    (state.flags.olivia_sabe_mudanca ? 2 : 0) +
+    (state.relationships.protagonist?.olivia?.proximity === 'close' ||
+    state.relationships.protagonist?.olivia?.trust === 'close'
+      ? 1
+      : 0) +
+    ((state.romance?.routes.olivia?.moments ?? 0) >= 1 ? 1 : 0);
   const lucasScore =
     (state.flags.park_abriu_lucas ? 2 : 0) +
     (state.flags.noah_defendeu_lucas ? 2 : 0);
-  const mayaScore = state.flags.maya_conversa_direta ? 2 : 0;
+  const mayaScore =
+    (state.flags.maya_conversa_direta ? 2 : 0) +
+    (state.relationships.protagonist?.maya?.proximity === 'close' ||
+    state.relationships.protagonist?.maya?.trust === 'close'
+      ? 1
+      : 0) +
+    ((state.romance?.routes.maya?.moments ?? 0) >= 1 ? 1 : 0);
   const ethanScore =
     (state.flags.ethan_ucas_devolvido ? 2 : 0) +
     (state.flags.ethan_piada ? 1 : 0);
 
-  const maxScore = Math.max(lucasScore, mayaScore, ethanScore);
-  if (maxScore === 0) return 'olivia';
-
+  const maxScore = Math.max(oliviaScore, lucasScore, mayaScore, ethanScore);
+  if (maxScore === 0 || oliviaScore === maxScore) return 'olivia';
   if (lucasScore === maxScore) return 'lucas';
   if (mayaScore === maxScore) return 'maya';
   return 'ethan';
@@ -120,7 +132,7 @@ const CONFESSION_CHOICES: ChoiceOption[] = ACT4_PARTNERS.flatMap((partner) => [
     auraDelta: { isolation: -3, disconnection: -2, selfNegation: -2 },
     decisionId: 'dec_a4_namoro',
     auditNote:
-      'Você foi sincero sobre gostar da pessoa, mas pediu calma antes de dar um passo maior.',
+      'Você falou com sinceridade sobre gostar da pessoa, mas pediu calma antes de dar um passo maior.',
   },
 ]);
 
@@ -138,6 +150,40 @@ export const ACT4_NODES: Record<string, StoryNode> = {
     leftChar: { id: 'protagonist', active: true },
     text: () =>
       'Acordo tarde depois daquele sonho sem som, com o quarto ainda cinza atrás da cortina e o gosto seco de quem dormiu travado. Sento na beira da escrivaninha para pegar o caderno, e quando abro a capa dura a página em branco não está mais vazia. No canto inferior, rabiscada com a sua própria letra inclinada, há uma frase curta: “não adianta andar mais rápido no corredor”. A tinta esferográfica ainda cheira recente na folha — e você não tem nenhuma lembrança de ter encostado na caneta desde ontem à noite.',
+    nextNodeId: 'a4_01a_desk_tea_kettle',
+  },
+
+  a4_01a_desk_tea_kettle: {
+    id: 'a4_01a_desk_tea_kettle',
+    sceneId: 'scene_23_saturday_notebook',
+    background: 'bg_bedroom.png',
+    locationLabel: 'Casa em Westbridge · Seu Quarto',
+    timeLabel: 'Semana 4 · Sábado, 10:18',
+    period: 'morning',
+    atmosphere: 'subtle-aura',
+    speaker: 'protagonist',
+    speakerDisplay: () => 'Você',
+    leftChar: { id: 'protagonist', active: true },
+    text: (g: Gender) => {
+      const awakeAdj = g === 'fem' ? 'acordada' : 'acordado';
+      return `Passo o polegar devagar pelo canto da folha, esperando que a tinta borre e prove que foi rabiscada dias atrás, mas o traço azul já secou liso dentro da fibra do papel. A esferográfica continua alinhada ao lado da luminária, com a tampa encaixada do jeito que eu sempre deixo. Olho para os nós dos meus dedos, para a manga dobrada do moletom procurando qualquer mancha perdida, e não encontro nada — só o silêncio da casa lá embaixo e a certeza incômoda de que talvez eu não tenha ficado ${awakeAdj} para escrever o que está na minha frente.`;
+    },
+    nextNodeId: 'a4_01a2_hallway_tea',
+  },
+
+  a4_01a2_hallway_tea: {
+    id: 'a4_01a2_hallway_tea',
+    sceneId: 'scene_23b_house_departure',
+    background: 'bg_living_room.png',
+    locationLabel: 'Casa em Westbridge · Corredor e Cozinha',
+    timeLabel: 'Semana 4 · Sábado, 10:23',
+    period: 'morning',
+    atmosphere: 'overcast-street',
+    speaker: 'narrator',
+    speakerDisplay: () => 'Corredor de Cima · Westbridge',
+    leftChar: { id: 'protagonist', active: true },
+    text: () =>
+      'No corredor estreito do andar de cima, o piso ainda guarda o frio da madrugada sob as meias. Você segura no corrimão até a cozinha, enche a chaleira devagar na pia para ter algum som real preenchendo o silêncio e observa o vapor fino embaçar o vidro acima do jardim molhado. Quando a água ferve e você envolve a caneca quente com as duas mãos, o calor demora a atravessar a pele — e a porta encostada do escritório do seu pai parece observar do outro lado da sala.',
     nextNodeId: 'a4_01b_house_departure',
   },
 
@@ -171,6 +217,38 @@ export const ACT4_NODES: Record<string, StoryNode> = {
     text: () =>
       'Saio para a High Street tentando respirar ar frio e tirar o corredor parado da cabeça. As pedras da calçada brilham entre uma pancada de garoa e outra, mas a rua parece comprida demais para um sábado à tarde, como se cada vitrine devolvesse o meu contorno um instante antes ou depois da hora.',
     hotspots: HIGH_STREET_ECHO_HOTSPOTS,
+    nextNodeId: 'a4_02a2_high_street_rain',
+  },
+
+  a4_02a2_high_street_rain: {
+    id: 'a4_02a2_high_street_rain',
+    sceneId: 'scene_24_high_street_echo',
+    background: 'bg_westbridge_street.png',
+    locationLabel: 'High Street · Westbridge',
+    timeLabel: 'Semana 4 · Sábado, 14:26',
+    period: 'afternoon',
+    atmosphere: 'overcast-street',
+    speaker: 'protagonist',
+    speakerDisplay: () => 'Você',
+    leftChar: { id: 'protagonist', active: true },
+    text: () =>
+      'Sigo devagar pela calçada escura passando pela vitrine gradeada do açougue e pelo sebo de portas fechadas, com a gola do casaco erguida contra a garoa fria que escorre das calhas. Cada poça rasa entre as lajotas quebra o cinza das nuvens em pedaços trêmulos quando meu tênis passa perto. Sem pressa para chegar a lugar nenhum, conto os passos entre um poste e outro só para ter certeza de que o espaço aqui fora obedece ao tamanho que meus olhos enxergam.',
+    nextNodeId: 'a4_02a3_wet_crosswalk',
+  },
+
+  a4_02a3_wet_crosswalk: {
+    id: 'a4_02a3_wet_crosswalk',
+    sceneId: 'scene_24_high_street_echo',
+    background: 'bg_westbridge_street.png',
+    locationLabel: 'High Street · Faixa de Pedestres',
+    timeLabel: 'Semana 4 · Sábado, 14:31',
+    period: 'afternoon',
+    atmosphere: 'overcast-street',
+    speaker: 'narrator',
+    speakerDisplay: () => 'High Street · Cruzamento',
+    leftChar: { id: 'protagonist', active: true },
+    text: () =>
+      'Na faixa de pedestres antes da subida suave da rua, você para alguns segundos enquanto um ônibus vermelho corta o asfalto molhado num jato rápido de água e vapor de freio. Quando o cheiro de diesel se dissolve na chuva, as luzes amarelas das lojas da esquina já estão acesas cedo demais para o meio da tarde, desenhando um brilho morno na vidraça distante do Corner Coffee.',
     nextNodeId: 'a4_02b_corner_shelter',
   },
 
@@ -212,7 +290,7 @@ export const ACT4_NODES: Record<string, StoryNode> = {
         return 'Maya aparece dobrando a esquina com o capuz puxado até a testa e o caderno apertado debaixo do braço para não molhar a lombada. Ela estaca por meio segundo ao te ver sob o toldo e deixa escapar um sopro curto pelo nariz. “Se você veio testar o cappuccino aguado depois das três, eu te avisei na quinta”, provoca de leve, encostando o ombro na parede de tijolo molhado ao seu lado.';
       }
       if (partner === 'ethan') {
-        return 'Ethan atravessa a faixa quase correndo com dois copos de papel na mão e para debaixo do toldo antes que a chuva afogue o tênis. Ao te reconhecer, ele levanta um dos copos como quem já sabia que ia te encontrar ali. “Sábado morto em Westbridge e você também veio se esconder na frente do café? Se quiser, esse chá de gengibre ainda tá quente — peguei dois porque achei que ia encontrar alguém menos ocupado do que eu.”';
+        return `Ethan atravessa a faixa quase correndo com dois copos de papel na mão e para debaixo do toldo antes que a chuva afogue o tênis. Ao te reconhecer, ele levanta um dos copos como quem já sabia que ia te encontrar ali. “Sábado morto em Westbridge e você também veio se esconder na frente do café? Se quiser, esse chá de gengibre ainda tá quente — peguei dois porque achei que ia encontrar alguém menos ${g === 'fem' ? 'ocupada' : 'ocupado'} do que eu.”`;
       }
       return 'Olivia sai pela porta de madeira do Corner Coffee segurando um guarda-chuva fechado e um copo quente entre as duas mãos. Ela para no degrau ao notar você ali, com um brilho surpreso e sincero que desmancha a pressa de sábado. “Ei... você tá aqui há muito tempo tomando vento? Eu ia só pegar um chá antes de voltar pra casa, mas fiquei feliz de não ter dobrado a esquina antes de te ver.”';
     },
@@ -279,13 +357,41 @@ export const ACT4_NODES: Record<string, StoryNode> = {
       }
       return 'Olivia inclina a cabeça devagar até quase encostar na sua enquanto a música baixa divide o fone entre vocês dois, e os dedos dela tocam a borda da sua mão no copo quente de chá sem recuar. “Fico feliz que você não tenha corrido pra casa hoje”, ela murmura acima do som da chuva. “Eu também precisava de um intervalo onde não tivesse que explicar nada.” Por alguns minutos inteiros, o frio da cidade recua de verdade.';
     },
+    nextNodeId: 'a4_05a2_rain_walk_transition',
+  },
+
+  a4_05a2_rain_walk_transition: {
+    id: 'a4_05a2_rain_walk_transition',
+    sceneId: 'scene_26_romance_moment',
+    background: 'bg_westbridge_street.png',
+    locationLabel: 'High Street · Westbridge',
+    timeLabel: 'Semana 4 · Sábado, 15:04',
+    period: 'afternoon',
+    atmosphere: 'warm-morning',
+    speaker: 'protagonist',
+    speakerDisplay: () => 'Você',
+    leftChar: { id: 'protagonist', active: true },
+    text: (_g: Gender, state: GameState) => {
+      const partner = resolveAct4Partner(state);
+
+      if (partner === 'olivia') {
+        return 'Quando a chuva finalmente perde força, Olivia não fecha o momento com pressa. Ela ajusta o fone devagar para a música continuar baixa entre nós dois e acerta o passo ao meu lado sem soltar a distância curta, deixando os casacos roçarem a cada esquina molhada enquanto o centro de Westbridge desacelera ao redor.';
+      }
+      if (partner === 'maya') {
+        return 'Em vez de nos despedirmos debaixo da chuva, Maya empurra a porta de madeira do café com o ombro e faz um sinal discreto para a mesa mais afastada da vitrine. O sininho de latão toca baixo acima da nossa cabeça, e o cheiro de café moído e madeira quente cobre em segundos o frio que trazíamos nos casacos.';
+      }
+      if (partner === 'ethan') {
+        return 'Ethan amassa os dois copos vazios no lixo da calçada e, pela primeira vez, não inventa nenhuma piada para preencher o intervalo enquanto atravessamos a rua. Ele caminha com as mãos nos bolsos bem perto do meu braço, diminuindo o passo no meu ritmo até o barulho dos carros ficar para trás perto das árvores.';
+      }
+      return 'Lucas abre o guarda-chuva uma única vez só para cobrir o trecho aberto até a alameda arborizada e inclina a haste devagar para o meu lado, mantendo os nossos ombros quase encostados na descida de pedra. Sem o barulho da High Street, até a garoa fina batendo nas folhas caídas soa calma.';
+    },
     nextNodeId: 'a4_05b_date_scene',
   },
 
   a4_05b_date_scene: {
     id: 'a4_05b_date_scene',
     sceneId: 'scene_26b_date_scene',
-    background: 'bg_westbridge_street.png',
+    background: 'bg_corner_coffee_interior.png',
     locationLabel: 'Westbridge · Sábado à Tarde',
     timeLabel: 'Semana 4 · Sábado, 15:25',
     period: 'afternoon',
@@ -307,13 +413,98 @@ export const ACT4_NODES: Record<string, StoryNode> = {
       }
       return 'Assim que a garoa dá uma trégua curta, Lucas faz um sinal leve com a cabeça na direção das árvores e vocês descem juntos pelas escadas molhadas até o banco de madeira perto da ponte de pedra no Riverside Park. O rio passa escuro e calmo logo abaixo do muro, cheirando a musgo e folha caída. Lucas senta sem deixar distância sobrando, encosta a mão bem perto da sua no encosto úmido do banco e olha a água correr antes de virar para você. “Desde segunda-feira eu só consegui respirar de verdade quando você estava por perto.”';
     },
+    nextNodeId: 'a4_05b2_date_subtext',
+  },
+
+  a4_05b2_date_subtext: {
+    id: 'a4_05b2_date_subtext',
+    sceneId: 'scene_26b_date_scene',
+    background: 'bg_corner_coffee_interior.png',
+    locationLabel: 'Westbridge · Sábado à Tarde',
+    timeLabel: 'Semana 4 · Sábado, 15:28',
+    period: 'afternoon',
+    atmosphere: 'warm-morning',
+    speaker: 'narrator',
+    speakerDisplay: () => 'Westbridge · Sábado à Tarde',
+    leftChar: { id: 'protagonist', active: true },
+    text: (_g: Gender, state: GameState) => {
+      const partner = resolveAct4Partner(state);
+
+      if (partner === 'olivia') {
+        return 'Olivia tira o outro lado do fone para ouvir você respirar sem música no meio e apoia o queixo na gola alta do casaco. “Todo mundo aqui no College fala como se tivesse um roteiro pronto pra semana inteira”, ela murmura olhando para as gotas escorrendo no vidro da livraria. “Com você eu nunca sinto que tô atrasada pra alguma conversa que já começou sem mim.”';
+      }
+      if (partner === 'maya') {
+        return 'Maya passa o dedo devagar pela margem da folha antes de virar o caderno um pouco mais para você ver os traços apagados e refeitos no canto. “Eu desenho gente no pátio o tempo inteiro pra não precisar conversar”, ela confessa baixo, sem tirar os olhos da mesa. “Só que contigo eu comecei a prestar atenção pra lembrar, não pra me esconder.”';
+      }
+      if (partner === 'ethan') {
+        return 'Ethan passa a mão pelo cabelo úmido embaixo da aba do boné e solta um riso curto, quase cansado. “No Year 13 todo mundo acha que se eu parar de falar por cinco minutos é porque deu algum problema”, diz baixo, olhando para a ponta do próprio tênis no meio-fio. “Aqui fora com você é o único lugar onde ficar quieto não parece erro nenhum.”';
+      }
+      return 'Lucas inclina a cabeça para trás contra o encosto úmido do banco e acompanha uma folha seca rodando na correnteza escura do rio. “Eu passo quase toda tarde livre nesse banco tentando organizar a cabeça”, admite baixo antes de virar o rosto na sua direção. “E desde que você apareceu aqui na segunda, tudo que eu escrevo ou penso volta sempre pro mesmo ponto.”';
+    },
+    nextNodeId: 'a4_05b3_shared_silence',
+  },
+
+  a4_05b3_shared_silence: {
+    id: 'a4_05b3_shared_silence',
+    sceneId: 'scene_26b_date_scene',
+    background: 'bg_corner_coffee_interior.png',
+    locationLabel: 'Westbridge · Sábado à Tarde',
+    timeLabel: 'Semana 4 · Sábado, 15:31',
+    period: 'afternoon',
+    atmosphere: 'warm-morning',
+    speaker: 'protagonist',
+    speakerDisplay: () => 'Você',
+    leftChar: { id: 'protagonist', active: true },
+    text: (g: Gender, state: GameState) => {
+      const partner = resolveAct4Partner(state);
+      const stillAdj = g === 'fem' ? 'parada' : 'parado';
+
+      if (partner === 'maya') {
+        return `Fico ${stillAdj} olhando os dedos manchados de grafite dela a poucos centímetros dos meus na madeira gasta da mesa. Pela primeira vez desde o começo da semana, o caderno fechado na minha mochila em casa e a sala silenciosa não conseguem invadir esse metro quadrado de luz amarela — só existe o som baixo da chaleira atrás do balcão e a respiração calma da Maya perto da minha.`;
+      }
+      if (partner === 'lucas') {
+        return `A chuva fina desenha círculos rápidos na água escura logo abaixo da ponte, e eu percebo que meus ombros finalmente desceram sem que eu precisasse mandar. O casaco úmido do Lucas encosta no meu a cada movimento mínimo, e aquele zumbido de tensão que vinha desde a manhã inteira parece ter ficado do outro lado das árvores.`;
+      }
+      if (partner === 'ethan') {
+        return `Observo um pingo frio escorrer da aba do boné do Ethan até a gola da jaqueta dele e sinto uma leveza estranha por não precisar inventar resposta rápida nenhuma. Entre nós dois, o silêncio da tarde não pesa nem acusa — ele apenas abre espaço no meio do cinza de Westbridge.`;
+      }
+      return `Vejo gotículas presas nos fios soltos perto da têmpora da Olivia e sinto o calor do copo morno voltando devagar para os meus dedos. Pela primeira vez desde a mudança, estar ${stillAdj} numa calçada desconhecida não me dá vontade de apressar o passo nem de olhar por cima do ombro.`;
+    },
+    nextNodeId: 'a4_05b4_unspoken_question',
+  },
+
+  a4_05b4_unspoken_question: {
+    id: 'a4_05b4_unspoken_question',
+    sceneId: 'scene_26c_confession_choice',
+    background: 'bg_corner_coffee_interior.png',
+    locationLabel: 'Westbridge · Sábado à Tarde',
+    timeLabel: 'Semana 4 · Sábado, 15:33',
+    period: 'afternoon',
+    atmosphere: 'warm-morning',
+    speaker: 'narrator',
+    speakerDisplay: () => 'Westbridge · Sábado à Tarde',
+    leftChar: { id: 'protagonist', active: true },
+    text: (_g: Gender, state: GameState) => {
+      const partner = resolveAct4Partner(state);
+
+      if (partner === 'olivia') {
+        return 'Olivia gira o copo de papel quase vazio uma última vez, morde o lábio por um instante como quem mede o peso da próxima pergunta e levanta os olhos para você sem desviar. “Posso te perguntar uma coisa sem estragar a tarde?”, pede baixo. “Isso aqui... é só a gente fugindo da chuva, ou você também sente que mudou alguma coisa hoje?”';
+      }
+      if (partner === 'maya') {
+        return 'Maya apoia a palma aberta na borda do caderno entre vocês dois, tão perto que o calor da pele atravessa o espaço curto sobre a mesa. “Eu sou péssima com meias palavras”, ela diz baixo, com a voz firme apesar do leve rubor na bochecha. “Então me diz direito: o que você quer que a gente faça com isso depois que sair dessa mesa?”';
+      }
+      if (partner === 'ethan') {
+        return 'Ethan se desencosta do muro devagar e fica de frente para você na calçada quieta, sem nenhuma pressa no gesto. “Eu tô tentando não falar besteira agora”, ele solta com um meio sorriso vulnerável que não combina com nada do que mostra no College. “Mas se eu disser que não quero mais que isso seja só esbarrão no corredor, você fica ou recua?”';
+      }
+      return 'Lucas fecha o espaço pequeno no banco e apoia os cotovelos nos joelhos, virando o rosto para encarar o seu com franqueza calma. “Eu não quero fingir que sábado foi acaso quando chegar segunda-feira”, diz baixo. “Me diz com sinceridade: você quer tentar ficar comigo de verdade, ou prefere ir devagar?”';
+    },
     nextNodeId: 'a4_05c_confession_choice',
   },
 
   a4_05c_confession_choice: {
     id: 'a4_05c_confession_choice',
     sceneId: 'scene_26c_confession_choice',
-    background: 'bg_westbridge_street.png',
+    background: 'bg_corner_coffee_interior.png',
     locationLabel: 'Westbridge · Sábado à Tarde',
     timeLabel: 'Semana 4 · Sábado, 15:34',
     period: 'afternoon',
@@ -333,7 +524,7 @@ export const ACT4_NODES: Record<string, StoryNode> = {
   a4_05d_dating_accepted: {
     id: 'a4_05d_dating_accepted',
     sceneId: 'scene_26d_dating_accepted',
-    background: 'bg_westbridge_street.png',
+    background: 'bg_corner_coffee_interior.png',
     locationLabel: 'Westbridge · Sábado à Tarde',
     timeLabel: 'Semana 4 · Sábado, 15:36',
     period: 'afternoon',
@@ -355,13 +546,13 @@ export const ACT4_NODES: Record<string, StoryNode> = {
       }
       return 'O sorriso de Lucas aparece aos poucos, aliviado e inteiro, tirando de vez a tensão dos ombros dele. Ele move a mão aqueles últimos centímetros no encosto do banco até segurar a sua de verdade, aquecendo seus dedos contra o vento frio que sobe do rio. “Eu não sabia como dizer isso sem parecer apressado”, ele confessa baixo, encostando de leve a testa na lateral da sua por um instante. Na saída do parque, enquanto a chuva fina volta a pontilhar a calçada, ele pede para você mandar mensagem assim que chegar em casa.';
     },
-    nextNodeId: 'a4_05c_dusk_return',
+    nextNodeId: 'a4_05f_parting_corner',
   },
 
   a4_05e_stay_close: {
     id: 'a4_05e_stay_close',
     sceneId: 'scene_26e_stay_close',
-    background: 'bg_westbridge_street.png',
+    background: 'bg_corner_coffee_interior.png',
     locationLabel: 'Westbridge · Sábado à Tarde',
     timeLabel: 'Semana 4 · Sábado, 15:36',
     period: 'afternoon',
@@ -382,6 +573,30 @@ export const ACT4_NODES: Record<string, StoryNode> = {
         return 'Ethan concorda na hora, sem tentar forçar graça para cobrir o momento. Ele dá um toque leve com o ombro no seu na calçada e mantém o tom sereno. “Obrigado por me dizer isso direito. Prefiro ir devagar contigo do que correr e estragar o que começou a fazer sentido.” Ele espera você dobrar o cachecol contra o vento e combina de mandar um oi mais tarde, sem cobrança nenhuma.';
       }
       return 'Lucas respira fundo e assente devagar, deixando a mão perto da sua no banco de madeira sem pressionar nem afastar. “Eu respeito isso de verdade”, ele responde calmo, olhando o rio correr devagar sob a ponte. “Não precisa decidir nada hoje. Só não some de mim quando a semana apertar de novo, tá?” Antes de vocês subirem a escada do parque, o cuidado entre os dois continua firme no ar frio.';
+    },
+    nextNodeId: 'a4_05f_parting_corner',
+  },
+
+  a4_05f_parting_corner: {
+    id: 'a4_05f_parting_corner',
+    sceneId: 'scene_26e_stay_close',
+    background: 'bg_westbridge_street.png',
+    locationLabel: 'Esquina da High Street · Westbridge',
+    timeLabel: 'Semana 4 · Sábado, 15:44',
+    period: 'afternoon',
+    atmosphere: 'warm-morning',
+    speaker: 'narrator',
+    speakerDisplay: () => 'Esquina da High Street',
+    leftChar: { id: 'protagonist', active: true },
+    text: (g: Gender, state: GameState) => {
+      const dating = Boolean(state.flags.romance_namorando);
+      const partner = resolveAct4Partner(state);
+      const partnerName = ACT4_PARTNER_LABELS[partner].bare;
+
+      if (dating) {
+        return `Na esquina onde os caminhos finalmente se separam, o céu já começa a escurecer atrás das chaminés de tijolo. ${partnerName} segura sua mão por mais dois segundos além do necessário, como se testar o peso novo desse gesto no ar frio ainda parecesse bom demais para soltar rápido. Só quando o primeiro poste pisca na rua paralela vocês se afastam devagar — e a certeza daquele último aperto continua morna nos seus dedos enquanto você dobra rumo a casa.`;
+      }
+      return `Na esquina onde os caminhos se separam sob a garoa mansa, nenhum dos dois apressa a despedida. ${partnerName} ajeita a alça da mochila e lança um último olhar sereno para ter certeza de que você está ${g === 'fem' ? 'inteira' : 'inteiro'} antes de atravessar a rua. A distância que vocês combinaram guardar ainda deixa um fio quente e nítido estendido no ar frio quando o primeiro poste acende ao longo da calçada.`;
     },
     nextNodeId: 'a4_05c_dusk_return',
   },
@@ -418,7 +633,7 @@ export const ACT4_NODES: Record<string, StoryNode> = {
   a4_05c_dusk_return: {
     id: 'a4_05c_dusk_return',
     sceneId: 'scene_27_dusk_return',
-    background: 'bg_westbridge_street.png',
+    background: 'bg_westbridge_street_night.png',
     locationLabel: 'Caminho de Casa · Westbridge',
     timeLabel: 'Semana 4 · Sábado, 19:22',
     period: 'evening',
@@ -448,7 +663,7 @@ export const ACT4_NODES: Record<string, StoryNode> = {
   a4_06_evening_frame: {
     id: 'a4_06_evening_frame',
     sceneId: 'scene_28_evening_frame',
-    background: 'bg_living_room.png',
+    background: 'bg_living_room_settled.png',
     locationLabel: 'Casa em Westbridge · Sala',
     timeLabel: 'Semana 4 · Sábado, 19:40',
     period: 'evening',
@@ -473,7 +688,7 @@ export const ACT4_NODES: Record<string, StoryNode> = {
   a4_07_ep4_aura_finale: {
     id: 'a4_07_ep4_aura_finale',
     sceneId: 'scene_28_evening_frame',
-    background: 'bg_living_room.png',
+    background: 'bg_living_room_settled.png',
     locationLabel: 'Casa em Westbridge · Sala',
     timeLabel: 'Semana 4 · Sábado, 19:44',
     period: 'evening',

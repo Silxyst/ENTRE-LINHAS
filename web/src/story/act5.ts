@@ -98,6 +98,41 @@ export const ACT5_NODES: Record<string, StoryNode> = {
       const wokenAdj = g === 'fem' ? 'acordada' : 'acordado';
       return `Abro os olhos já ${wokenAdj} antes de qualquer som cortar o quarto, com a testa pesada e o lençol torcido nos tornozelos como se tivesse caminhado a noite inteira sem sair do colchão. Pego o celular na cabeceira estranhando o silêncio da casa às sete e doze — e o visor mostra que o alarme das sete não falhou: ele foi desligado manualmente às 04:02. Exatamente o mesmo minuto cravado na nota fantasma de sábado. Sento na beira da cama sentindo os dedos frios e me visto rápido para descer.`;
     },
+    nextNodeId: 'a5_01a_0402_bed_edge',
+  },
+
+  a5_01a_0402_bed_edge: {
+    id: 'a5_01a_0402_bed_edge',
+    sceneId: 'scene_29_monday_clock',
+    background: 'bg_bedroom_night.png',
+    locationLabel: 'Casa em Westbridge · Seu Quarto',
+    timeLabel: 'Semana 5 · Segunda, 07:14',
+    period: 'morning',
+    atmosphere: 'subtle-aura',
+    speaker: 'protagonist',
+    speakerDisplay: () => 'Você',
+    leftChar: { id: 'protagonist', active: true },
+    text: (g: Gender) => {
+      const awakeAdj = g === 'fem' ? 'acordada' : 'acordado';
+      const seatedAdj = g === 'fem' ? 'sentada' : 'sentado';
+      return `Continuo ${seatedAdj} na beira do colchão segurando o aparelho gelado entre as mãos, tentando puxar qualquer imagem solta das 04:02 — o som de um dedo deslizando no vidro, o clarão branco da tela no escuro, o estalo do piso perto da porta. Não vem nada. Mas a sola das minhas meias está úmida de orvalho ou condensação perto do calcanhar, e uma marca apagada de palma ainda mancha o lado de dentro da vidraça fria, como se eu tivesse ficado ${awakeAdj} ali em pé na madrugada inteira esperando alguma coisa do lado de fora passar.`;
+    },
+    nextNodeId: 'a5_01a2_dawn_window',
+  },
+
+  a5_01a2_dawn_window: {
+    id: 'a5_01a2_dawn_window',
+    sceneId: 'scene_29_monday_clock',
+    background: 'bg_bedroom.png',
+    locationLabel: 'Casa em Westbridge · Seu Quarto',
+    timeLabel: 'Semana 5 · Segunda, 07:18',
+    period: 'morning',
+    atmosphere: 'subtle-aura',
+    speaker: 'narrator',
+    speakerDisplay: () => 'Seu Quarto · Amanhecer',
+    leftChar: { id: 'protagonist', active: true },
+    text: () =>
+      'Quando você puxa a borda da cortina, a aurora cinza de segunda-feira entra devagar pelo vidro embaçado e acende apenas as quinas dos móveis. Lá fora, os telhados de ardósia estão imóveis debaixo de uma névoa baixa que apaga o fim da rua. O aquecedor do quarto dá dois estalos metálicos secos e para outra vez; você veste o casaco depressa sobre a camisa amassada e abre a porta antes que o silêncio do andar de cima ganhe peso.',
     nextNodeId: 'a5_01b_living_room_nail',
   },
 
@@ -114,6 +149,43 @@ export const ACT5_NODES: Record<string, StoryNode> = {
     leftChar: { id: 'protagonist', active: true },
     text: () =>
       'Quando você chega ao último degrau da escada, para antes mesmo de entrar na cozinha. A sala ainda está na penumbra cinza da manhã chuvosa, e o quadro que ontem à noite estava pendurado na parede principal voltou para cima da caixa — encostado com cuidado na parede, vidro intacto, exatamente na mesma posição dos primeiros dias em Westbridge. Acima dele, no meio do papel claro da parede, o prego torto continua cravado fundo no gesso, cercado por um anel fino de pó branco que ninguém varreu.',
+    nextNodeId: 'a5_01c_kitchen_kettle_tension',
+  },
+
+  a5_01c_kitchen_kettle_tension: {
+    id: 'a5_01c_kitchen_kettle_tension',
+    sceneId: 'scene_29b_living_room_nail',
+    background: 'bg_living_room.png',
+    locationLabel: 'Casa em Westbridge · Cozinha e Sala',
+    timeLabel: 'Semana 5 · Segunda, 07:28',
+    period: 'morning',
+    atmosphere: 'subtle-aura',
+    speaker: 'mother',
+    speakerDisplay: () => 'Mãe',
+    leftChar: { id: 'protagonist', active: false },
+    rightChar: { id: 'mother', active: true },
+    text: (g: Gender) => {
+      const term = g === 'fem' ? 'filha' : 'meu bem';
+      const stoppedAdj = g === 'fem' ? 'parada' : 'parado';
+      return `Na cozinha, sua mãe já está de pé diante da bancada passando manteiga numa fatia de pão com cuidado exagerado demais para uma segunda de manhã. Quando percebe você ${stoppedAdj} na soleira, ela olha primeiro para o relógio do fogão, depois para as suas olheiras, e só então força um sorriso curto — evitando olhar para a sala logo atrás de você. “Bom dia, ${term}. Passou chá pra você... dormiu alguma coisa hoje ou o vento não deixou?”`;
+    },
+    nextNodeId: 'a5_01d_father_plaster_silence',
+  },
+
+  a5_01d_father_plaster_silence: {
+    id: 'a5_01d_father_plaster_silence',
+    sceneId: 'scene_29b_living_room_nail',
+    background: 'bg_living_room.png',
+    locationLabel: 'Casa em Westbridge · Sala',
+    timeLabel: 'Semana 5 · Segunda, 07:34',
+    period: 'morning',
+    atmosphere: 'subtle-aura',
+    speaker: 'father',
+    speakerDisplay: () => 'Pai',
+    leftChar: { id: 'protagonist', active: false },
+    rightChar: { id: 'father', active: true },
+    text: () =>
+      'Seu pai dobra o jornal ao meio com uma precisão seca perto da ponta da mesa. Os olhos dele escorregam por um segundo para o prego nu na parede branca e descem de volta para a moldura intacta encostada na caixa, mas nenhuma palavra sobre sábado à noite sai da boca dele. “O ônibus das oito costuma atrasar quando chove assim”, diz em voz baixa e medida, pegando a pasta junto da cadeira. “Se agasalha direito antes de sair.” Você engole o gole quente de chá que mal desce pela garganta, puxa a mochila e fecha a porta da rua atrás de si.',
     nextNodeId: 'a5_02_corridor_echo',
   },
 
@@ -131,6 +203,22 @@ export const ACT5_NODES: Record<string, StoryNode> = {
     text: () =>
       'A manhã de segunda-feira no Westbridge Sixth Form College cheira a lã molhada e café barato das máquinas do hall, mas o cansaço nos seus olhos estica as paredes claras do corredor até o fundo parecer longe demais para alcançar andando. Mochilas passam roçando nos seus ombros, vozes sobem e descem, e mesmo assim tudo lembra o corredor do sonho — só que desta vez você está de olhos abertos.',
     hotspots: CORRIDOR_CAP5_HOTSPOTS,
+    nextNodeId: 'a5_02b_stairwell_threshold',
+  },
+
+  a5_02b_stairwell_threshold: {
+    id: 'a5_02b_stairwell_threshold',
+    sceneId: 'scene_30_corridor_echo',
+    background: 'bg_college_corridor.png',
+    locationLabel: 'Westbridge Sixth Form College · Corredor do Bloco B',
+    timeLabel: 'Semana 5 · Segunda, 08:56',
+    period: 'school',
+    atmosphere: 'autumn-college',
+    speaker: 'protagonist',
+    speakerDisplay: () => 'Você',
+    leftChar: { id: 'protagonist', active: true },
+    text: () =>
+      'Caminho até o fim do corredor com a folha dobrada do armário apertada dentro do bolso do casaco, sentindo o papel seco riscar a palma a cada passo. A lâmpada fluorescente perto das portas duplas zumbe exatamente na mesma frequência grave do aquecedor do meu quarto às sete da manhã. Empurro a barra metálica da saída para o pátio buscando ar frio — e, no vidro escuro da porta antes de abrir, meu próprio rosto parece piscar um instante depois de mim.',
     nextNodeId: 'a5_03_partner_check',
   },
 
@@ -188,6 +276,55 @@ export const ACT5_NODES: Record<string, StoryNode> = {
         return 'Ethan para ao seu lado perto das mesas molhadas do pátio, deixando a pose agitada de lado assim que percebe seu silêncio. Ele baixa a voz, atento de um jeito raro. “Ei, você tá meio longe hoje desde que entrou pelo portão. Dormiu mal de novo ou rolou alguma coisa pesada nesse fim de semana?”';
       }
       return 'Lucas caminha devagar até parar ao seu lado na beira do pátio, respeitando o seu ritmo sem pressionar. Ele olha para o seu rosto cansado com atenção genuína e pergunta baixo: “Você chegou meio desligado hoje, bem diferente de sábado. Aconteceu alguma coisa ontem à noite?”';
+    },
+    nextNodeId: 'a5_03b_yard_walk',
+  },
+
+  a5_03b_yard_walk: {
+    id: 'a5_03b_yard_walk',
+    sceneId: 'scene_31_partner_check',
+    background: 'bg_college.png',
+    locationLabel: 'Westbridge Sixth Form College · Pátio',
+    timeLabel: 'Semana 5 · Segunda, 09:05',
+    period: 'school',
+    atmosphere: 'overcast-street',
+    speaker: 'narrator',
+    speakerDisplay: () => 'Pátio · Westbridge College',
+    leftChar: { id: 'protagonist', active: true },
+    text: (g: Gender, state: GameState) => {
+      const partner = resolveAct4Partner(state);
+      const dating = Boolean(state.flags.romance_namorando);
+      const sabotaged = Boolean(state.flags.romance_act4_sabotaged);
+      const partnerName = PARTNER_LABELS[partner].bare;
+      const stoppedAdj = g === 'fem' ? 'parada' : 'parado';
+
+      if (dating) {
+        return `Em vez de deixar você ${stoppedAdj} no meio da corrente de vento do portão, ${partnerName} acerta o passo ao seu lado pela lateral coberta do pátio do College, longe dos grupos ruidosos do Year 13. Os ombros de vocês encostam de leve debaixo da marquise enquanto poças cinzentas refletem o tijolo úmido dos prédios; a presença firme perto do seu braço dá uma trégua curta ao barulho dentro da sua cabeça antes que o último sinal comece a empurrar todo mundo para dentro.`;
+      }
+      if (sabotaged) {
+        return `Vocês caminham por alguns metros na beira coberta do pátio do College mantendo um palmo cuidadoso entre as mangas dos casacos. Mesmo com a distância que ficou de sábado, ${partnerName} não apressa o passo nem deixa você para trás no meio do fluxo de alunos entrando no bloco B — como quem espera para ver se você vai sustentar a máscara mais um dia ou finalmente falar alguma coisa.`;
+      }
+      return `${partnerName} acompanha o seu passo devagar pela passarela coberta do pátio do College, desviando das mochilas molhadas e das poças perto dos degraus de pedra. O barulho das conversas em volta parece distante e abafado pela chuva fina, e a calma constante com que ${partnerName} caminha ao seu lado torna cada vez mais difícil sustentar a resposta automática de que está tudo normal.`;
+    },
+    nextNodeId: 'a5_03c_corridor_shelter',
+  },
+
+  a5_03c_corridor_shelter: {
+    id: 'a5_03c_corridor_shelter',
+    sceneId: 'scene_32_trust_choice',
+    background: 'bg_college_corridor.png',
+    locationLabel: 'Westbridge Sixth Form College · Entrada Lateral',
+    timeLabel: 'Semana 5 · Segunda, 09:06',
+    period: 'school',
+    atmosphere: 'subtle-aura',
+    speaker: 'protagonist',
+    speakerDisplay: () => 'Você',
+    leftChar: { id: 'protagonist', active: true },
+    text: (_g: Gender, state: GameState) => {
+      const partner = resolveAct4Partner(state);
+      const partnerName = PARTNER_LABELS[partner].bare;
+
+      return `Perto da entrada lateral do corredor, onde o quadro de avisos esconde a gente da fila da cantina, ${partnerName} para de andar e encosta de costas na parede fria para me dar um segundo sem ninguém olhando. Os alunos passam rápido lá atrás pelas portas de vidro, mas aqui dentro do vão o ar fica quieto demais — e percebo meus dedos amassando sem querer o bilhete rasgado dentro do bolso.`;
     },
     nextNodeId: 'a5_04_trust_choice',
   },
@@ -385,7 +522,7 @@ export const ACT5_NODES: Record<string, StoryNode> = {
   a5_05c_rain_walk_home: {
     id: 'a5_05c_rain_walk_home',
     sceneId: 'scene_34_rain_walk_home',
-    background: 'bg_westbridge_street.png',
+    background: 'bg_westbridge_street_night.png',
     locationLabel: 'Caminho de Casa · Westbridge',
     timeLabel: 'Semana 5 · Segunda, 21:55',
     period: 'evening',
@@ -419,7 +556,7 @@ export const ACT5_NODES: Record<string, StoryNode> = {
   a5_06_evening_mirror: {
     id: 'a5_06_evening_mirror',
     sceneId: 'scene_35_evening_mirror',
-    background: 'bg_bedroom.png',
+    background: 'bg_bedroom_night.png',
     locationLabel: 'Casa em Westbridge · Seu Quarto',
     timeLabel: 'Semana 5 · Segunda, 22:40',
     period: 'evening',
@@ -431,13 +568,45 @@ export const ACT5_NODES: Record<string, StoryNode> = {
       const frozenAdj = g === 'fem' ? 'paralisada' : 'paralisado';
       return `Às dez e quarenta, a chuva bate em gotas pesadas contra o vidro do meu quarto com a luz do abajur ainda apagada. Tiro o casaco molhado, dou dois passos diante do espelho comprido da cômoda e travo no meio do movimento — porque o meu reflexo dentro do vidro demora meio segundo inteiro para parar junto comigo. O ar some do peito enquanto fico ${frozenAdj}. Quando arranco os olhos do espelho e viro rápido para o vidro escuro da janela, dois pontos pálidos, de um azul-gelo quase branco, ficam acesos do lado de fora, imóveis na noite molhada — sem piscar, sem apagar nem quando fecho e abro os olhos com força.`;
     },
+    nextNodeId: 'a5_06a_mirror_lag',
+  },
+
+  a5_06a_mirror_lag: {
+    id: 'a5_06a_mirror_lag',
+    sceneId: 'scene_35_evening_mirror',
+    background: 'bg_bedroom_night.png',
+    locationLabel: 'Casa em Westbridge · Seu Quarto',
+    timeLabel: 'Semana 5 · Segunda, 22:41',
+    period: 'evening',
+    atmosphere: 'subtle-aura',
+    speaker: 'protagonist',
+    speakerDisplay: () => 'Você',
+    leftChar: { id: 'protagonist', active: true },
+    text: () =>
+      'Seguro o fôlego e ergo devagar a mão direita na direção do espelho da cômoda só para provar que foi cansaço de segunda-feira. Meus dedos já subiram até a altura do peito quando o reflexo dentro do vidro finalmente começa a levantar o braço — atrasado meio segundo inteiro, com a expressão parada num cansaço que eu não sinto no meu próprio rosto. Abaixo a mão rápido e meu coração bate alto contra o osso do peito, enquanto lá fora a chuva engrossa no escuro.',
+    nextNodeId: 'a5_06b_window_points',
+  },
+
+  a5_06b_window_points: {
+    id: 'a5_06b_window_points',
+    sceneId: 'scene_35_evening_mirror',
+    background: 'bg_bedroom_night.png',
+    locationLabel: 'Casa em Westbridge · Janela do Quarto',
+    timeLabel: 'Semana 5 · Segunda, 22:41',
+    period: 'evening',
+    atmosphere: 'subtle-aura',
+    speaker: 'narrator',
+    speakerDisplay: () => 'Seu Quarto · Noite',
+    leftChar: { id: 'protagonist', active: true },
+    text: () =>
+      'Sem tirar os olhos da vidraça preta, você dá um passo curto até sentir o frio da madeira do peitoril atravessar a calça. Não há nenhum carro na rua, nenhuma janela acesa na casa vizinha além da cerca viva — só aqueles dois pontos pálidos, de um azul-gelo quase branco, parados na altura exata dos seus olhos além da chuva. Quando o seu próprio hálito embaça um círculo pequeno por dentro do vidro, os dois pontos continuam nítidos por trás da névoa, sem tremer nem por um segundo.',
     nextNodeId: 'a5_07_act1_finale_aura',
   },
 
   a5_07_act1_finale_aura: {
     id: 'a5_07_act1_finale_aura',
     sceneId: 'scene_35_evening_mirror',
-    background: 'bg_bedroom.png',
+    background: 'bg_bedroom_night.png',
     locationLabel: 'Casa em Westbridge · Seu Quarto',
     timeLabel: 'Semana 5 · Segunda, 22:42',
     period: 'evening',

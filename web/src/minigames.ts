@@ -1,4 +1,5 @@
-import type { MiniGameActionKind } from './audio';
+import { playEmotionalCatharsis, type MiniGameActionKind } from './audio';
+import { clampFrameDt, secureNow } from './security';
 
 export type MiniGameId =
   | 'mg_unpack_boxes'
@@ -7,7 +8,11 @@ export type MiniGameId =
   | 'mg_coffee_notes'
   | 'mg_write_erase'
   | 'mg_group_board'
-  | 'mg_river_breath';
+  | 'mg_river_breath'
+  | 'clock_0402'
+  | 'delete_messages'
+  | 'unpack_memories'
+  | 'frame_wall';
 
 export interface MiniGameResult {
   id: MiniGameId;
@@ -16,6 +21,9 @@ export interface MiniGameResult {
   skipped?: boolean;
   flagToSet?: string;
   summaryText: string;
+  completed?: boolean;
+  outcome?: 'steady' | 'shaken';
+  bonusFlag?: string;
 }
 
 export interface MiniGameCallbacks {
@@ -1299,6 +1307,403 @@ function ensureStyles(): void {
       box-shadow: 2px 2px 0 #090807;
     }
 
+    /* ---------- MG 8: CLOCK 04:02 ---------- */
+
+    .mg-clock-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mg-clock-hold-btn {
+      appearance: none;
+      flex: 1 1 240px;
+      min-height: 52px;
+      padding: 12px 20px;
+      background: var(--mg-terracotta);
+      color: var(--mg-ink);
+      border: 2px solid var(--mg-parchment);
+      box-shadow: 4px 4px 0 #090807;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+
+    .mg-clock-hold-btn.is-holding {
+      background: #e6b865;
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 #090807;
+    }
+
+    .mg-clock-markers {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mg-clock-pip {
+      width: 34px;
+      height: 34px;
+      border: 2px solid rgba(240, 232, 216, 0.5);
+      background: #100e0c;
+      color: #a99e8d;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      box-shadow: 2px 2px 0 #090807;
+    }
+
+    .mg-clock-pip.is-active {
+      border-color: #e6b865;
+      color: #f6e3ba;
+    }
+
+    .mg-clock-pip.is-locked {
+      background: var(--mg-sage);
+      border-color: var(--mg-parchment);
+      color: var(--mg-ink);
+    }
+
+    /* ---------- MG 9: DELETE MESSAGES ---------- */
+
+    .mg-phone-stage {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+    }
+
+    .mg-phone-screen {
+      width: min(94%, 560px);
+      height: 100%;
+      max-height: 100%;
+      background: #12100e;
+      border: 2px solid var(--mg-parchment);
+      box-shadow: 5px 5px 0 #090807;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .mg-phone-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(240, 232, 216, 0.24);
+      padding-bottom: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--mg-parchment);
+    }
+
+    .mg-phone-meter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--mg-parchment-dim);
+    }
+
+    .mg-phone-meter {
+      width: 88px;
+      height: 10px;
+      background: #1f1b18;
+      border: 1px solid rgba(240, 232, 216, 0.45);
+      overflow: hidden;
+    }
+
+    .mg-phone-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--mg-terracotta);
+      transition: width 0.18s ease, background-color 0.18s ease;
+    }
+
+    .mg-phone-preview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      overflow: hidden;
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+
+    .mg-phone-preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 8px;
+      background: #1c1814;
+      border-left: 3px solid rgba(240, 232, 216, 0.35);
+      font-size: 0.82rem;
+      line-height: 1.25;
+      color: var(--mg-parchment);
+    }
+
+    .mg-phone-preview-row.is-deleted {
+      border-left-color: var(--mg-crimson);
+      background: #171211;
+      color: #8b7f74;
+      text-decoration: line-through;
+    }
+
+    .mg-phone-preview-row.is-kept {
+      border-left-color: var(--mg-sage);
+      background: #19211b;
+      color: #dcecdb;
+    }
+
+    .mg-phone-preview-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+      color: #b7aa97;
+    }
+
+    .mg-msg-deck {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .mg-msg-card {
+      background: var(--mg-surface);
+      border: 2px solid rgba(240, 232, 216, 0.38);
+      box-shadow: 3px 3px 0 #090807;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mg-msg-card.is-deleted {
+      border-color: rgba(184, 50, 39, 0.72);
+      background: #1a1413;
+    }
+
+    .mg-msg-card.is-kept {
+      border-color: var(--mg-sage);
+      background: #19201b;
+    }
+
+    .mg-msg-quote {
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--mg-parchment);
+    }
+
+    .mg-msg-card.is-deleted .mg-msg-quote {
+      color: #8c8075;
+      text-decoration: line-through;
+    }
+
+    .mg-msg-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .mg-msg-btn {
+      appearance: none;
+      flex: 1 1 0;
+      min-height: 44px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      border: 2px solid var(--mg-parchment);
+      box-shadow: 2px 2px 0 #090807;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      transition: transform 0.08s ease, background-color 0.12s ease, opacity 0.12s ease;
+    }
+
+    .mg-msg-btn.is-erase {
+      background: #2b1a18;
+      color: #f4cfc8;
+      border-color: var(--mg-crimson);
+    }
+
+    .mg-msg-btn.is-erase.is-chosen {
+      background: var(--mg-crimson);
+      color: var(--mg-parchment);
+    }
+
+    .mg-msg-btn.is-keep {
+      background: #1e2820;
+      color: #dcecdb;
+      border-color: var(--mg-sage);
+    }
+
+    .mg-msg-btn.is-keep.is-chosen {
+      background: var(--mg-sage);
+      color: var(--mg-ink);
+    }
+
+    .mg-msg-btn:disabled {
+      cursor: default;
+      opacity: 0.55;
+      box-shadow: none;
+    }
+
+    /* ---------- MG 10: UNPACK MEMORIES ---------- */
+
+    .mg-memory-note-box {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      z-index: 4;
+      background: rgba(21, 19, 17, 0.94);
+      border: 2px solid var(--mg-parchment);
+      border-left: 4px solid #e6b865;
+      box-shadow: 4px 4px 0 #090807;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      pointer-events: none;
+    }
+
+    .mg-memory-note-box.is-hidden {
+      display: none;
+    }
+
+    .mg-memory-note-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #e6b865;
+    }
+
+    .mg-memory-note-copy {
+      font-size: 0.9rem;
+      line-height: 1.32;
+      color: var(--mg-parchment);
+    }
+
+    .mg-memory-close-row {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .mg-memory-close-btn {
+      appearance: none;
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 18px;
+      background: var(--mg-sage);
+      color: var(--mg-ink);
+      border: 2px solid var(--mg-parchment);
+      box-shadow: 4px 4px 0 #090807;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .mg-memory-close-btn:disabled {
+      background: #231f1b;
+      color: #7d7467;
+      border-color: rgba(240, 232, 216, 0.28);
+      box-shadow: none;
+      cursor: default;
+    }
+
+    /* ---------- MG 11: FRAME WALL ---------- */
+
+    .mg-frame-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .mg-frame-tilt-btn {
+      appearance: none;
+      min-height: 50px;
+      padding: 10px 16px;
+      background: var(--mg-parchment);
+      color: var(--mg-ink);
+      border: 2px solid var(--mg-ink);
+      box-shadow: 4px 4px 0 #090807;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .mg-frame-tilt-btn.is-active {
+      background: #f5d8b8;
+      border-color: var(--mg-terracotta);
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 #090807;
+    }
+
+    .mg-frame-leave-btn {
+      appearance: none;
+      min-height: 50px;
+      padding: 10px 16px;
+      background: #24201c;
+      color: var(--mg-parchment-dim);
+      border: 2px solid rgba(240, 232, 216, 0.45);
+      box-shadow: 3px 3px 0 #090807;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .mg-frame-leave-btn:hover {
+      border-color: var(--mg-terracotta);
+      color: var(--mg-parchment);
+    }
+
     @media (max-width: 640px) {
       .mg-root {
         padding: 12px;
@@ -1311,6 +1716,18 @@ function ensureStyles(): void {
 
       .mg-tray {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .mg-msg-deck {
+        grid-template-columns: 1fr;
+      }
+
+      .mg-frame-controls {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .mg-frame-leave-btn {
+        grid-column: 1 / -1;
       }
 
       .mg-caption {
@@ -1365,6 +1782,11 @@ function ensureStyles(): void {
       .mg-root .mg-board-card,
       .mg-root .mg-action-btn,
       .mg-root .mg-river-hit,
+      .mg-root .mg-clock-hold-btn,
+      .mg-root .mg-msg-btn,
+      .mg-root .mg-memory-close-btn,
+      .mg-root .mg-frame-tilt-btn,
+      .mg-root .mg-frame-leave-btn,
       .mg-root canvas {
         touch-action: none;
       }
@@ -1628,7 +2050,7 @@ function mountUnpackBoxes(
   let rafId = 0;
   let finishTimer: number | null = null;
   let wrongTimer: number | null = null;
-  let lastTime = performance.now();
+  let lastTime = secureNow();
 
   const particles: FxParticle[] = [];
   const motes: Array<{ x: number; y: number; vx: number; vy: number; phase: number }> = [];
@@ -1875,9 +2297,10 @@ function mountUnpackBoxes(
     completeGame(true);
   }
 
-  function render(now: number): void {
+  function render(): void {
     if (disposed) return;
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+    const now = secureNow();
+    const dt = Math.max(0.001, clampFrameDt((now - lastTime) / 1000, 0.05));
     lastTime = now;
     const t = now / 1000;
 
@@ -2049,7 +2472,7 @@ function mountMakeTea(
   let completed = false;
   let rafId = 0;
   let stageTimer: number | null = null;
-  let lastTime = performance.now();
+  let lastTime = secureNow();
 
   function setCaption(tone: '' | 'accent' | 'good', text: string): void {
     frame.captionEl.dataset.tone = tone;
@@ -2236,9 +2659,10 @@ function mountMakeTea(
     completeGame(true);
   }
 
-  function render(now: number): void {
+  function render(): void {
     if (disposed) return;
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+    const now = secureNow();
+    const dt = Math.max(0.001, clampFrameDt((now - lastTime) / 1000, 0.05));
     lastTime = now;
     const t = now / 1000;
 
@@ -2536,7 +2960,7 @@ function mountWestbridgeMap(
   let hintTimer: number | null = null;
   let finishTimer: number | null = null;
   let wrongTimer: number | null = null;
-  let lastTime = performance.now();
+  let lastTime = secureNow();
 
   function setCaption(tone: '' | 'accent' | 'good', text: string): void {
     frame.captionEl.dataset.tone = tone;
@@ -2670,9 +3094,10 @@ function mountWestbridgeMap(
     }
   }
 
-  function render(now: number): void {
+  function render(): void {
     if (disposed) return;
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+    const now = secureNow();
+    const dt = Math.max(0.001, clampFrameDt((now - lastTime) / 1000, 0.05));
     lastTime = now;
 
     if (stepIndex >= 2 && seg1Progress < 1) {
@@ -2816,7 +3241,7 @@ function mountCoffeeNotes(
   let completed = false;
   let rafId = 0;
   let finishTimer: number | null = null;
-  let lastTime = performance.now();
+  let lastTime = secureNow();
 
   function setCaption(tone: '' | 'accent' | 'good', text: string): void {
     frame.captionEl.dataset.tone = tone;
@@ -2922,9 +3347,10 @@ function mountCoffeeNotes(
     completeGame(true);
   }
 
-  function render(now: number): void {
+  function render(): void {
     if (disposed) return;
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+    const now = secureNow();
+    const dt = Math.max(0.001, clampFrameDt((now - lastTime) / 1000, 0.05));
     lastTime = now;
 
     steamAccum += dt;
@@ -3638,7 +4064,7 @@ function mountRiverBreath(
   let rafId = 0;
   let finishTimer: number | null = null;
   let ambientTimer = 0;
-  let lastTime = performance.now();
+  let lastTime = secureNow();
 
   function setCaption(tone: '' | 'accent' | 'good', text: string): void {
     frame.captionEl.dataset.tone = tone;
@@ -3736,9 +4162,10 @@ function mountRiverBreath(
     completeGame(true);
   }
 
-  function render(now: number): void {
+  function render(): void {
     if (disposed) return;
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+    const now = secureNow();
+    const dt = Math.max(0.001, clampFrameDt((now - lastTime) / 1000, 0.05));
     lastTime = now;
 
     ambientTimer += dt;
@@ -3838,6 +4265,1370 @@ function mountRiverBreath(
 }
 
 /* ============================================================================
+   8. CLOCK_0402 — Parar o Relógio das 04:02 (Cap. 8 & Cap. 16)
+   ============================================================================ */
+
+function mountClock0402(
+  container: HTMLElement,
+  _gender: 'fem' | 'masc',
+  callbacks: MiniGameCallbacks,
+): () => void {
+  const frame = buildFrame(
+    'Parar o Relógio das 04:02',
+    '0 / 3 travas',
+    'Segure o botão (ou Espaço) para empurrar o ponteiro além das 04:02 e solte dentro da zona dourada.',
+  );
+
+  const { canvas, ctx } = createOverlayCanvas();
+  frame.viewport.appendChild(canvas);
+
+  const bgImage = new Image();
+  let bgLoaded = false;
+  bgImage.onload = () => {
+    bgLoaded = true;
+  };
+  bgImage.src = './art/bg_bedroom_night.png';
+
+  const controlsRow = document.createElement('div');
+  controlsRow.className = 'mg-clock-controls';
+
+  const holdBtn = document.createElement('button');
+  holdBtn.type = 'button';
+  holdBtn.className = 'mg-clock-hold-btn';
+  holdBtn.textContent = 'Segurar para firmar o ponteiro';
+
+  const markersRow = document.createElement('div');
+  markersRow.className = 'mg-clock-markers';
+  const markerPips: HTMLSpanElement[] = [];
+  for (let i = 0; i < 3; i += 1) {
+    const pip = document.createElement('span');
+    pip.className = 'mg-clock-pip';
+    pip.textContent = `${i + 1}`;
+    markersRow.appendChild(pip);
+    markerPips.push(pip);
+  }
+
+  controlsRow.append(holdBtn, markersRow);
+  frame.root.insertBefore(controlsRow, frame.captionEl);
+
+  const MARKER_ZONES: ReadonlyArray<{ min: number; max: number }> = [
+    { min: 0.56, max: 0.78 },
+    { min: 0.60, max: 0.78 },
+    { min: 0.63, max: 0.78 },
+  ];
+
+  let progress = 0.24;
+  let held = false;
+  let lockedCount = 0;
+  let misses = 0;
+  let disposed = false;
+  let completed = false;
+  let rafId = 0;
+  let finishTimer: number | null = null;
+  let lastTime = secureNow();
+  let tickTimer = 0;
+  let flashAlpha = 0;
+  let shakeTimer = 0;
+  const particles: FxParticle[] = [];
+
+  function syncPips(): void {
+    markerPips.forEach((pip, idx) => {
+      pip.classList.toggle('is-locked', idx < lockedCount);
+      pip.classList.toggle('is-active', idx === lockedCount && lockedCount < 3);
+    });
+  }
+  syncPips();
+
+  function setCaption(tone: '' | 'accent' | 'good', text: string): void {
+    frame.captionEl.dataset.tone = tone;
+    frame.captionEl.textContent = text;
+  }
+
+  function completeGame(skipped: boolean): void {
+    if (disposed || completed) return;
+    completed = true;
+    const outcome: 'steady' | 'shaken' = !skipped && misses <= 1 ? 'steady' : 'shaken';
+    const flag = skipped ? undefined : 'mg_clock_0402_passed';
+    callbacks.onComplete({
+      id: 'clock_0402',
+      success: true,
+      perfect: !skipped && misses === 0,
+      skipped,
+      completed: true,
+      outcome,
+      flagToSet: flag,
+      bonusFlag: flag,
+      summaryText: skipped
+        ? 'Você desviou os olhos do mostrador travado em 04:02 até o zumbido diminuir.'
+        : outcome === 'steady'
+          ? 'Você firmou os três marcadores sem recuar — o visor saltou de 04:02 para 04:03.'
+          : 'Entre a estática e o tremor, você forçou o ponteiro até 04:03.',
+    });
+  }
+
+  function spawnLockBurst(): void {
+    for (let i = 0; i < 16; i += 1) {
+      const ang = (Math.PI * 2 * i) / 16;
+      const spd = 24 + Math.random() * 44;
+      particles.push({
+        x: SCENE_W * 0.5,
+        y: SCENE_H * 0.47,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 0,
+        maxLife: 0.75 + Math.random() * 0.35,
+        color: i % 2 === 0 ? '#e6b865' : '#7eb089',
+        size: 2,
+        gravity: 16,
+        alpha: 0.9,
+      });
+    }
+  }
+
+  function releaseHold(): void {
+    if (!held || disposed || completed || lockedCount >= 3) return;
+    held = false;
+    holdBtn.classList.remove('is-holding');
+
+    const zone = MARKER_ZONES[lockedCount];
+    if (progress >= zone.min && progress <= zone.max) {
+      lockedCount += 1;
+      flashAlpha = 0.22;
+      spawnLockBurst();
+      syncPips();
+      frame.counterEl.textContent = `${lockedCount} / 3 travas`;
+      callbacks.onSuccessSfx();
+
+      if (lockedCount < 3) {
+        progress = 0.18;
+        setCaption('good', `Marca ${lockedCount} de 3 travada! Segure de novo para vencer o próximo recuo.`);
+      } else {
+        holdBtn.disabled = true;
+        holdBtn.textContent = '04:03 · Tempo retomado';
+        playEmotionalCatharsis();
+        setCaption('good', 'O último marcador se fecha. O relógio respira e vira para 04:03.');
+        finishTimer = window.setTimeout(() => completeGame(false), 1250);
+      }
+    } else {
+      misses += 1;
+      shakeTimer = 0.32;
+      emitErrorSfx(callbacks);
+      setCaption(
+        'accent',
+        progress < zone.min
+          ? 'Soltou cedo demais — o ponteiro voltou para 04:02.'
+          : 'Passou da marca dourada — segure firme e solte dentro do arco.',
+      );
+      progress = Math.min(progress, 0.26);
+    }
+  }
+
+  function startHold(): void {
+    if (disposed || completed || lockedCount >= 3 || held) return;
+    held = true;
+    holdBtn.classList.add('is-holding');
+    callbacks.onClickSfx();
+  }
+
+  function preventHoldMenu(e: Event): void {
+    e.preventDefault();
+  }
+
+  function onBtnPointerDown(e: PointerEvent): void {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    startHold();
+  }
+
+  function onPointerUp(): void {
+    releaseHold();
+  }
+
+  function onKeyDown(e: KeyboardEvent): void {
+    if (e.code !== 'Space' || e.repeat || disposed || completed) return;
+    e.preventDefault();
+    startHold();
+  }
+
+  function onKeyUp(e: KeyboardEvent): void {
+    if (e.code !== 'Space' || disposed || completed) return;
+    e.preventDefault();
+    releaseHold();
+  }
+
+  function onSkip(): void {
+    if (disposed || completed) return;
+    callbacks.onClickSfx();
+    completeGame(true);
+  }
+
+  function render(): void {
+    if (disposed) return;
+    const now = secureNow();
+    const dt = Math.max(0.001, clampFrameDt((now - lastTime) / 1000, 0.05));
+    lastTime = now;
+    const t = now / 1000;
+
+    if (lockedCount < 3) {
+      if (held) {
+        const speed = 0.58 + lockedCount * 0.08;
+        progress = Math.min(1, progress + speed * dt);
+        tickTimer += dt;
+        if (tickTimer >= 0.16) {
+          tickTimer = 0;
+          callbacks.onClickSfx();
+        }
+        if (progress >= 0.99) {
+          misses += 1;
+          shakeTimer = 0.28;
+          emitErrorSfx(callbacks);
+          progress = 0.15;
+          held = false;
+          holdBtn.classList.remove('is-holding');
+          setCaption('accent', 'O visor escapou pelo tremor! Segure e solte na faixa dourada.');
+        }
+      } else {
+        const backwardPull = 0.28 + lockedCount * 0.05;
+        progress = Math.max(0.04, progress - backwardPull * dt);
+        tickTimer += dt;
+        if (tickTimer >= 0.62) {
+          tickTimer = 0;
+          emitActionSfx(callbacks, 'paper');
+        }
+      }
+    }
+
+    if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 0.9);
+    if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+
+    ctx.clearRect(0, 0, SCENE_W, SCENE_H);
+
+    if (bgLoaded && bgImage.naturalWidth > 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.42;
+      ctx.drawImage(bgImage, 0, 0, SCENE_W, SCENE_H);
+      ctx.restore();
+    }
+
+    ctx.fillStyle = lockedCount >= 3 ? 'rgba(18, 16, 14, 0.58)' : 'rgba(10, 9, 12, 0.72)';
+    ctx.fillRect(0, 0, SCENE_W, SCENE_H);
+
+    const tremor = lockedCount >= 3 ? 0 : (shakeTimer > 0 ? 3.5 : held ? 1.1 : 1.7);
+    const ox = (Math.random() - 0.5) * tremor;
+    const oy = (Math.random() - 0.5) * tremor;
+
+    // Subtle pixel static lines before 04:03
+    if (lockedCount < 3) {
+      for (let i = 0; i < 12; i += 1) {
+        const sy = Math.floor(Math.random() * SCENE_H);
+        const sw = 24 + Math.floor(Math.random() * 80);
+        const sx = Math.floor(Math.random() * (SCENE_W - sw));
+        ctx.fillStyle = 'rgba(240, 232, 216, 0.08)';
+        ctx.fillRect(sx, sy, sw, 1);
+      }
+    }
+
+    const cx = Math.round(SCENE_W * 0.5 + ox);
+    const cy = Math.round(SCENE_H * 0.46 + oy);
+    const radius = 72;
+
+    // Pixel-styled wooden/brass clock housing
+    ctx.fillStyle = '#090807';
+    ctx.fillRect(cx - 88, cy - 82, 180, 168);
+    ctx.fillStyle = '#2c221b';
+    ctx.fillRect(cx - 90, cy - 84, 180, 168);
+    ctx.strokeStyle = '#f0e8d8';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cx - 90, cy - 84, 180, 168);
+
+    // Dial face
+    ctx.fillStyle = '#14110f';
+    ctx.beginPath();
+    ctx.arc(cx, cy - 4, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#d9ceb8';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // 12 dial tick marks
+    for (let i = 0; i < 12; i += 1) {
+      const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+      const x1 = cx + Math.cos(a) * (radius - 9);
+      const y1 = cy - 4 + Math.sin(a) * (radius - 9);
+      const x2 = cx + Math.cos(a) * (radius - 3);
+      const y2 = cy - 4 + Math.sin(a) * (radius - 3);
+      ctx.strokeStyle = i % 3 === 0 ? '#f0e8d8' : '#7b7164';
+      ctx.lineWidth = i % 3 === 0 ? 2 : 1;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    const startAngle = -Math.PI * 0.85;
+    const spanAngle = Math.PI * 1.45;
+    const zone = MARKER_ZONES[Math.min(2, lockedCount)];
+
+    // Sweet lock zone arc
+    if (lockedCount < 3) {
+      const zStart = startAngle + zone.min * spanAngle;
+      const zEnd = startAngle + zone.max * spanAngle;
+      ctx.strokeStyle = '#e6b865';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 4, radius - 16, zStart, zEnd);
+      ctx.stroke();
+    }
+
+    // 3 glowing markers along the outer dial
+    for (let i = 0; i < 3; i += 1) {
+      const mFrac = 0.65 + i * 0.04;
+      const ma = startAngle + mFrac * spanAngle;
+      const mx = cx + Math.cos(ma) * (radius - 16);
+      const my = cy - 4 + Math.sin(ma) * (radius - 16);
+      const isLocked = i < lockedCount;
+      ctx.fillStyle = isLocked ? '#7eb089' : i === lockedCount ? '#e6b865' : '#4d443b';
+      ctx.fillRect(Math.round(mx - 4), Math.round(my - 4), 8, 8);
+    }
+
+    // Minute hand (spins/drifts backwards when released, advances when held)
+    const handFrac = lockedCount >= 3 ? 0.72 : progress;
+    const handAngle = startAngle + handFrac * spanAngle + (held ? 0 : Math.sin(t * 9) * 0.03);
+    ctx.strokeStyle = lockedCount >= 3 ? '#7eb089' : '#cf744e';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 4);
+    ctx.lineTo(cx + Math.cos(handAngle) * (radius - 20), cy - 4 + Math.sin(handAngle) * (radius - 20));
+    ctx.stroke();
+
+    // Hour hand near 4
+    const hourAngle = Math.PI * 0.17;
+    ctx.strokeStyle = '#f0e8d8';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 4);
+    ctx.lineTo(cx + Math.cos(hourAngle) * 34, cy - 4 + Math.sin(hourAngle) * 34);
+    ctx.stroke();
+
+    ctx.fillStyle = '#f0e8d8';
+    ctx.fillRect(cx - 3, cy - 7, 6, 6);
+
+    // Digital readout badge inside clock bottom
+    ctx.fillStyle = '#090807';
+    ctx.fillRect(cx - 34, cy + 44, 68, 22);
+    ctx.strokeStyle = lockedCount >= 3 ? '#7eb089' : '#cf744e';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(cx - 34, cy + 44, 68, 22);
+    ctx.fillStyle = lockedCount >= 3 ? '#dcecdb' : '#f0e8d8';
+    ctx.font = 'bold 13px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const timeLabel = lockedCount >= 3 ? '04:03' : !held && progress < 0.12 ? '04:01' : '04:02';
+    ctx.fillText(timeLabel, cx, cy + 55);
+
+    stepParticles(ctx, particles, dt);
+
+    if (flashAlpha > 0) {
+      ctx.fillStyle = `rgba(230, 184, 101, ${flashAlpha})`;
+      ctx.fillRect(0, 0, SCENE_W, SCENE_H);
+    }
+
+    rafId = window.requestAnimationFrame(render);
+  }
+
+  holdBtn.addEventListener('contextmenu', preventHoldMenu);
+  holdBtn.addEventListener('touchstart', preventHoldMenu, { passive: false });
+  holdBtn.addEventListener('pointerdown', onBtnPointerDown);
+  window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerUp);
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  frame.skipBtn.addEventListener('click', onSkip);
+
+  container.innerHTML = '';
+  container.appendChild(frame.root);
+  rafId = window.requestAnimationFrame(render);
+
+  return () => {
+    disposed = true;
+    window.cancelAnimationFrame(rafId);
+    if (finishTimer !== null) window.clearTimeout(finishTimer);
+    holdBtn.removeEventListener('contextmenu', preventHoldMenu);
+    holdBtn.removeEventListener('touchstart', preventHoldMenu);
+    holdBtn.removeEventListener('pointerdown', onBtnPointerDown);
+    window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('pointercancel', onPointerUp);
+    window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('keyup', onKeyUp);
+    frame.skipBtn.removeEventListener('click', onSkip);
+    container.innerHTML = '';
+  };
+}
+
+/* ============================================================================
+   9. DELETE_MESSAGES — Apagar Rastros / Segurar a Verdade (Cap. 12 & Cap. 14)
+   ============================================================================ */
+
+type MessageDecision = 'pending' | 'deleted' | 'kept';
+
+interface GuiltyMessageDef {
+  id: string;
+  text: string;
+  senderTag: string;
+}
+
+const GUILTY_MESSAGES: readonly GuiltyMessageDef[] = [
+  { id: 'msg1', text: 'Não conta pra ninguém', senderTag: '00:41 · Leo' },
+  { id: 'msg2', text: 'A gente se vê depois da aula?', senderTag: '11:18 · Rascunho' },
+  { id: 'msg3', text: 'Desculpa, meu celular acabou a bateria', senderTag: '22:07 · Enviada' },
+  { id: 'msg4', text: 'Você não respondeu ontem à noite', senderTag: '07:54 · Não lida' },
+];
+
+function mountDeleteMessages(
+  container: HTMLElement,
+  _gender: 'fem' | 'masc',
+  callbacks: MiniGameCallbacks,
+): () => void {
+  const frame = buildFrame(
+    'Apagar Rastros / Segurar a Verdade',
+    '0 / 4 decididas',
+    'Decida o destino de cada mensagem na tela: apagar o rastro ou deixá-la visível para encarar.',
+  );
+
+  const bgImg = document.createElement('img');
+  bgImg.className = 'mg-bg-img mg-bedroom-night-bg';
+  bgImg.src = './art/bg_bedroom_night.png';
+  bgImg.alt = 'Quarto à noite';
+
+  const tint = document.createElement('div');
+  tint.className = 'mg-bedroom-night-tint';
+
+  const stage = document.createElement('div');
+  stage.className = 'mg-phone-stage';
+
+  const phoneScreen = document.createElement('div');
+  phoneScreen.className = 'mg-phone-screen';
+
+  const phoneTop = document.createElement('div');
+  phoneTop.className = 'mg-phone-topbar';
+  const contactTitle = document.createElement('span');
+  contactTitle.textContent = 'Registro de Mensagens';
+
+  const meterWrap = document.createElement('div');
+  meterWrap.className = 'mg-phone-meter-wrap';
+  const meterLabel = document.createElement('span');
+  meterLabel.textContent = 'Sigilo: 0%';
+  const meterTrack = document.createElement('div');
+  meterTrack.className = 'mg-phone-meter';
+  const meterFill = document.createElement('div');
+  meterFill.className = 'mg-phone-meter-fill';
+  meterTrack.appendChild(meterFill);
+  meterWrap.append(meterLabel, meterTrack);
+  phoneTop.append(contactTitle, meterWrap);
+
+  const previewList = document.createElement('div');
+  previewList.className = 'mg-phone-preview-list';
+
+  phoneScreen.append(phoneTop, previewList);
+  stage.appendChild(phoneScreen);
+  frame.viewport.append(bgImg, tint, stage);
+
+  const deck = document.createElement('div');
+  deck.className = 'mg-msg-deck';
+  frame.root.insertBefore(deck, frame.captionEl);
+
+  const decisions = new Map<string, MessageDecision>();
+  const previewRows = new Map<string, { row: HTMLElement; tag: HTMLElement }>();
+  const cardRefs = new Map<
+    string,
+    { card: HTMLElement; eraseBtn: HTMLButtonElement; keepBtn: HTMLButtonElement }
+  >();
+
+  let disposed = false;
+  let completed = false;
+  let finishTimer: number | null = null;
+
+  function setCaption(tone: '' | 'accent' | 'good', text: string): void {
+    frame.captionEl.dataset.tone = tone;
+    frame.captionEl.textContent = text;
+  }
+
+  function countStats(): { decided: number; deletedCount: number } {
+    let decided = 0;
+    let deletedCount = 0;
+    for (const d of decisions.values()) {
+      if (d !== 'pending') decided += 1;
+      if (d === 'deleted') deletedCount += 1;
+    }
+    return { decided, deletedCount };
+  }
+
+  function completeGame(skipped: boolean): void {
+    if (disposed || completed) return;
+    completed = true;
+    const { deletedCount } = countStats();
+    const flag = skipped
+      ? undefined
+      : deletedCount >= 2
+        ? 'mg_apagou_rastros'
+        : 'mg_deixou_verdade';
+    callbacks.onComplete({
+      id: 'delete_messages',
+      success: true,
+      perfect: !skipped,
+      skipped,
+      completed: true,
+      flagToSet: flag,
+      bonusFlag: flag,
+      summaryText: skipped
+        ? 'Você travou a tela antes de mexer no histórico de mensagens.'
+        : deletedCount >= 2
+          ? `Você apagou ${deletedCount} de 4 mensagens, escondendo os rastros sob a luz fria da tela.`
+          : 'Você deixou a maior parte das mensagens visíveis para não fugir do que ficou escrito.',
+    });
+  }
+
+  function syncUi(): void {
+    const { decided, deletedCount } = countStats();
+    const secrecyPct = Math.round((deletedCount / GUILTY_MESSAGES.length) * 100);
+    meterLabel.textContent = `Sigilo: ${secrecyPct}%`;
+    meterFill.style.width = `${secrecyPct}%`;
+    meterFill.style.backgroundColor = deletedCount >= 2 ? '#b83227' : '#7eb089';
+    frame.counterEl.textContent = `${decided} / ${GUILTY_MESSAGES.length} decididas`;
+
+    for (const msg of GUILTY_MESSAGES) {
+      const status = decisions.get(msg.id) ?? 'pending';
+      const prev = previewRows.get(msg.id);
+      if (prev) {
+        prev.row.classList.toggle('is-deleted', status === 'deleted');
+        prev.row.classList.toggle('is-kept', status === 'kept');
+        prev.tag.textContent =
+          status === 'deleted' ? 'Apagada' : status === 'kept' ? 'Visível' : msg.senderTag;
+      }
+      const ref = cardRefs.get(msg.id);
+      if (ref) {
+        ref.card.classList.toggle('is-deleted', status === 'deleted');
+        ref.card.classList.toggle('is-kept', status === 'kept');
+        ref.eraseBtn.classList.toggle('is-chosen', status === 'deleted');
+        ref.keepBtn.classList.toggle('is-chosen', status === 'kept');
+        ref.eraseBtn.disabled = decided >= GUILTY_MESSAGES.length;
+        ref.keepBtn.disabled = decided >= GUILTY_MESSAGES.length;
+      }
+    }
+  }
+
+  function decideMessage(id: string, choice: 'deleted' | 'kept'): void {
+    if (disposed || completed) return;
+    decisions.set(id, choice);
+    if (choice === 'deleted') {
+      emitActionSfx(callbacks, 'erase');
+    } else {
+      emitActionSfx(callbacks, 'pin');
+      callbacks.onSuccessSfx();
+    }
+    syncUi();
+
+    const { decided, deletedCount } = countStats();
+    if (decided < GUILTY_MESSAGES.length) {
+      setCaption(
+        choice === 'deleted' ? 'accent' : 'good',
+        choice === 'deleted'
+          ? 'Mensagem removida do histórico. Sigilo subiu.'
+          : 'Mensagem mantida à vista — você decidiu encarar o texto.',
+      );
+    } else {
+      const erasedEnding = deletedCount >= 2;
+      setCaption(
+        erasedEnding ? 'accent' : 'good',
+        erasedEnding
+          ? 'Histórico limpo. O silêncio pesa mais leve no bolso, por enquanto.'
+          : 'Você guardou o aparelho com as mensagens intactas.',
+      );
+      if (!erasedEnding) playEmotionalCatharsis();
+      finishTimer = window.setTimeout(() => completeGame(false), 950);
+    }
+  }
+
+  const blockContextMenu = (e: Event): void => {
+    e.preventDefault();
+  };
+
+  for (const msg of GUILTY_MESSAGES) {
+    decisions.set(msg.id, 'pending');
+
+    const prevRow = document.createElement('div');
+    prevRow.className = 'mg-phone-preview-row';
+    const prevQuote = document.createElement('span');
+    prevQuote.textContent = `"${msg.text}"`;
+    const prevTag = document.createElement('span');
+    prevTag.className = 'mg-phone-preview-tag';
+    prevTag.textContent = msg.senderTag;
+    prevRow.append(prevQuote, prevTag);
+    previewList.appendChild(prevRow);
+    previewRows.set(msg.id, { row: prevRow, tag: prevTag });
+
+    const card = document.createElement('div');
+    card.className = 'mg-msg-card';
+
+    const quote = document.createElement('div');
+    quote.className = 'mg-msg-quote';
+    quote.textContent = `"${msg.text}"`;
+
+    const actions = document.createElement('div');
+    actions.className = 'mg-msg-actions';
+
+    const eraseBtn = document.createElement('button');
+    eraseBtn.type = 'button';
+    eraseBtn.className = 'mg-msg-btn is-erase';
+    eraseBtn.textContent = 'Apagar';
+    eraseBtn.addEventListener('contextmenu', blockContextMenu);
+    eraseBtn.addEventListener('click', () => decideMessage(msg.id, 'deleted'));
+
+    const keepBtn = document.createElement('button');
+    keepBtn.type = 'button';
+    keepBtn.className = 'mg-msg-btn is-keep';
+    keepBtn.textContent = 'Deixar visível (Encarar)';
+    keepBtn.addEventListener('contextmenu', blockContextMenu);
+    keepBtn.addEventListener('click', () => decideMessage(msg.id, 'kept'));
+
+    actions.append(eraseBtn, keepBtn);
+    card.append(quote, actions);
+    deck.appendChild(card);
+    cardRefs.set(msg.id, { card, eraseBtn, keepBtn });
+  }
+
+  function onSkip(): void {
+    if (disposed || completed) return;
+    callbacks.onClickSfx();
+    completeGame(true);
+  }
+
+  frame.skipBtn.addEventListener('click', onSkip);
+  syncUi();
+
+  container.innerHTML = '';
+  container.appendChild(frame.root);
+
+  return () => {
+    disposed = true;
+    if (finishTimer !== null) window.clearTimeout(finishTimer);
+    frame.skipBtn.removeEventListener('click', onSkip);
+    container.innerHTML = '';
+  };
+}
+
+/* ============================================================================
+   10. UNPACK_MEMORIES — Caixa da Cidade Antiga (Cap. 17)
+   ============================================================================ */
+
+interface KeepsakeMemoryDef {
+  id: 'ticket' | 'mug' | 'photo' | 'headphones';
+  label: string;
+  note: string;
+  actionKind: MiniGameActionKind;
+  color: string;
+  tableX: number;
+  tableY: number;
+}
+
+const KEEPSAKE_MEMORIES: readonly KeepsakeMemoryDef[] = [
+  {
+    id: 'ticket',
+    label: 'Bilhete de Trem (04:02)',
+    note: 'Bilhete de Trem (04:02) — Leo dobrou o canhoto na plataforma vazia e prometeu que você não ia desaparecer naquela viagem.',
+    actionKind: 'paper',
+    color: '#d9ceb8',
+    tableX: 252,
+    tableY: 112,
+  },
+  {
+    id: 'mug',
+    label: 'Caneca Azul Lascada',
+    note: 'Caneca Azul Lascada — Sua mãe tomava chá frio às duas da manhã escondendo as contas vencidas para ninguém acordar preocupado.',
+    actionKind: 'ceramic',
+    color: '#5a87a6',
+    tableX: 306,
+    tableY: 108,
+  },
+  {
+    id: 'photo',
+    label: 'Foto Desbotada da Rua Antiga',
+    note: 'Foto Desbotada da Rua Antiga — Seu pai ainda guarda a chave da oficina antiga no bolso, com saudade do cheiro de madeira serrada.',
+    actionKind: 'paper',
+    color: '#cf744e',
+    tableX: 358,
+    tableY: 114,
+  },
+  {
+    id: 'headphones',
+    label: 'Fones Antigos com Fita',
+    note: 'Fones Antigos com Fita — Sua irmã gravou uma última playlist inteira antes de se despedir da melhor amiga no portão.',
+    actionKind: 'cardboard',
+    color: '#7eb089',
+    tableX: 314,
+    tableY: 138,
+  },
+];
+
+function mountUnpackMemories(
+  container: HTMLElement,
+  _gender: 'fem' | 'masc',
+  callbacks: MiniGameCallbacks,
+): () => void {
+  const frame = buildFrame(
+    'Caixa da Cidade Antiga',
+    '0 / 4 lembranças',
+    'Clique em cada lembrança dentro da caixa para colocá-la sobre a mesa e ler o que ficou guardado.',
+  );
+
+  const { canvas, ctx } = createOverlayCanvas();
+  frame.viewport.appendChild(canvas);
+
+  const bgImage = new Image();
+  let bgLoaded = false;
+  bgImage.onload = () => {
+    bgLoaded = true;
+  };
+  bgImage.src = './art/bg_living_room_settled.png';
+
+  const noteBox = document.createElement('div');
+  noteBox.className = 'mg-memory-note-box is-hidden';
+  const noteTitle = document.createElement('div');
+  noteTitle.className = 'mg-memory-note-title';
+  const noteCopy = document.createElement('div');
+  noteCopy.className = 'mg-memory-note-copy';
+  noteBox.append(noteTitle, noteCopy);
+  frame.viewport.appendChild(noteBox);
+
+  const tray = document.createElement('div');
+  tray.className = 'mg-tray';
+  frame.root.insertBefore(tray, frame.captionEl);
+
+  const closeRow = document.createElement('div');
+  closeRow.className = 'mg-memory-close-row';
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'mg-memory-close-btn';
+  closeBtn.textContent = 'Fechar a caixa com calma (0 / 4)';
+  closeBtn.disabled = true;
+  closeRow.appendChild(closeBtn);
+  frame.root.insertBefore(closeRow, frame.captionEl);
+
+  interface AnimItem {
+    def: KeepsakeMemoryDef;
+    t: number;
+  }
+
+  const unpacked = new Set<KeepsakeMemoryDef['id']>();
+  const animItems: AnimItem[] = [];
+  const itemButtons = new Map<KeepsakeMemoryDef['id'], HTMLButtonElement>();
+  const particles: FxParticle[] = [];
+
+  let boxClosed = false;
+  let disposed = false;
+  let completed = false;
+  let rafId = 0;
+  let finishTimer: number | null = null;
+  let lastTime = secureNow();
+
+  function setCaption(tone: '' | 'accent' | 'good', text: string): void {
+    frame.captionEl.dataset.tone = tone;
+    frame.captionEl.textContent = text;
+  }
+
+  function completeGame(skipped: boolean): void {
+    if (disposed || completed) return;
+    completed = true;
+    const flag = skipped ? undefined : 'mg_caixa_desempacotada';
+    callbacks.onComplete({
+      id: 'unpack_memories',
+      success: true,
+      perfect: !skipped,
+      skipped,
+      completed: true,
+      flagToSet: flag,
+      bonusFlag: flag,
+      summaryText: skipped
+        ? 'Você deixou a caixa da cidade antiga fechada perto da parede por enquanto.'
+        : 'Você tirou cada lembrança da caixa, leu o que pesava em silêncio e fechou as abas de papelão com calma.',
+    });
+  }
+
+  function spawnWarmChimeSparks(x: number, y: number): void {
+    for (let i = 0; i < 14; i += 1) {
+      const ang = (Math.PI * 2 * i) / 14;
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * (16 + Math.random() * 24),
+        vy: Math.sin(ang) * (16 + Math.random() * 24) - 10,
+        life: 0,
+        maxLife: 0.7 + Math.random() * 0.4,
+        color: i % 2 === 0 ? '#e6b865' : '#f0e8d8',
+        size: 2,
+        gravity: 20,
+        alpha: 0.9,
+      });
+    }
+  }
+
+  function unpackItem(def: KeepsakeMemoryDef): void {
+    if (disposed || completed || unpacked.has(def.id)) return;
+    unpacked.add(def.id);
+    animItems.push({ def, t: 0 });
+    emitActionSfx(callbacks, def.actionKind);
+    callbacks.onSuccessSfx();
+    spawnWarmChimeSparks(def.tableX, def.tableY);
+
+    const btn = itemButtons.get(def.id);
+    if (btn) {
+      btn.classList.add('is-placed');
+      btn.disabled = true;
+    }
+
+    noteBox.classList.remove('is-hidden');
+    noteTitle.textContent = def.label;
+    noteCopy.textContent = def.note;
+
+    frame.counterEl.textContent = `${unpacked.size} / 4 lembranças`;
+
+    if (unpacked.size < KEEPSAKE_MEMORIES.length) {
+      closeBtn.textContent = `Fechar a caixa com calma (${unpacked.size} / 4)`;
+      setCaption('', def.note);
+    } else {
+      closeBtn.disabled = false;
+      closeBtn.textContent = 'Fechar a caixa com calma';
+      setCaption('good', 'Todas as lembranças estão sobre a mesa. Feche a caixa quando estiver pronto.');
+    }
+  }
+
+  function onCloseBox(): void {
+    if (disposed || completed || unpacked.size < KEEPSAKE_MEMORIES.length || boxClosed) return;
+    boxClosed = true;
+    closeBtn.disabled = true;
+    emitActionSfx(callbacks, 'cardboard');
+    playEmotionalCatharsis();
+    setCaption('good', 'As abas de papelão se fecham devagar. Nada se perdeu — apenas ganhou lugar.');
+    finishTimer = window.setTimeout(() => completeGame(false), 1100);
+  }
+
+  const blockContextMenu = (e: Event): void => {
+    e.preventDefault();
+  };
+
+  for (const def of KEEPSAKE_MEMORIES) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mg-item-card';
+    btn.textContent = def.label;
+    btn.addEventListener('contextmenu', blockContextMenu);
+    btn.addEventListener('click', () => unpackItem(def));
+    tray.appendChild(btn);
+    itemButtons.set(def.id, btn);
+  }
+
+  closeBtn.addEventListener('contextmenu', blockContextMenu);
+  closeBtn.addEventListener('click', onCloseBox);
+
+  function onSkip(): void {
+    if (disposed || completed) return;
+    callbacks.onClickSfx();
+    completeGame(true);
+  }
+  frame.skipBtn.addEventListener('click', onSkip);
+
+  function drawKeepsakeSprite(id: KeepsakeMemoryDef['id'], x: number, y: number): void {
+    const px = Math.round(x);
+    const py = Math.round(y);
+    ctx.save();
+    if (id === 'ticket') {
+      ctx.fillStyle = '#090807';
+      ctx.fillRect(px - 11, py - 6, 22, 12);
+      ctx.fillStyle = '#f0e8d8';
+      ctx.fillRect(px - 10, py - 5, 20, 10);
+      ctx.fillStyle = '#cf744e';
+      ctx.fillRect(px - 8, py - 2, 10, 2);
+      ctx.fillStyle = '#1d1a16';
+      ctx.fillRect(px - 8, py + 1, 14, 1);
+    } else if (id === 'mug') {
+      ctx.fillStyle = '#090807';
+      ctx.fillRect(px - 8, py - 9, 17, 16);
+      ctx.fillStyle = '#5a87a6';
+      ctx.fillRect(px - 7, py - 8, 12, 14);
+      ctx.fillStyle = '#d9ceb8';
+      ctx.fillRect(px + 2, py - 7, 3, 4); // chip
+      ctx.fillStyle = '#5a87a6';
+      ctx.fillRect(px + 5, py - 5, 3, 8);
+    } else if (id === 'photo') {
+      ctx.fillStyle = '#090807';
+      ctx.fillRect(px - 11, py - 9, 22, 18);
+      ctx.fillStyle = '#f0e8d8';
+      ctx.fillRect(px - 10, py - 8, 20, 16);
+      ctx.fillStyle = '#a8674b';
+      ctx.fillRect(px - 8, py - 6, 16, 10);
+      ctx.fillStyle = '#e6b865';
+      ctx.fillRect(px - 6, py - 3, 6, 5);
+    } else {
+      ctx.fillStyle = '#090807';
+      ctx.fillRect(px - 10, py - 9, 20, 18);
+      ctx.fillStyle = '#7eb089';
+      ctx.fillRect(px - 7, py - 8, 14, 3);
+      ctx.fillRect(px - 9, py - 5, 4, 10);
+      ctx.fillRect(px + 5, py - 5, 4, 10);
+      ctx.fillStyle = '#f0e8d8';
+      ctx.fillRect(px - 9, py, 4, 2); // tape
+    }
+    ctx.restore();
+  }
+
+  function render(): void {
+    if (disposed) return;
+    const now = secureNow();
+    const dt = Math.max(0.001, clampFrameDt((now - lastTime) / 1000, 0.05));
+    lastTime = now;
+
+    ctx.clearRect(0, 0, SCENE_W, SCENE_H);
+
+    if (bgLoaded && bgImage.naturalWidth > 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.52;
+      ctx.drawImage(bgImage, 0, 0, SCENE_W, SCENE_H);
+      ctx.restore();
+    }
+
+    ctx.fillStyle = 'rgba(16, 14, 12, 0.45)';
+    ctx.fillRect(0, 0, SCENE_W, SCENE_H);
+
+    // Wooden table surface
+    ctx.fillStyle = '#3b2b21';
+    ctx.fillRect(24, 92, SCENE_W - 48, 86);
+    ctx.fillStyle = '#4e392b';
+    ctx.fillRect(24, 92, SCENE_W - 48, 6);
+    ctx.strokeStyle = '#151311';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(24, 92, SCENE_W - 48, 86);
+
+    // Cardboard memory box on the left
+    const bx = 56;
+    const by = 84;
+    ctx.fillStyle = '#8b6848';
+    ctx.fillRect(bx, by, 96, 62);
+    ctx.strokeStyle = '#151311';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx, by, 96, 62);
+
+    if (boxClosed) {
+      ctx.fillStyle = '#a37b56';
+      ctx.fillRect(bx - 2, by - 4, 100, 12);
+      ctx.strokeRect(bx - 2, by - 4, 100, 12);
+    } else {
+      ctx.fillStyle = '#5a422d';
+      ctx.fillRect(bx + 4, by + 4, 88, 18);
+      ctx.fillStyle = '#a37b56';
+      ctx.fillRect(bx - 10, by - 8, 52, 12);
+      ctx.fillRect(bx + 54, by - 8, 52, 12);
+    }
+
+    // Label on box
+    ctx.fillStyle = '#f0e8d8';
+    ctx.fillRect(bx + 18, by + 28, 60, 18);
+    ctx.fillStyle = '#151311';
+    ctx.font = 'bold 8px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('CIDADE ANTIGA', bx + 48, by + 37);
+
+    // Animate unpacked items hopping from box onto the table
+    for (const item of animItems) {
+      item.t = Math.min(1, item.t + dt * 2.4);
+      const ease = 1 - Math.pow(1 - item.t, 3);
+      const sx = bx + 48;
+      const sy = by + 10;
+      const curX = sx + (item.def.tableX - sx) * ease;
+      const arc = Math.sin(item.t * Math.PI) * 28;
+      const curY = sy + (item.def.tableY - sy) * ease - arc;
+      drawKeepsakeSprite(item.def.id, curX, curY);
+    }
+
+    stepParticles(ctx, particles, dt);
+    rafId = window.requestAnimationFrame(render);
+  }
+
+  container.innerHTML = '';
+  container.appendChild(frame.root);
+  rafId = window.requestAnimationFrame(render);
+
+  return () => {
+    disposed = true;
+    window.cancelAnimationFrame(rafId);
+    if (finishTimer !== null) window.clearTimeout(finishTimer);
+    frame.skipBtn.removeEventListener('click', onSkip);
+    container.innerHTML = '';
+  };
+}
+
+/* ============================================================================
+   11. FRAME_WALL — Endireitar o Quadro na Parede (Cap. 23)
+   ============================================================================ */
+
+function mountFrameWall(
+  container: HTMLElement,
+  _gender: 'fem' | 'masc',
+  callbacks: MiniGameCallbacks,
+): () => void {
+  const frame = buildFrame(
+    'Endireitar o Quadro na Parede',
+    '0.0s / 3.0s',
+    'Use ← / → (ou A / D) para segurar o quadro firme na faixa verde do nível por 3 segundos.',
+  );
+
+  const { canvas, ctx } = createOverlayCanvas();
+  frame.viewport.appendChild(canvas);
+
+  const bgImage = new Image();
+  let bgLoaded = false;
+  bgImage.onload = () => {
+    bgLoaded = true;
+  };
+  bgImage.src = './art/bg_living_room_settled.png';
+
+  const controlsRow = document.createElement('div');
+  controlsRow.className = 'mg-frame-controls';
+
+  const leftBtn = document.createElement('button');
+  leftBtn.type = 'button';
+  leftBtn.className = 'mg-frame-tilt-btn';
+  leftBtn.textContent = '← Inclinar Esq.';
+
+  const rightBtn = document.createElement('button');
+  rightBtn.type = 'button';
+  rightBtn.className = 'mg-frame-tilt-btn';
+  rightBtn.textContent = 'Inclinar Dir. →';
+
+  const leaveBtn = document.createElement('button');
+  leaveBtn.type = 'button';
+  leaveBtn.className = 'mg-frame-leave-btn';
+  leaveBtn.textContent = 'Deixar como está';
+
+  controlsRow.append(leftBtn, rightBtn, leaveBtn);
+  frame.root.insertBefore(controlsRow, frame.captionEl);
+
+  let angleDeg = -9.5;
+  let holdDir = 0; // -1 left, 0 none, 1 right
+  let steadyTime = 0;
+  let lastBeepSec = 0;
+  let nudgeSfxTimer = 0;
+  let tremorPhase = 0.7;
+  let disposed = false;
+  let completed = false;
+  let alignedDone = false;
+  let rafId = 0;
+  let finishTimer: number | null = null;
+  let lastTime = secureNow();
+  const particles: FxParticle[] = [];
+
+  const LEVEL_THRESHOLD = 2.4;
+  const TARGET_SECONDS = 3.0;
+
+  function setCaption(tone: '' | 'accent' | 'good', text: string): void {
+    frame.captionEl.dataset.tone = tone;
+    frame.captionEl.textContent = text;
+  }
+
+  function completeGame(choice: 'aligned' | 'crooked' | 'skipped'): void {
+    if (disposed || completed) return;
+    completed = true;
+    const flag =
+      choice === 'skipped'
+        ? undefined
+        : choice === 'aligned'
+          ? 'mg_quadro_alinhado'
+          : 'mg_quadro_torto';
+    callbacks.onComplete({
+      id: 'frame_wall',
+      success: true,
+      perfect: choice === 'aligned',
+      skipped: choice === 'skipped',
+      completed: true,
+      flagToSet: flag,
+      bonusFlag: flag,
+      summaryText:
+        choice === 'skipped'
+          ? 'Você passou direto pelo quadro inclinado na parede da sala.'
+          : choice === 'aligned'
+            ? 'O nível parou no centro dourado — o quadro enfim descansa alinhado na parede.'
+            : 'Você decidiu deixar o quadro levemente torto, como sinal de que a casa ainda é viva.',
+    });
+  }
+
+  function spawnAlignSparks(): void {
+    for (let i = 0; i < 18; i += 1) {
+      particles.push({
+        x: SCENE_W * 0.5 + (Math.random() - 0.5) * 90,
+        y: 96 + (Math.random() - 0.5) * 60,
+        vx: (Math.random() - 0.5) * 32,
+        vy: -14 - Math.random() * 26,
+        life: 0,
+        maxLife: 0.9 + Math.random() * 0.4,
+        color: i % 2 === 0 ? '#7eb089' : '#e6b865',
+        size: 2,
+        gravity: 14,
+        alpha: 0.9,
+      });
+    }
+  }
+
+  function setHoldDir(dir: number): void {
+    if (disposed || completed || alignedDone) return;
+    holdDir = dir;
+    leftBtn.classList.toggle('is-active', dir === -1);
+    rightBtn.classList.toggle('is-active', dir === 1);
+    if (dir !== 0) callbacks.onClickSfx();
+  }
+
+  const preventHoldMenu = (e: Event): void => {
+    e.preventDefault();
+  };
+
+  function onLeftDown(e: PointerEvent): void {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    setHoldDir(-1);
+  }
+
+  function onRightDown(e: PointerEvent): void {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    setHoldDir(1);
+  }
+
+  function onPointerRelease(): void {
+    if (holdDir !== 0) setHoldDir(0);
+  }
+
+  function onKeyDown(e: KeyboardEvent): void {
+    if (disposed || completed || alignedDone) return;
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+      e.preventDefault();
+      if (holdDir !== -1) setHoldDir(-1);
+    } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+      e.preventDefault();
+      if (holdDir !== 1) setHoldDir(1);
+    }
+  }
+
+  function onKeyUp(e: KeyboardEvent): void {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+      if (holdDir === -1) setHoldDir(0);
+    } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+      if (holdDir === 1) setHoldDir(0);
+    }
+  }
+
+  function onLeaveCrooked(): void {
+    if (disposed || completed || alignedDone) return;
+    callbacks.onClickSfx();
+    completeGame('crooked');
+  }
+
+  function onSkip(): void {
+    if (disposed || completed) return;
+    callbacks.onClickSfx();
+    completeGame('skipped');
+  }
+
+  function render(): void {
+    if (disposed) return;
+    const now = secureNow();
+    const dt = Math.max(0.001, clampFrameDt((now - lastTime) / 1000, 0.05));
+    lastTime = now;
+
+    if (!alignedDone && !completed) {
+      tremorPhase += dt;
+      const tremorForce = Math.sin(tremorPhase * 2.1) * 4.4 + Math.cos(tremorPhase * 4.3) * 2.1;
+      const userForce = holdDir * 17.5;
+      angleDeg = Math.max(-18, Math.min(18, angleDeg + (userForce + tremorForce) * dt));
+
+      if (holdDir !== 0) {
+        nudgeSfxTimer += dt;
+        if (nudgeSfxTimer >= 0.24) {
+          nudgeSfxTimer = 0;
+          emitActionSfx(callbacks, 'cardboard');
+        }
+      }
+
+      const inZone = Math.abs(angleDeg) <= LEVEL_THRESHOLD;
+      if (inZone) {
+        steadyTime = Math.min(TARGET_SECONDS, steadyTime + dt);
+        const secStep = Math.floor(steadyTime);
+        if (secStep > lastBeepSec && secStep < 3) {
+          lastBeepSec = secStep;
+          callbacks.onSuccessSfx();
+        }
+        frame.counterEl.textContent = `${steadyTime.toFixed(1)}s / 3.0s`;
+        if (steadyTime >= TARGET_SECONDS) {
+          alignedDone = true;
+          angleDeg = 0;
+          holdDir = 0;
+          leftBtn.disabled = true;
+          rightBtn.disabled = true;
+          leaveBtn.disabled = true;
+          leftBtn.classList.remove('is-active');
+          rightBtn.classList.remove('is-active');
+          spawnAlignSparks();
+          callbacks.onSuccessSfx();
+          playEmotionalCatharsis();
+          setCaption('good', 'Quadro alinhado no prumo! A parede enfim parece firme.');
+          finishTimer = window.setTimeout(() => completeGame('aligned'), 1150);
+        }
+      } else {
+        steadyTime = Math.max(0, steadyTime - dt * 0.65);
+        lastBeepSec = Math.floor(steadyTime);
+        frame.counterEl.textContent = `${steadyTime.toFixed(1)}s / 3.0s`;
+      }
+    }
+
+    ctx.clearRect(0, 0, SCENE_W, SCENE_H);
+
+    if (bgLoaded && bgImage.naturalWidth > 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.5;
+      ctx.drawImage(bgImage, 0, 0, SCENE_W, SCENE_H);
+      ctx.restore();
+    }
+
+    ctx.fillStyle = 'rgba(18, 15, 13, 0.58)';
+    ctx.fillRect(0, 0, SCENE_W, SCENE_H);
+
+    // Wall backdrop panel
+    ctx.fillStyle = '#2d2620';
+    ctx.fillRect(92, 16, SCENE_W - 184, 152);
+    ctx.strokeStyle = '#151311';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(92, 16, SCENE_W - 184, 152);
+
+    // Brass nail at pivot
+    const pivotX = SCENE_W * 0.5;
+    const pivotY = 44;
+    ctx.fillStyle = '#e6b865';
+    ctx.fillRect(pivotX - 2, pivotY - 2, 4, 4);
+
+    // Crooked wooden picture frame hanging from nail
+    ctx.save();
+    ctx.translate(pivotX, pivotY);
+    ctx.rotate((angleDeg * Math.PI) / 180);
+
+    // Hanging wire
+    ctx.strokeStyle = '#b9ad99';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-28, 18);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(28, 18);
+    ctx.stroke();
+
+    // Wooden frame border
+    ctx.fillStyle = '#090807';
+    ctx.fillRect(-54, 18, 112, 82);
+    ctx.fillStyle = '#734b30';
+    ctx.fillRect(-56, 16, 112, 82);
+    ctx.strokeStyle = '#151311';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-56, 16, 112, 82);
+
+    // Inner mat & warm autumn street art
+    ctx.fillStyle = '#f0e8d8';
+    ctx.fillRect(-46, 26, 92, 62);
+    ctx.fillStyle = '#3a4a58';
+    ctx.fillRect(-40, 32, 80, 32);
+    ctx.fillStyle = '#cf744e';
+    ctx.fillRect(-40, 62, 80, 20);
+    ctx.fillStyle = '#e6b865';
+    ctx.fillRect(-16, 42, 16, 20);
+    ctx.restore();
+
+    // Horizontal spirit-level bar at bottom
+    const barW = 240;
+    const barH = 24;
+    const barX = (SCENE_W - barW) * 0.5;
+    const barY = 186;
+    const inZone = Math.abs(angleDeg) <= LEVEL_THRESHOLD;
+
+    ctx.fillStyle = '#100e0c';
+    ctx.fillRect(barX, barY, barW, barH);
+    ctx.strokeStyle = '#f0e8d8';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(barX, barY, barW, barH);
+
+    // Green/gold center target zone
+    const zoneW = (LEVEL_THRESHOLD / 18) * barW;
+    ctx.fillStyle = inZone ? 'rgba(126, 176, 137, 0.45)' : 'rgba(230, 184, 101, 0.25)';
+    ctx.fillRect(SCENE_W * 0.5 - zoneW * 0.5, barY + 2, zoneW, barH - 4);
+    ctx.strokeStyle = inZone ? '#7eb089' : '#e6b865';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(SCENE_W * 0.5 - zoneW * 0.5, barY + 2, zoneW, barH - 4);
+
+    // Spirit bubble indicator
+    const norm = Math.max(-1, Math.min(1, angleDeg / 18));
+    const bubbleX = SCENE_W * 0.5 + norm * (barW * 0.44);
+    ctx.fillStyle = inZone ? '#7eb089' : '#cf744e';
+    ctx.fillRect(Math.round(bubbleX - 7), barY + 4, 14, barH - 8);
+
+    // Stabilization progress strip above spirit level
+    const fillRatio = steadyTime / TARGET_SECONDS;
+    ctx.fillStyle = '#24201c';
+    ctx.fillRect(barX, barY - 10, barW, 5);
+    ctx.fillStyle = alignedDone ? '#7eb089' : '#e6b865';
+    ctx.fillRect(barX, barY - 10, Math.round(barW * fillRatio), 5);
+
+    stepParticles(ctx, particles, dt);
+    rafId = window.requestAnimationFrame(render);
+  }
+
+  leftBtn.addEventListener('contextmenu', preventHoldMenu);
+  leftBtn.addEventListener('touchstart', preventHoldMenu, { passive: false });
+  leftBtn.addEventListener('pointerdown', onLeftDown);
+
+  rightBtn.addEventListener('contextmenu', preventHoldMenu);
+  rightBtn.addEventListener('touchstart', preventHoldMenu, { passive: false });
+  rightBtn.addEventListener('pointerdown', onRightDown);
+
+  leaveBtn.addEventListener('contextmenu', preventHoldMenu);
+  leaveBtn.addEventListener('click', onLeaveCrooked);
+
+  window.addEventListener('pointerup', onPointerRelease);
+  window.addEventListener('pointercancel', onPointerRelease);
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  frame.skipBtn.addEventListener('click', onSkip);
+
+  container.innerHTML = '';
+  container.appendChild(frame.root);
+  rafId = window.requestAnimationFrame(render);
+
+  return () => {
+    disposed = true;
+    window.cancelAnimationFrame(rafId);
+    if (finishTimer !== null) window.clearTimeout(finishTimer);
+    leftBtn.removeEventListener('contextmenu', preventHoldMenu);
+    leftBtn.removeEventListener('touchstart', preventHoldMenu);
+    leftBtn.removeEventListener('pointerdown', onLeftDown);
+    rightBtn.removeEventListener('contextmenu', preventHoldMenu);
+    rightBtn.removeEventListener('touchstart', preventHoldMenu);
+    rightBtn.removeEventListener('pointerdown', onRightDown);
+    leaveBtn.removeEventListener('contextmenu', preventHoldMenu);
+    leaveBtn.removeEventListener('click', onLeaveCrooked);
+    window.removeEventListener('pointerup', onPointerRelease);
+    window.removeEventListener('pointercancel', onPointerRelease);
+    window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('keyup', onKeyUp);
+    frame.skipBtn.removeEventListener('click', onSkip);
+    container.innerHTML = '';
+  };
+}
+
+/* ============================================================================
    PUBLIC ENTRYPOINT
    ============================================================================ */
 
@@ -3863,5 +5654,13 @@ export function mountMiniGame(
       return mountGroupBoard(container, gender, callbacks);
     case 'mg_river_breath':
       return mountRiverBreath(container, gender, callbacks);
+    case 'clock_0402':
+      return mountClock0402(container, gender, callbacks);
+    case 'delete_messages':
+      return mountDeleteMessages(container, gender, callbacks);
+    case 'unpack_memories':
+      return mountUnpackMemories(container, gender, callbacks);
+    case 'frame_wall':
+      return mountFrameWall(container, gender, callbacks);
   }
 }

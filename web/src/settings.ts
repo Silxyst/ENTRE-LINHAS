@@ -8,6 +8,8 @@ export interface GameSettings {
   reducedMotion: boolean;
   textSpeed: TextSpeed;
   fontScale: FontScale;
+  highContrast: boolean;
+  dyslexiaFont: boolean;
 }
 
 const SETTINGS_STORAGE_KEY = 'entre_linhas_settings_v1';
@@ -18,6 +20,8 @@ export const DEFAULT_GAME_SETTINGS: GameSettings = {
   reducedMotion: false,
   textSpeed: 'normal',
   fontScale: 'normal',
+  highContrast: false,
+  dyslexiaFont: false,
 };
 
 export function loadGameSettings(): GameSettings {
@@ -49,6 +53,14 @@ export function loadGameSettings(): GameSettings {
         parsed.fontScale === 'normal' || parsed.fontScale === 'large' || parsed.fontScale === 'xlarge'
           ? parsed.fontScale
           : DEFAULT_GAME_SETTINGS.fontScale,
+      highContrast:
+        typeof parsed.highContrast === 'boolean'
+          ? parsed.highContrast
+          : DEFAULT_GAME_SETTINGS.highContrast,
+      dyslexiaFont:
+        typeof parsed.dyslexiaFont === 'boolean'
+          ? parsed.dyslexiaFont
+          : DEFAULT_GAME_SETTINGS.dyslexiaFont,
     };
   } catch {
     return { ...DEFAULT_GAME_SETTINGS };

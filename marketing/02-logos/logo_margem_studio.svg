@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" fill="#0B0C0F"/>
+
+  <!-- Sculptural folded-page architectural M emblem -->
+  <g>
+    <!-- Left outer wing (front paper plane) -->
+    <polygon points="248,220 338,186 338,576 248,608" fill="#F2ECE1"/>
+    <!-- Left inner fold (slate shadow plane) -->
+    <polygon points="338,186 502,422 502,534 338,298" fill="#7F8898"/>
+    <!-- Right inner fold (slate shadow plane) -->
+    <polygon points="522,422 686,186 686,298 522,534" fill="#7F8898"/>
+    <!-- Right outer wing (front paper plane) -->
+    <polygon points="686,186 776,220 776,608 686,576" fill="#F2ECE1"/>
+    <!-- Central spine amber accent -->
+    <polygon points="502,374 522,374 522,586 502,586" fill="#D98C4A"/>
+  </g>
+
+  <!-- Aligned wordmark -->
+  <text x="512" y="724" text-anchor="middle" fill="#F2ECE1" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="84" font-weight="800" letter-spacing="20">MARGEM</text>
+  <text x="512" y="778" text-anchor="middle" fill="#7F8898" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="24" font-weight="600" letter-spacing="28">STUDIO</text>
+</svg>

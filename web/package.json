@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:security": "node scripts/verify_security.mjs",
+    "voices:check": "node scripts/prepare_voices.mjs",
+    "package:itch": "node scripts/package_itch.mjs"
   },
   "devDependencies": {
     "typescript": "^5.7.2",

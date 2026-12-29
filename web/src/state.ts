@@ -11,11 +11,29 @@ import type {
   RomanceStage,
   RomanceState,
 } from './types';
+import {
+  readSecureStorage,
+  removeSecureStorage,
+  sanitizeGameState,
+  signExportPayload,
+  verifyExportPayload,
+  writeSecureStorage,
+} from './security';
 
 export const SCHEMA_VERSION = '1.0.0';
 
-export const SAVE_SLOTS = ['entre_linhas_slot_1', 'entre_linhas_slot_2', 'entre_linhas_slot_3'] as const;
+export const SAVE_SLOTS = Object.freeze([
+  'entre_linhas_slot_1',
+  'entre_linhas_slot_2',
+  'entre_linhas_slot_3',
+] as const);
 export const AUTOSAVE_SLOT = 'entre_linhas_autosave';
+
+let validNodeIds: ReadonlySet<string> | undefined;
+
+export function setValidNodeIds(ids: ReadonlySet<string>): void {
+  validNodeIds = new Set(ids);
+}
 
 export interface SaveSlotSummary {
   slotKey: string;
@@ -48,7 +66,7 @@ function createDefaultRelationship(from: CharacterId, to: CharacterId): Relation
   };
 }
 
-export const CHARACTER_IDS: readonly CharacterId[] = [
+export const CHARACTER_IDS: readonly CharacterId[] = Object.freeze([
   'protagonist',
   'mother',
   'father',
@@ -59,7 +77,10 @@ export const CHARACTER_IDS: readonly CharacterId[] = [
   'noah',
   'lucas',
   'chloe',
-];
+  'leo',
+  'clara',
+  'arthur',
+]);
 
 function createInitialRelationships(): Record<string, Record<string, RelationshipState>> {
   const table: Record<string, Record<string, RelationshipState>> = {};
@@ -142,11 +163,15 @@ export function createInitialRomanceState(): RomanceState {
   return {
     activePartner: null,
     brokenWith: null,
+    affairPartner: null,
+    betrayed: false,
+    affairExposed: false,
+    forgivenAfterBetrayal: false,
     routes: {
-      olivia: { stage: 'none', moments: 0 },
-      maya: { stage: 'none', moments: 0 },
-      ethan: { stage: 'none', moments: 0 },
-      lucas: { stage: 'none', moments: 0 },
+      olivia: { stage: 'none', moments: 0, jealousy: 0, trustScore: 50 },
+      maya: { stage: 'none', moments: 0, jealousy: 0, trustScore: 50 },
+      ethan: { stage: 'none', moments: 0, jealousy: 0, trustScore: 50 },
+      lucas: { stage: 'none', moments: 0, jealousy: 0, trustScore: 50 },
     },
   };
 }
@@ -160,6 +185,8 @@ function mergeRomanceState(saved?: RomanceState): RomanceState {
       base.routes[id] = {
         stage: r.stage ?? 'none',
         moments: typeof r.moments === 'number' ? r.moments : 0,
+        jealousy: typeof r.jealousy === 'number' ? clampAura(r.jealousy) : 0,
+        trustScore: typeof r.trustScore === 'number' ? clampAura(r.trustScore) : 50,
         lastBeat: typeof r.lastBeat === 'string' ? r.lastBeat : undefined,
       };
     }
@@ -168,6 +195,11 @@ function mergeRomanceState(saved?: RomanceState): RomanceState {
     saved.activePartner && ROMANCE_PARTNERS.includes(saved.activePartner) ? saved.activePartner : null;
   base.brokenWith =
     saved.brokenWith && ROMANCE_PARTNERS.includes(saved.brokenWith) ? saved.brokenWith : null;
+  base.affairPartner =
+    saved.affairPartner && ROMANCE_PARTNERS.includes(saved.affairPartner) ? saved.affairPartner : null;
+  base.betrayed = Boolean(saved.betrayed);
+  base.affairExposed = Boolean(saved.affairExposed);
+  base.forgivenAfterBetrayal = Boolean(saved.forgivenAfterBetrayal);
   return base;
 }
 
@@ -201,7 +233,7 @@ export function saveToSlot(slotKey: string, state: GameState, locationLabel?: st
       ...state,
       schemaVersion: SCHEMA_VERSION,
     };
-    localStorage.setItem(slotKey, JSON.stringify(payload));
+    writeSecureStorage(slotKey, payload);
     const meta: SaveSlotSummary = {
       slotKey,
       gender: state.gender,
@@ -209,7 +241,7 @@ export function saveToSlot(slotKey: string, state: GameState, locationLabel?: st
       savedAt: new Date().toISOString(),
       decisionsCount: state.decisions.length,
     };
-    localStorage.setItem(`${SAVE_META_PREFIX}${slotKey}`, JSON.stringify(meta));
+    writeSecureStorage(`${SAVE_META_PREFIX}${slotKey}`, meta);
   } catch {
     // Storage quota or restricted browser context
   }
@@ -217,27 +249,14 @@ export function saveToSlot(slotKey: string, state: GameState, locationLabel?: st
 
 export function loadFromSlot(slotKey: string): GameState | null {
   try {
-    const raw = localStorage.getItem(slotKey);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<GameState>;
-    if (!parsed || parsed.schemaVersion !== SCHEMA_VERSION || typeof parsed.currentNodeId !== 'string') {
-      return null;
-    }
+    const rawState = readSecureStorage<unknown>(slotKey);
+    if (!rawState) return null;
+    const sanitized = sanitizeGameState(rawState, validNodeIds);
+    if (!sanitized) return null;
     return {
-      schemaVersion: parsed.schemaVersion,
-      gender: parsed.gender === 'masc' ? 'masc' : 'fem',
-      chapter: typeof parsed.chapter === 'number' ? parsed.chapter : 1,
-      day: typeof parsed.day === 'number' ? parsed.day : 1,
-      period: parsed.period ?? 'morning',
-      currentSceneId: parsed.currentSceneId ?? 'opening',
-      currentNodeId: parsed.currentNodeId,
-      flags: parsed.flags ?? {},
-      inspectedHotspots: parsed.inspectedHotspots ?? {},
-      relationships: mergeRelationships(parsed.relationships),
-      romance: mergeRomanceState(parsed.romance),
-      aura: parsed.aura ?? { isolation: 0, resentment: 0, selfNegation: 0, disconnection: 0 },
-      decisions: Array.isArray(parsed.decisions) ? parsed.decisions : [],
-      history: Array.isArray(parsed.history) ? parsed.history : [],
+      ...sanitized,
+      relationships: mergeRelationships(sanitized.relationships),
+      romance: mergeRomanceState(sanitized.romance),
     };
   } catch {
     return null;
@@ -254,9 +273,26 @@ export function hasSave(slotKey: string): boolean {
 
 export function getSaveSummary(slotKey: string): SaveSlotSummary | null {
   try {
-    const rawMeta = localStorage.getItem(`${SAVE_META_PREFIX}${slotKey}`);
-    if (rawMeta) {
-      return JSON.parse(rawMeta) as SaveSlotSummary;
+    const rawMeta = readSecureStorage<unknown>(`${SAVE_META_PREFIX}${slotKey}`, {
+      suppressTamperReport: true,
+    });
+    if (rawMeta && typeof rawMeta === 'object' && !Array.isArray(rawMeta)) {
+      const m = rawMeta as Record<string, unknown>;
+      if (
+        typeof m.slotKey === 'string' &&
+        (m.gender === 'fem' || m.gender === 'masc') &&
+        typeof m.locationLabel === 'string' &&
+        typeof m.savedAt === 'string' &&
+        typeof m.decisionsCount === 'number'
+      ) {
+        return {
+          slotKey: m.slotKey,
+          gender: m.gender,
+          locationLabel: m.locationLabel.slice(0, 140),
+          savedAt: m.savedAt.slice(0, 64),
+          decisionsCount: Math.max(0, Math.floor(m.decisionsCount)),
+        };
+      }
     }
     const state = loadFromSlot(slotKey);
     if (!state) return null;
@@ -274,17 +310,24 @@ export function getSaveSummary(slotKey: string): SaveSlotSummary | null {
 
 export function clearSlot(slotKey: string): void {
   try {
-    localStorage.removeItem(slotKey);
-    localStorage.removeItem(`${SAVE_META_PREFIX}${slotKey}`);
+    removeSecureStorage(slotKey);
+    removeSecureStorage(`${SAVE_META_PREFIX}${slotKey}`);
   } catch {
     // Ignore storage errors
   }
 }
 
 export function exportSaveJson(state: GameState): void {
+  const exportedAt = new Date().toISOString();
+  const game = `ENTRE LINHAS — Parte ${state.chapter}`;
+  const signature = signExportPayload(state);
   const payload = {
-    exportedAt: new Date().toISOString(),
-    game: `ENTRE LINHAS — Parte ${state.chapter}`,
+    exportedAt,
+    game,
+    integrity: {
+      version: 2,
+      signature,
+    },
     state,
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -297,6 +340,44 @@ export function exportSaveJson(state: GameState): void {
   link.click();
   link.remove();
   URL.revokeObjectURL(url);
+}
+
+export function importSaveJson(
+  rawText: string,
+): { ok: true; state: GameState } | { ok: false; error: string } {
+  try {
+    const parsed = JSON.parse(rawText) as {
+      integrity?: { version?: number; signature?: string };
+      state?: unknown;
+    };
+    if (!parsed || typeof parsed !== 'object' || !parsed.state) {
+      return { ok: false, error: 'Arquivo de registro inválido.' };
+    }
+    const sig = parsed.integrity?.signature;
+    if (typeof sig !== 'string' || !verifyExportPayload(parsed.state, sig)) {
+      return {
+        ok: false,
+        error: 'Assinatura de segurança inválida ou arquivo adulterado.',
+      };
+    }
+    const sanitized = sanitizeGameState(parsed.state, validNodeIds);
+    if (!sanitized) {
+      return {
+        ok: false,
+        error: 'Registro incompatível com a versão atual do jogo.',
+      };
+    }
+    return {
+      ok: true,
+      state: {
+        ...sanitized,
+        relationships: mergeRelationships(sanitized.relationships),
+        romance: mergeRomanceState(sanitized.romance),
+      },
+    };
+  } catch {
+    return { ok: false, error: 'Não foi possível ler o arquivo JSON.' };
+  }
 }
 
 export function applyChoiceEffects(state: GameState, choice: ChoiceOption, sceneId: string): GameState {
@@ -335,6 +416,7 @@ export function applyChoiceEffects(state: GameState, choice: ChoiceOption, scene
     const shouldAdvance =
       stage === 'broken' || ROMANCE_STAGE_RANK[stage] >= ROMANCE_STAGE_RANK[prev.stage];
     nextRomance.routes[partner] = {
+      ...prev,
       stage: shouldAdvance ? stage : prev.stage,
       moments: prev.moments + 1,
       lastBeat: beat ?? prev.lastBeat,
@@ -345,6 +427,60 @@ export function applyChoiceEffects(state: GameState, choice: ChoiceOption, scene
     } else if (stage === 'broken') {
       if (nextRomance.activePartner === partner) nextRomance.activePartner = null;
       nextRomance.brokenWith = partner;
+    }
+  }
+
+  if (choice.jealousyDelta) {
+    const { partner, delta } = choice.jealousyDelta;
+    const prev = nextRomance.routes[partner];
+    const nextJealousy = clampAura((prev.jealousy ?? 0) + delta);
+    nextRomance.routes[partner] = {
+      ...prev,
+      jealousy: nextJealousy,
+    };
+    nextFlags.romance_ciumes_ativo = nextJealousy >= 35;
+  }
+
+  if (choice.trustDelta) {
+    const { partner, delta } = choice.trustDelta;
+    const prev = nextRomance.routes[partner];
+    nextRomance.routes[partner] = {
+      ...prev,
+      trustScore: clampAura((prev.trustScore ?? 50) + delta),
+    };
+  }
+
+  if (choice.betrayalEvent) {
+    const { type, withPartner } = choice.betrayalEvent;
+    if (type === 'cheat') {
+      nextRomance.betrayed = true;
+      nextFlags.romance_traiu = true;
+      if (withPartner && withPartner !== nextRomance.activePartner) {
+        nextRomance.affairPartner = withPartner;
+      }
+      if (nextRomance.activePartner) {
+        const cur = nextRomance.routes[nextRomance.activePartner];
+        nextRomance.routes[nextRomance.activePartner] = {
+          ...cur,
+          jealousy: clampAura((cur.jealousy ?? 0) + 45),
+          trustScore: clampAura((cur.trustScore ?? 50) - 40),
+        };
+      }
+    } else if (type === 'expose') {
+      nextRomance.affairExposed = true;
+      nextFlags.romance_traicao_descoberta = true;
+    } else if (type === 'forgive') {
+      nextRomance.forgivenAfterBetrayal = true;
+      nextFlags.romance_perdoado = true;
+    } else if (type === 'breakup') {
+      if (nextRomance.activePartner) {
+        const ex = nextRomance.activePartner;
+        nextRomance.routes[ex] = { ...nextRomance.routes[ex], stage: 'broken' };
+        nextRomance.brokenWith = ex;
+        nextRomance.activePartner = null;
+      }
+      nextFlags.romance_namorando = false;
+      nextFlags.romance_terminou = true;
     }
   }
 
